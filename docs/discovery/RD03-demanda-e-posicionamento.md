@@ -1,6 +1,6 @@
 # RD03 — Demanda verificável, concorrência, posicionamento e decisão de teste
 
-> **Atualização RD04 — hipótese comercial histórica.** Usar a [diretriz comercial vigente](RD04-app-first-tese-comercial-e-criativos.md): app como produto central e PDF complementar, faixa R$5–10. As ofertas PDF-first e preços R$14,90/R$19,90 abaixo ficam preservados como histórico e NÃO devem ser executados. Continuam úteis as evidências, perguntas abertas, limites de segurança e metodologia de teste.
+> **Atualização RD04 — hipótese comercial histórica.** Usar a [diretriz comercial vigente](RD04-app-first-tese-comercial-e-criativos.md): app como produto principal (meta R$20 após taxa; candidato R$24,90) e PDF opcional, faixa R$5–10 somente para adicionais. As ofertas PDF-first e preços R$14,90/R$19,90 abaixo ficam preservados como histórico e NÃO devem ser executados. Continuam úteis as evidências, perguntas abertas, limites de segurança e metodologia de teste.
 
 Data da coleta: 26/12/2026 (fuso America/Sao_Paulo). Rodada documental concluída. Validação com pessoas, preço pago e conversão: **pendentes, não simulados como resultados**. Continuação de RD01/RD02.
 
