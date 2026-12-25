@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MyFitPenPal — Motion V01</title><style>body{margin:0;background:#eef2f8} .viz-dotted-background{min-height:100vh} @media(prefers-color-scheme:dark){body{background:#151922}}</style><script src="https://unpkg.com/lucide@0.456.0/dist/umd/lucide.min.js"></script></head><body>
+<div id="mfp-motion" class="viz-dotted-background">
+  <div class="mfp-phone">
+    <header class="mfp-top">
+      <div class="mfp-brand"><span class="brand-mark"><i data-lucide="heart-pulse" aria-hidden="true"></i></span><span>MyFit<span class="brand-blue">PenPal</span></span></div>
+      <button class="mfp-icon-button" data-action="home-panel" data-value="reminders" aria-label="Lembretes"><i data-lucide="bell" aria-hidden="true"></i></button>
+    </header>
+    <div class="mfp-demo">Protótipo • dados ilustrativos e funções locais</div>
+    <main class="mfp-main" aria-live="polite"></main>
+    <nav class="mfp-nav" aria-label="Navegação principal"></nav>
+    <div class="mfp-toast" role="status" hidden></div>
+  </div>
+</div>
+
+<style>
+#mfp-motion{--ink:#151922;--muted:#637086;--blue:#2859D6;--sky:#BFD8F8;--mist:#E9F2FF;--paper:#FFFFFF;--surface:#F6F8FC;--line:#E3E9F2;--dark:#102038;--green:#247B65;font-family:Poppins,system-ui,-apple-system,sans-serif;box-sizing:border-box;width:100%;padding:12px 0;display:flex;justify-content:center}
+#mfp-motion *{box-sizing:border-box}
+#mfp-motion .mfp-phone{width:min(100%,430px);background:var(--surface);color:var(--ink);border:1px solid #D7E0ED;border-radius:27px;overflow:hidden;position:relative;box-shadow:0 10px 32px #10203815;isolation:isolate}
+#mfp-motion button,#mfp-motion input,#mfp-motion select,#mfp-motion textarea{font:inherit;color:inherit}
+#mfp-motion button{border:0;background:none;text-align:left;min-width:0;-webkit-tap-highlight-color:transparent}
+#mfp-motion button:focus-visible,#mfp-motion input:focus-visible,#mfp-motion textarea:focus-visible,#mfp-motion select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#mfp-motion button:active{transform:scale(.985)}
+#mfp-motion h1,#mfp-motion h2,#mfp-motion h3,#mfp-motion p{margin:0}
+#mfp-motion h1{font-size:25px;font-weight:650;letter-spacing:-.055em;line-height:1.15}
+#mfp-motion h2{font-size:16px;font-weight:650;letter-spacing:-.025em;line-height:1.35}
+#mfp-motion h3{font-size:14px;font-weight:650;line-height:1.35}
+#mfp-motion p{line-height:1.5}
+#mfp-motion .mfp-top{background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:14px 16px 11px;gap:12px}
+#mfp-motion .mfp-brand{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700;letter-spacing:-.065em}
+#mfp-motion .brand-mark{display:grid;place-items:center;width:34px;height:34px;background:var(--blue);color:white;border-radius:11px}
+#mfp-motion .brand-mark svg{width:20px;height:20px}
+#mfp-motion .brand-blue{color:var(--blue)}
+#mfp-motion .mfp-icon-button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:white;color:var(--dark)}
+#mfp-motion .mfp-icon-button svg{width:20px;height:20px}
+#mfp-motion .mfp-demo{font-size:11px;color:var(--muted);padding:7px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+#mfp-motion .mfp-main{min-height:570px;padding:18px 15px 20px}
+#mfp-motion .screen{display:flex;flex-direction:column;gap:13px;animation:mfp-enter .22s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mfp-enter{from{transform:translateX(11px);opacity:.35}to{transform:translateX(0);opacity:1}}
+#mfp-motion .page-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mfp-motion .subheading{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+#mfp-motion .date-chip{background:var(--mist);color:var(--blue);border-radius:12px;padding:9px 11px;font-size:11px;white-space:nowrap;font-weight:600}
+#mfp-motion .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#mfp-motion .bento-tile{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px;min-height:107px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;overflow:hidden}
+#mfp-motion .tile-head,#mfp-motion .inline-row,#mfp-motion .section-head{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#mfp-motion .tile-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;background:var(--mist);color:var(--blue);border-radius:10px}
+#mfp-motion .tile-icon svg{width:17px;height:17px}
+#mfp-motion .tile-head>i,#mfp-motion .tile-head>svg{color:#8B9AB1;width:15px;height:15px}
+#mfp-motion .tile-label{font-size:12px;font-weight:600}
+#mfp-motion .tile-value{font-size:17px;font-weight:650;letter-spacing:-.045em;line-height:1.25;overflow-wrap:anywhere}
+#mfp-motion .meta{font-size:11px;color:var(--muted);line-height:1.45}
+#mfp-motion .meta-strong{font-size:11px;color:var(--blue);font-weight:600}
+#mfp-motion .hero-dose{background:linear-gradient(133deg,#2859D6 0%,#2453C2 57%,#173881 100%);color:white;border-radius:22px;padding:17px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+#mfp-motion .hero-dose:after{content:"";position:absolute;border:1px solid #FFFFFF21;border-radius:50%;width:210px;height:210px;right:-83px;top:-110px;box-shadow:0 0 0 24px #FFFFFF0A,0 0 0 52px #FFFFFF08;pointer-events:none}
+#mfp-motion .hero-dose>*{position:relative;z-index:1}
+#mfp-motion .hero-dose .tile-icon{background:#FFFFFF25;color:white}
+#mfp-motion .hero-dose h2{font-size:24px;line-height:1.12;letter-spacing:-.045em}
+#mfp-motion .hero-dose .meta{color:#D6E5FF}
+#mfp-motion .hero-dose .tile-label{color:#E7EFFF}
+#mfp-motion .dose-actions{display:flex;gap:7px;flex-wrap:wrap}
+#mfp-motion .dose-actions button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font-size:12px;font-weight:650;padding:9px 12px}
+#mfp-motion .dose-actions .white{background:white;color:var(--blue);flex:1}
+#mfp-motion .dose-actions .outline{color:white;border:1px solid #FFFFFF55}
+#mfp-motion .tile-wide{grid-column:1/-1;min-height:74px;flex-direction:row;align-items:center}
+#mfp-motion .tile-wide .text-group{flex:1;min-width:0}
+#mfp-motion .text-group{display:flex;flex-direction:column;gap:3px}
+#mfp-motion .blue-soft{background:var(--mist);border-color:#D6E5FD}
+#mfp-motion .mfp-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 4px 10px;background:var(--paper);border-top:1px solid var(--line);gap:1px}
+#mfp-motion .nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:51px;padding:4px 1px;font-size:10px;color:var(--muted);white-space:nowrap;text-align:center;font-weight:500}
+#mfp-motion .nav-button .nav-icon{display:grid;place-items:center;width:38px;height:29px;border-radius:11px}
+#mfp-motion .nav-button .nav-icon svg{width:19px;height:19px}
+#mfp-motion .nav-button[aria-current="page"]{color:var(--blue);font-weight:650}
+#mfp-motion .nav-button[aria-current="page"] .nav-icon{background:var(--mist)}
+#mfp-motion .tabs{display:flex;gap:3px;background:#E8EDF5;border-radius:14px;padding:4px}
+#mfp-motion .tabs button{flex:1;min-height:40px;text-align:center;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted);padding:8px}
+#mfp-motion .tabs button[aria-selected="true"]{background:white;box-shadow:0 1px 3px #10203813;color:var(--blue)}
+#mfp-motion .mfp-card{background:white;border:1px solid var(--line);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:11px}
+#mfp-motion .date-line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mfp-motion .date-line button{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mist);color:var(--blue)}
+#mfp-motion .large-number{font-weight:650;font-size:25px;line-height:1.1;letter-spacing:-.04em}
+#mfp-motion .macro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mfp-motion .macro{background:var(--surface);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:12px}
+#mfp-motion .macro strong{font-variant-numeric:tabular-nums;font-size:18px;font-weight:650;white-space:nowrap}
+#mfp-motion .macro span{color:var(--muted);font-size:11px}
+#mfp-motion .meal-list,#mfp-motion .list{display:flex;flex-direction:column;gap:6px}
+#mfp-motion .list-row{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:15px;padding:11px;min-height:61px}
+#mfp-motion button.list-row{width:100%}
+#mfp-motion .list-row .text-group{flex:1;min-width:0}
+#mfp-motion .list-row .text-group strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#mfp-motion .list-row .chev{width:16px;color:var(--muted)}
+#mfp-motion .meal-list button{width:100%}
+#mfp-motion .section-head h2{font-size:15px}
+#mfp-motion .action-text{font-size:12px;color:var(--blue);font-weight:600;min-height:40px}
+#mfp-motion .primary{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;width:100%;background:var(--blue);color:white;font-size:13px;font-weight:650;border-radius:14px;min-height:46px;padding:11px}
+#mfp-motion .secondary{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;background:var(--mist);color:var(--blue);font-weight:600;border-radius:13px;min-height:44px;padding:10px;font-size:12px}
+#mfp-motion .primary:disabled{opacity:.45;transform:none}
+#mfp-motion .mfp-primary-inline{width:auto;min-height:42px;padding:10px 13px;white-space:nowrap}
+#mfp-motion .context-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#mfp-motion .context{background:white;border:1px solid var(--line);padding:12px;border-radius:17px;min-height:119px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#mfp-motion .context[aria-pressed="true"]{background:var(--mist);border-color:var(--blue)}
+#mfp-motion .context h3{font-size:13px}
+#mfp-motion .detail-hint{font-size:12px;color:var(--muted);line-height:1.5;background:#EDF3FD;padding:11px;border-radius:13px}
+#mfp-motion .back{display:flex;align-items:center;gap:7px;color:var(--blue);font-size:12px;font-weight:600;min-height:38px;padding:3px 0;width:max-content}
+#mfp-motion .back svg{width:17px}
+#mfp-motion .search{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:14px;background:white;padding:10px}
+#mfp-motion .search svg{width:19px;color:var(--muted)}
+#mfp-motion .search input{width:100%;min-width:0;outline:0;background:transparent;border:0;font-size:14px}
+#mfp-motion .recipe-art{background:linear-gradient(145deg,#C4DCFC,#EAF2FF);color:#305BBC;display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px}
+#mfp-motion .recipe-art svg{width:23px;height:23px}
+#mfp-motion .check-circle{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;border:1px solid #C4D0E2;color:transparent;flex:none}
+#mfp-motion .list-row[aria-pressed="true"]{border-color:var(--blue);background:#F2F6FF}
+#mfp-motion .list-row[aria-pressed="true"] .check-circle{background:var(--blue);color:white;border-color:var(--blue)}
+#mfp-motion .check-circle svg{width:15px;height:15px}
+#mfp-motion .exercise-card{padding:17px;border-radius:19px;min-height:115px;display:flex;align-items:center;justify-content:space-between;gap:9px;background:linear-gradient(132deg,#E6F0FE,#BAD5FA);color:var(--dark);overflow:hidden;position:relative}
+#mfp-motion .exercise-card.dark{background:linear-gradient(132deg,#152D57,#3266A5);color:white}
+#mfp-motion .exercise-card strong{font-size:18px;letter-spacing:-.04em}
+#mfp-motion .exercise-card .meta{color:inherit;opacity:.78}
+#mfp-motion .exercise-symbol{background:#FFFFFF50;width:77px;height:77px;border-radius:24px;display:grid;place-items:center;flex:none}
+#mfp-motion .exercise-symbol svg{width:40px;height:40px}
+#mfp-motion .video-frame{height:143px;border-radius:17px;background:linear-gradient(135deg,#102038,#254F85);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:white;position:relative}
+#mfp-motion .video-frame button{border-radius:50%;background:#FFFFFF25;color:white;width:53px;height:53px;display:grid;place-items:center}
+#mfp-motion .video-frame button svg{width:23px;height:23px}
+#mfp-motion .video-frame .meta{color:#C7DAF5}
+#mfp-motion .series-row{display:grid;grid-template-columns:1fr 1fr 1fr 41px;gap:6px;align-items:center;font-size:12px}
+#mfp-motion .series-row input{border:1px solid var(--line);border-radius:9px;background:var(--surface);width:100%;min-width:0;text-align:center;padding:9px 3px;font-size:13px}
+#mfp-motion .series-row button{width:40px;height:40px;border-radius:11px;background:var(--mist);color:var(--blue);display:grid;place-items:center}
+#mfp-motion .series-row button[aria-pressed="true"]{background:var(--blue);color:white}
+#mfp-motion .field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}
+#mfp-motion .field input,#mfp-motion .field textarea,#mfp-motion .field select{border:1px solid var(--line);background:white;border-radius:12px;padding:12px;min-height:44px;width:100%;font-size:16px;font-weight:400}
+#mfp-motion .fields{display:flex;flex-direction:column;gap:12px}
+#mfp-motion .field-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mfp-motion .field-pair .field{min-width:0}
+#mfp-motion .trash{width:44px;height:44px;border-radius:12px;background:var(--surface);color:#687C99;display:grid;place-items:center;flex:none}
+#mfp-motion .trash svg{width:17px;height:17px}
+#mfp-motion .empty{color:var(--muted);font-size:12px;padding:10px 2px}
+#mfp-motion .mfp-toast{position:absolute;bottom:82px;inset-inline:15px;z-index:3;background:var(--dark);color:white;border-radius:12px;font-size:12px;padding:13px;box-shadow:0 4px 14px #10203835;animation:mfp-enter .18s ease-out}
+#mfp-motion .mfp-toast[hidden]{display:none}
+#mfp-motion .mini-divider{height:1px;background:var(--line)}
+#mfp-motion .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#mfp-motion .switch input{width:21px;height:21px;accent-color:var(--blue)}
+#mfp-motion .tag{display:inline-block;font-size:10px;font-weight:600;border-radius:8px;padding:4px 7px;background:var(--mist);color:var(--blue)}
+#mfp-motion .note-text{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+#mfp-motion .smallprint{font-size:11px;color:var(--muted);line-height:1.5}
+@media(max-width:365px){#mfp-motion .mfp-phone{border-radius:18px}#mfp-motion .mfp-main{padding:15px 10px}#mfp-motion .mfp-top{padding:12px 11px}#mfp-motion .bento-tile{padding:10px}#mfp-motion .nav-button{font-size:9px}#mfp-motion .tile-value{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#mfp-motion *,#mfp-motion *:after{animation:none!important;transition:none!important}}
+</style>
+
+<script>
+(()=>{
+const root=document.getElementById('mfp-motion');
+if(!root)return;
+const main=root.querySelector('.mfp-main'),nav=root.querySelector('.mfp-nav'),toastEl=root.querySelector('.mfp-toast');
+const icons={home:'house',diet:'utensils',exercise:'dumbbell',recipes:'book-open',settings:'settings'};
+const tabs=[['home','Home'],['diet','Alimentação'],['exercise','Exercícios'],['recipes','Receitas'],['settings','Config.']];
+const meals=['Café da manhã','Lanche da manhã','Almoço','Café da tarde','Lanche da tarde','Jantar','Ceia'];
+const contexts=[
+ {title:'Dias com enjoo',icon:'coffee',desc:'Escolhas por tolerância e preparo',items:['Preparação com sabor suave','Opção de refeição nutritiva','Bebida de acordo com tolerância']},
+ {title:'Pouco apetite',icon:'apple',desc:'Variedade e adequação nutricional',items:['Opção de café da manhã','Refeição nutritiva','Lanche prático']},
+ {title:'Conforto intestinal',icon:'heart-pulse',desc:'Contextos distintos, sem regras universais',items:['Preparação para avaliação','Opção culinária alternativa','Bebida para avaliar']},
+ {title:'Alimentação equilibrada',icon:'salad',desc:'Hábitos e variedade de alimentos',items:['Café da manhã','Refeição principal','Lanche']},
+ {title:'Saúde muscular',icon:'dumbbell',desc:'Adequação alimentar e força',items:['Opção de refeição','Lanche','Refeição principal']},
+ {title:'Bebidas e hidratação',icon:'droplets',desc:'Água e opções de bebidas',items:['Bebida','Outra opção de bebida','Opção complementar']}
+];
+const recipeData=[
+ {id:'r1',name:'Panqueca de aveia',kind:'Café da manhã',icon:'cooking-pot'},
+ {id:'r2',name:'Ovos mexidos',kind:'Café da manhã',icon:'egg'},
+ {id:'r3',name:'Arroz, feijão e frango',kind:'Almoço ou jantar',icon:'utensils'},
+ {id:'r4',name:'Iogurte com fruta',kind:'Lanche',icon:'apple'},
+ {id:'r5',name:'Sopa de legumes',kind:'Almoço ou jantar',icon:'soup'}
+];
+const foodData=[
+ {id:'a1',name:'Aveia em flocos',kind:'Cereais',icon:'wheat'},
+ {id:'a2',name:'Ovo de galinha',kind:'Ovos',icon:'egg'},
+ {id:'a3',name:'Arroz cozido',kind:'Cereais',icon:'utensils'},
+ {id:'a4',name:'Banana',kind:'Frutas',icon:'apple'},
+ {id:'a5',name:'Feijão cozido',kind:'Leguminosas',icon:'salad'},
+ {id:'a6',name:'Peito de frango',kind:'Carnes',icon:'utensils'}
+];
+const plans=[
+ {name:'Treino em casa',desc:'Exercícios sem equipamentos',icon:'house',style:'',ex:['Sentar e levantar','Elevação de braços','Mobilidade de ombros']},
+ {name:'Treino na academia',desc:'Exercícios de fortalecimento',icon:'dumbbell',style:'dark',ex:['Remada na máquina','Leg press','Supino na máquina']},
+ {name:'Saúde muscular',desc:'Movimento e força',icon:'activity',style:'',ex:['Sentar e levantar','Remada na máquina','Mobilidade de ombros']}
+];
+const day0=new Date();const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today=localDate(day0);
+const S={tab:'home',page:null,dietTab:'Dieta',recipeTab:'Receitas',date:today,meal:0,selected:new Set(),search:'',context:0,chosenContexts:new Set(),source:'recipes',plan:0,exercise:0,active:false,done:new Set(),seriesValues:{},dose:[],reminders:[],appointments:[],measurements:[],symptoms:[],notes:[],planned:[],consumed:[],custom:[],preferences:{dose:true,appointments:true},returnPage:null};
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const ic=n=>'<i data-lucide="'+esc(n)+'" aria-hidden="true"></i>';
+const dateFormat=d=>d?new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date(d+'T12:00:00')):'Não registrada';
+const dateLabel=d=>d===today?'Hoje, '+dateFormat(d):dateFormat(d);
+const btn=(action,label,value='',cls='primary')=>'<button type="button" class="'+cls+' cursor-interaction" data-action="'+action+'" data-value="'+esc(value)+'">'+label+'</button>';
+const back=(name='Voltar')=>btn('back',ic('arrow-left')+esc(name),'','back');
+const title=(a,b='',side='')=>'<div class="page-heading"><div><h1>'+esc(a)+'</h1>'+(b?'<p class="subheading">'+esc(b)+'</p>':'')+'</div>'+side+'</div>';
+const meta=t=>'<span class="meta">'+esc(t)+'</span>';
+const tile=(key,icon,label,value,sub,extra='')=>'<button class="bento-tile '+extra+' cursor-interaction" data-action="home-panel" data-value="'+key+'"><div class="tile-head"><span class="tile-icon">'+ic(icon)+'</span>'+ic('chevron-right')+'</div><div class="text-group"><span class="tile-label">'+esc(label)+'</span><strong class="tile-value">'+esc(value)+'</strong>'+meta(sub)+'</div></button>';
+const wide=(key,icon,label,sub,extra='')=>'<button class="bento-tile tile-wide '+extra+' cursor-interaction" data-action="home-panel" data-value="'+key+'"><span class="tile-icon">'+ic(icon)+'</span><span class="text-group"><strong class="tile-label">'+esc(label)+'</strong>'+meta(sub)+'</span>'+ic('chevron-right')+'</button>';
+const field=(label,name,type='text',val='',ph='')=>'<label class="field">'+esc(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(val)+'" placeholder="'+esc(ph)+'" required></label>';
+const opts=(arr,selected=0)=>arr.map((n,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(n)+'</option>').join('');
+const select=(label,name,arr,selected=0)=>'<label class="field">'+esc(label)+'<select name="'+name+'">'+opts(arr,selected)+'</select></label>';
+const form=(kind,contents,button='Salvar')=>'<form class="mfp-card fields" data-form="'+kind+'">'+contents+'<button type="submit" class="primary">'+esc(button)+'</button></form>';
+const section=(name,right='')=>'<div class="section-head"><h2>'+esc(name)+'</h2>'+right+'</div>';
+const empty=t=>'<p class="empty">'+esc(t)+'</p>';
+const row=(icon,label,sub,action,value='',end='')=>'<button class="list-row cursor-interaction" data-action="'+action+'" data-value="'+esc(value)+'"><span class="tile-icon">'+ic(icon)+'</span><span class="text-group"><strong>'+esc(label)+'</strong>'+meta(sub)+'</span>'+(end||'<span class="chev">'+ic('chevron-right')+'</span>')+'</button>';
+function refreshIcons(){if(typeof lucide!=='undefined'&&lucide.createIcons)lucide.createIcons({attrs:{width:16,height:16}});}
+let toastTimer;function toast(t){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.hidden=true,2500);}
+function go(tab,page=null){S.tab=tab;S.page=page;render();}
+function show(page){S.page=page;render();}
+function render(){
+ nav.innerHTML=tabs.map(([key,label])=>'<button type="button" class="nav-button cursor-interaction" data-action="nav" data-value="'+key+'" '+(S.tab===key?'aria-current="page"':'')+'><span class="nav-icon">'+ic(icons[key])+'</span>'+label+'</button>').join('');
+ let html='';
+ if(S.page)html=detail(S.page);
+ else if(S.tab==='home')html=home();
+ else if(S.tab==='diet')html=diet();
+ else if(S.tab==='recipes')html=recipes();
+ else if(S.tab==='exercise')html=exercise();
+ else html=settings();
+ main.innerHTML='<section class="screen">'+html+'</section>';
+ refreshIcons();
+}
+function home(){
+ const last=S.dose.at(-1),next=S.reminders.find(x=>x.type==='Aplicação'),measure=S.measurements.at(-1);
+ let html=title('Minha rotina','', '<span class="date-chip">'+esc(dateLabel(today))+'</span>');
+ html+='<div class="hero-dose"><div class="tile-head"><span class="tile-icon">'+ic('calendar-clock')+'</span><span class="tile-label">Próxima aplicação</span></div><div><h2>'+esc(next?dateFormat(next.date)+' · '+next.time:'Não configurada')+'</h2><p class="meta">'+esc(last?'Último registro: '+dateFormat(last.date):'Configure conforme sua prescrição.')+'</p></div><div class="dose-actions">'+btn('home-panel',ic('plus')+' Registrar aplicação','dose','white')+btn('home-panel',ic('calendar')+' Lembrete','reminder-add','outline')+'</div></div>';
+ html+='<div class="bento">'+tile('appointments','calendar-days','Compromissos',S.appointments.length?S.appointments.length+' agendado(s)':'Sua agenda','Ver próximos')+tile('measurements','ruler','Medidas',measure?measure.value+' '+measure.unit:'Sem registros','Registrar medidas')+tile('reminders','bell-ring','Lembretes',S.reminders.length?S.reminders.length+' ativo(s)':'Organizar','Gerenciar')+tile('care','heart-pulse','Cuidados','Dicas e notas','Consultar','blue-soft')+wide('symptoms','clipboard-list','Diário de sintomas',S.symptoms.length?S.symptoms.length+' registro(s)':'Registre como está se sentindo')+'</div>';
+ html+=row('utensils','Alimentação de hoje',S.consumed.filter(x=>x.date===today).length+' refeição(ões) registrada(s)','nav','diet');
+ return html;
+}
+function tabbar(kind,labels,active){
+ return '<div class="tabs" role="tablist" aria-label="'+(kind==='diet-tab'?'Alimentação':'Catálogo')+'">'+labels.map(x=>'<button role="tab" aria-selected="'+(active===x)+'" data-action="'+kind+'" data-value="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>';
+}
+function diet(){
+ let html=title('Alimentação')+tabbar('diet-tab',['Dieta','Sugestões'],S.dietTab);
+ if(S.dietTab==='Sugestões'){
+ html+=section('Como você está hoje?')+'<div class="context-grid">'+contexts.map((c,i)=>'<button class="context cursor-interaction" data-action="context" data-value="'+i+'"><span class="tile-icon">'+ic(c.icon)+'</span><h3>'+esc(c.title)+'</h3>'+meta(c.desc)+'</button>').join('')+'</div><div class="detail-hint">Coleções em curadoria. Não são dietas prescritas nem tratamentos de sintomas.</div>';
+ return html;
+ }
+ const entries=S.consumed.filter(x=>x.date===S.date),planned=S.planned.filter(x=>x.date===S.date);
+ html+='<div class="date-line">'+btn('date',ic('chevron-left'),'-1','secondary')+'<strong>'+esc(dateLabel(S.date))+'</strong>'+btn('date',ic('chevron-right'),'1','secondary')+'</div>';
+ html+='<div class="mfp-card"><div class="section-head"><h2>Resumo nutricional</h2><span class="tag">Estimativas</span></div><span class="large-number">— kcal</span><span class="meta">Os valores serão calculados pelo catálogo validado.</span><div class="macro-grid">'+['Proteínas','Carboidratos','Gorduras','Fibras'].map(k=>'<div class="macro"><span>'+k+'</span><strong>— g</strong></div>').join('')+'</div></div>';
+ html+=section('Refeições',btn('diet-tab','Sugestões','Sugestões','action-text'))+'<div class="meal-list">'+meals.map((m,i)=>{let e=entries.filter(x=>x.meal===i),p=planned.filter(x=>x.meal===i);return row('utensils',m,e.length?e.map(x=>x.name).join(', '):p.length?p.length+' item(ns) planejado(s)':'Adicionar alimento ou receita','meal',i,ic('plus'));}).join('')+'</div>';
+ return html;
+}
+function listCatalog(){
+ const source=S.recipeTab==='Receitas'?[...recipeData,...S.custom]:foodData;
+ const q=S.search.trim().toLocaleLowerCase('pt-BR');
+ return source.filter(x=>!q||x.name.toLocaleLowerCase('pt-BR').includes(q));
+}
+function catalogRows(){
+ return listCatalog().map(x=>'<button class="list-row cursor-interaction" data-action="choose" data-value="'+esc(x.id)+'" aria-pressed="'+S.selected.has(x.id)+'"><span class="recipe-art">'+ic(x.icon)+'</span><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(x.kind)+'</span><span class="check-circle">'+ic('check')+'</span></button>').join('')||empty('Nenhum item encontrado.');
+}
+function recipes(picker=false){
+ let html=picker?back('Alimentação')+title(meals[S.meal],'Selecione alimentos ou receitas'):title('Receitas','Catálogo e receitas pessoais');
+ html+=tabbar('recipe-tab',['Receitas','Alimentos'],S.recipeTab)+'<label class="search">'+ic('search')+'<input type="search" name="search" aria-label="Buscar no catálogo" placeholder="'+(S.recipeTab==='Receitas'?'Buscar receitas':'Buscar alimento na TACO')+'" value="'+esc(S.search)+'"></label>';
+ html+='<div class="list" id="mfp-catalog-rows">'+catalogRows()+'</div>';
+ if(S.selected.size)html+=btn('review-selection','Adicionar '+S.selected.size+' item(ns) à refeição');
+ if(S.recipeTab==='Alimentos')html+=btn('new-recipe',ic('plus')+' Criar receita','','secondary');
+ else if(!picker)html+=btn('new-recipe',ic('plus')+' Nova receita','','secondary');
+ html+='<p class="smallprint">Catálogo ilustrativo. Não há cálculo nutricional nem fichas de receita validados neste protótipo.</p>';
+ return html;
+}
+function exercise(){
+ return title('Exercícios','Escolha uma categoria')+plans.map((p,i)=>'<button class="exercise-card '+p.style+' cursor-interaction" data-action="plan" data-value="'+i+'"><div class="text-group"><strong>'+esc(p.name)+'</strong><span class="meta">'+esc(p.desc)+'</span><span class="meta">Ver exercícios '+ic('chevron-right')+'</span></div><span class="exercise-symbol">'+ic(p.icon)+'</span></button>').join('')+(S.active?btn('workout-resume','Retomar treino','','secondary'):'')+'<p class="smallprint">Planos e movimentos são exemplos de interface; a curadoria e as demonstrações ainda serão validadas.</p>';
+}
+function settings(){
+ return title('Configurações')+'<div class="mfp-card"><h2>Notificações</h2>'+['dose','appointments'].map((k,i)=>'<label class="switch"><span>'+['Lembretes de aplicações','Compromissos'][i]+'</span><input type="checkbox" name="pref-'+k+'" '+(S.preferences[k]?'checked':'')+'></label>').join('')+'</div>'+row('calendar-clock','Lembretes','Configurar agenda','home-panel','reminders')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Limites do protótipo','about');
+}
+const entries=(data,kind)=>data.length?data.map((x,i)=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name||x.type||x.part||'Aplicação')+'</strong>'+meta([x.date?dateFormat(x.date):'',x.time||'',x.value?x.value+' '+(x.unit||''):'',x.level||'',x.note||''].filter(Boolean).join(' · '))+'</span><button class="trash" type="button" data-action="delete" data-value="'+kind+':'+i+'" aria-label="Excluir">'+ic('trash-2')+'</button></div>').join(''):empty('Nenhum registro ainda.');
+function detail(p){
+ if(p==='picker')return recipes(true);
+ if(p==='meal-detail'){
+ const items=(kind)=>S[kind].map((x,i)=>({x,i})).filter(({x})=>x.date===S.date&&x.meal===S.meal).map(({x,i})=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(x.qty?x.qty+' '+x.unit:'Opção de demonstração')+'</span>'+(kind==='planned'?'<button class="trash" data-action="consume-planned" data-value="'+i+'" aria-label="Registrar como consumido">'+ic('check')+'</button>':'')+'<button class="trash" data-action="delete" data-value="'+kind+':'+i+'" aria-label="Remover item">'+ic('trash-2')+'</button></div>').join('')||empty('Nenhum item.');
+ return back('Dieta')+title(meals[S.meal],dateLabel(S.date))+section('Planejado')+items('planned')+section('Consumido')+items('consumed')+btn('open-picker',ic('plus')+' Adicionar alimento ou receita')+'<p class="smallprint">Marque como consumido somente o que realmente registrou.</p>';
+ }
+ if(p==='context'){
+ const c=contexts[S.context];return back('Sugestões')+title(c.title,'Prévia de uma coleção educativa')+'<div class="detail-hint">Conteúdo em pesquisa. Os espaços abaixo demonstram como o cardápio será organizado, não constituem uma recomendação alimentar validada.</div><div class="list">'+c.items.map((n,i)=>'<button class="list-row cursor-interaction" data-action="choose-context" data-value="'+i+'" aria-pressed="'+S.chosenContexts.has(i)+'"><span class="recipe-art">'+ic('utensils')+'</span><span class="text-group"><strong>'+esc(n)+'</strong>'+meta('Receita e porção a validar')+'</span><span class="check-circle">'+ic('check')+'</span></button>').join('')+'</div><div class="mfp-card"><h2>Composição nutricional</h2><p class="meta">Disponível após validação das receitas; comparação apenas com metas individuais cadastradas.</p><div class="macro-grid">'+['Proteínas','Carboidratos','Gorduras','Fibras'].map(k=>'<div class="macro"><span>'+k+'</span><strong>—</strong></div>').join('')+'</div></div>'+btn('apply-context','Adicionar ao planejamento ('+S.chosenContexts.size+')')+'<p class="smallprint">Sintomas persistentes ou dificuldade de se alimentar ou hidratar merecem orientação da equipe de saúde. Dor abdominal intensa e persistente exige atendimento imediato.</p>';
+ }
+ if(p==='apply-context'){
+ return back('Sugestões')+title('Planejar refeições','Escolha a data e as refeições')+form('context-plan',field('Data','date','date',S.date)+contexts[S.context].items.map((n,i)=>S.chosenContexts.has(i)?select(n,'meal-'+i,meals,[0,2,5][i]??0):'').join(''),'Adicionar à Dieta');
+ }
+ if(p==='review-selection'){
+ const picked=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));
+ return back('Catálogo')+title('Adicionar à refeição')+form('meal-add',picked.map(x=>'<div class="text-group"><strong>'+esc(x.name)+'</strong><div class="field-pair">'+field('Quantidade','qty-'+x.id,'text','1')+select('Unidade','unit-'+x.id,x.id.startsWith('a')?['g','unidade']:['porção','g'],0)+'</div></div>').join('')+field('Data','date','date',S.date)+select('Refeição','meal',meals,S.meal)+select('Tipo de registro','type',['Planejado','Consumido'],0),'Salvar na Dieta');
+ }
+ if(p==='new-recipe'){
+ const picked=foodData.filter(x=>S.selected.has(x.id));
+ return back('Catálogo')+title('Nova receita')+form('recipe-add',field('Nome','name','text','', 'Nome da receita')+(picked.length?'<div>'+meta('Ingredientes selecionados')+picked.map(x=>'<p class="note-text">'+esc(x.name)+'</p>').join('')+'</div>':'<label class="field">Ingredientes (descrição)<textarea name="ingredients" rows="2" placeholder="Ingredientes"></textarea></label>')+field('Rendimento (porções)','yield','number','1'),'Salvar receita');
+ }
+ if(p==='plan'){
+ const plan=plans[S.plan];return back('Exercícios')+title(plan.name,plan.desc)+'<div class="list">'+plan.ex.map((e,i)=>row('dumbbell',e,'Ver execução','exercise-detail',i)).join('')+'</div>'+btn('workout-start','Iniciar sessão (demo)')+'<p class="smallprint">Exemplos de interface. Sem prescrição de carga, séries ou repetições.</p>';
+ }
+ if(p==='exercise-detail'||p==='workout'){
+ const plan=plans[S.plan],e=plan.ex[S.exercise],isActive=p==='workout';
+ const key=S.plan+':'+S.exercise;
+ const rows=Array.from({length:2},(_,i)=>{let id=key+':'+i,v=S.seriesValues[id]||{load:'',reps:''};return '<div class="series-row"><span>'+(i+1)+'</span><input inputmode="decimal" aria-label="Carga da série '+(i+1)+'" data-series="'+id+'" data-field="load" value="'+esc(v.load)+'" placeholder="—"><input inputmode="numeric" aria-label="Repetições da série '+(i+1)+'" data-series="'+id+'" data-field="reps" value="'+esc(v.reps)+'" placeholder="—"><button data-action="series" data-value="'+id+'" aria-label="Concluir série '+(i+1)+'" aria-pressed="'+S.done.has(id)+'">'+ic('check')+'</button></div>';}).join('');
+ return back('Plano')+title(e,isActive?'Sessão de demonstração':plan.name)+'<div class="video-frame"><button type="button" data-action="video-info" aria-label="Vídeo de demonstração">'+ic('play')+'</button><span class="meta">Demonstração em curadoria</span></div>'+(isActive?'<div class="mfp-card"><h2>Registrar execução</h2><div class="series-row meta"><span>Série</span><span>kg</span><span>Reps</span><span></span></div>'+rows+'</div><div class="inline-row">'+btn('exercise-next','Próximo exercício','','secondary')+btn('workout-finish','Finalizar','','primary mfp-primary-inline')+'</div>':btn('workout-start','Iniciar sessão (demo)'))+'<p class="smallprint">O vídeo ainda não foi selecionado. A interface será integrada ao player autorizado após curadoria.</p>';
+ }
+ if(p==='workout-summary')return back('Exercícios')+title('Sessão concluída')+'<div class="mfp-card"><h2>'+esc(plans[S.plan].name)+'</h2><p class="large-number">'+S.done.size+' série(s)</p>'+meta('Registro de demonstração')+'</div>'+btn('nav','Voltar aos exercícios','exercise');
+ if(p==='dose')return back('Home')+title('Registrar aplicação','Registre apenas o que já realizou.')+form('dose',field('Data','date','date',today)+field('Horário','time','time','08:00')+field('Medicamento (informado por você)','name','text','','Nome')+'<label class="field">Observação opcional<textarea name="note" rows="2"></textarea></label>','Registrar')+section('Histórico')+entries(S.dose,'dose');
+ if(p==='reminders')return back('Home')+title('Lembretes',S.reminders.length+' ativo(s)')+btn('home-panel',ic('plus')+' Novo lembrete','reminder-add')+entries(S.reminders,'reminders');
+ if(p==='reminder-add')return back('Lembretes')+title('Novo lembrete','Horário escolhido por você')+form('reminder',select('Tipo','type',['Aplicação','Consulta','Hidratação','Outro'])+field('Data','date','date',today)+field('Horário','time','time','09:00'),'Salvar lembrete')+'<p class="smallprint">Não há notificações reais neste protótipo. Siga o calendário prescrito por seu profissional.</p>';
+ if(p==='appointments')return back('Home')+title('Compromissos','Hoje e próximos')+btn('home-panel',ic('plus')+' Novo compromisso','appointment-add')+entries(S.appointments,'appointments');
+ if(p==='appointment-add')return back('Agenda')+title('Novo compromisso')+form('appointment',field('Título','name','text','','Ex.: Consulta nutricional')+field('Data','date','date',today)+field('Horário','time','time','09:00'),'Salvar compromisso');
+ if(p==='measurements')return back('Home')+title('Medidas','Acompanhe suas próprias medições')+btn('home-panel',ic('plus')+' Registrar','measure-add')+entries(S.measurements,'measurements');
+ if(p==='measure-add')return back('Medidas')+title('Registrar medida')+form('measure',select('Medida','part',['Peso','Cintura','Abdômen','Quadril','Braço','Coxa','Peitoral'])+field('Valor','value','text','','Ex.: 80,0')+field('Data','date','date',today),'Registrar');
+ if(p==='symptoms')return back('Home')+title('Diário de sintomas')+btn('home-panel',ic('plus')+' Novo registro','symptom-add')+entries(S.symptoms,'symptoms')+'<div class="detail-hint">Dor abdominal intensa e persistente: procure atendimento imediato. Sintomas persistentes: converse com sua equipe de saúde.</div>';
+ if(p==='symptom-add')return back('Sintomas')+title('Como está se sentindo?')+form('symptom',select('Sintoma','type',['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'])+select('Intensidade','level',['Leve','Moderada','Intensa'])+field('Data','date','date',today)+'<label class="field">Observação<textarea name="note" rows="2"></textarea></label>','Registrar')+'<p class="smallprint">Este registro não é uma avaliação médica.</p>';
+ if(p==='care')return back('Home')+title('Cuidados','Informação e anotações pessoais')+row('utensils','Alimentação','Coleções e sugestões','go-suggestions')+row('heart-pulse','Pele e bem-estar','Conteúdo em curadoria','care-content','Pele e bem-estar')+row('dumbbell','Saúde muscular','Conteúdo em curadoria','care-content','Saúde muscular')+section('Minhas anotações')+form('note','<label class="field">Nova anotação<textarea name="note" required rows="3" placeholder="Escreva sua anotação..."></textarea></label>','Salvar anotação')+entries(S.notes,'notes');
+ if(p==='care-content')return back('Cuidados')+title(S.careTopic||'Cuidados')+'<div class="mfp-card"><h2>Em curadoria</h2><p class="meta">As orientações, referências e revisão profissional serão adicionadas após o discovery.</p></div>';
+ if(p==='privacy')return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Os registros desta demonstração existem somente durante a interação. Nenhum dado é enviado a servidores.</p>'+btn('clear-demo','Limpar registros de demonstração','','secondary')+'</div>';
+ if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · Lab V01</h2><p class="meta">Companheiro de rotina. Não é dispositivo médico, avaliação clínica ou prescrição.</p></div>';
+ return back()+title('Minha rotina');
+}
+function resetSelection(){S.selected.clear();S.search='';}
+function returnBack(){
+ const p=S.page;
+ if(p==='picker'){resetSelection();show('meal-detail');}
+ else if(p==='meal-detail'){go('diet');}
+ else if(p==='apply-context'){show('context');}
+ else if(p==='context'){S.dietTab='Sugestões';go('diet');}
+ else if(p==='review-selection')show(S.source==='picker'?'picker':null);
+ else if(p==='new-recipe')show(S.source==='picker'?'picker':null);
+ else if(p==='plan'||p==='workout-summary'){go('exercise');}
+ else if(p==='workout'||p==='exercise-detail'){show('plan');}
+ else if(p==='reminder-add')show('reminders');
+ else if(p==='appointment-add')show('appointments');
+ else if(p==='measure-add')show('measurements');
+ else if(p==='symptom-add')show('symptoms');
+ else if(p==='care-content')show('care');
+ else if(p==='about'||p==='privacy')go('settings');
+ else go('home');
+}
+root.addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-action]');if(!b||!root.contains(b))return;
+ const a=b.dataset.action,v=b.dataset.value;
+ if(a==='nav'){resetSelection();go(v);}
+ else if(a==='home-panel'){S.tab='home';show(v);}
+ else if(a==='back')returnBack();
+ else if(a==='diet-tab'){S.dietTab=v;go('diet');}
+ else if(a==='recipe-tab'){S.recipeTab=v;S.search='';render();}
+ else if(a==='context'){S.context=+v;S.chosenContexts=new Set(contexts[S.context].items.map((_,i)=>i));show('context');}
+ else if(a==='choose-context'){const i=+v;S.chosenContexts.has(i)?S.chosenContexts.delete(i):S.chosenContexts.add(i);render();}
+ else if(a==='apply-context'){if(!S.chosenContexts.size){toast('Selecione ao menos uma opção.');return;}show('apply-context');}
+ else if(a==='go-suggestions'){S.dietTab='Sugestões';go('diet');}
+ else if(a==='date'){let d=new Date(S.date+'T12:00:00');d.setDate(d.getDate()+Number(v));S.date=localDate(d);render();}
+ else if(a==='meal'){S.meal=+v;show('meal-detail');}
+ else if(a==='open-picker'){S.source='picker';S.recipeTab='Receitas';resetSelection();show('picker');}
+ else if(a==='choose'){S.selected.has(v)?S.selected.delete(v):S.selected.add(v);render();}
+ else if(a==='review-selection'){if(S.selected.size){S.source=S.page==='picker'?'picker':'recipes';show('review-selection');}}
+ else if(a==='new-recipe'){S.source=S.page==='picker'?'picker':'recipes';show('new-recipe');}
+ else if(a==='plan'){S.plan=+v;S.exercise=0;show('plan');}
+ else if(a==='exercise-detail'){S.exercise=+v;show('exercise-detail');}
+ else if(a==='workout-start'){S.active=true;S.done.clear();S.seriesValues={};show('workout');}
+ else if(a==='workout-resume'){show('workout');}
+ else if(a==='exercise-next'){S.exercise=(S.exercise+1)%plans[S.plan].ex.length;show('workout');}
+ else if(a==='series'){S.done.has(v)?S.done.delete(v):S.done.add(v);render();}
+ else if(a==='workout-finish'){S.active=false;show('workout-summary');}
+ else if(a==='video-info'){toast('Vídeo em curadoria; sem mídia validada nesta versão.');}
+ else if(a==='consume-planned'){let [item]=S.planned.splice(+v,1);if(item){S.consumed.push(item);render();toast('Consumo registrado.');}}
+ else if(a==='care-content'){S.careTopic=v;show('care-content');}
+ else if(a==='privacy'||a==='about')show(a);
+ else if(a==='delete'){const [k,i]=v.split(':');S[k].splice(+i,1);render();toast('Registro removido.');}
+ else if(a==='clear-demo'){['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom'].forEach(k=>S[k]=[]);resetSelection();render();toast('Registros apagados.');}
+});
+root.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.name==='search'){
+  S.search=el.value; const list=root.querySelector('#mfp-catalog-rows');if(list){list.innerHTML=catalogRows();refreshIcons();}
+ }else if(el.dataset.series){let k=el.dataset.series;S.seriesValues[k]??={};S.seriesValues[k][el.dataset.field]=el.value;}
+});
+root.addEventListener('change',ev=>{const n=ev.target.name;if(n&&n.startsWith('pref-')){S.preferences[n.slice(5)]=ev.target.checked;toast('Preferência atualizada (demo).');}});
+root.addEventListener('submit',ev=>{
+ const f=ev.target.closest('form[data-form]');if(!f)return;ev.preventDefault();
+ const F=Object.fromEntries(new FormData(f)),kind=f.dataset.form;
+ if(kind==='dose'){S.dose.push(F);go('home');}
+ else if(kind==='reminder'){S.reminders.push({type:['Aplicação','Consulta','Hidratação','Outro'][+F.type],date:F.date,time:F.time});show('reminders');}
+ else if(kind==='appointment'){S.appointments.push(F);show('appointments');}
+ else if(kind==='measure'){
+ const value=Number(String(F.value).replace(',','.'));if(!Number.isFinite(value)||value<=0){toast('Informe uma medida válida.');return;}
+ S.measurements.push({part:['Peso','Cintura','Abdômen','Quadril','Braço','Coxa','Peitoral'][+F.part],unit:+F.part===0?'kg':'cm',value:String(value).replace('.',','),date:F.date});show('measurements');
+ }else if(kind==='symptom'){S.symptoms.push({type:['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'][+F.type],level:['Leve','Moderada','Intensa'][+F.level],date:F.date,note:F.note});show('symptoms');}
+ else if(kind==='note'){if(!F.note.trim())return;S.notes.push({name:'Anotação',date:today,note:F.note});show('care');}
+ else if(kind==='context-plan'){contexts[S.context].items.forEach((n,i)=>{if(S.chosenContexts.has(i))S.planned.push({name:n+' (demonstração)',meal:+F['meal-'+i],date:F.date});});S.date=F.date;S.dietTab='Dieta';go('diet');}
+ else if(kind==='meal-add'){const items=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));if(items.some(x=>{const q=Number(String(F['qty-'+x.id]).replace(',','.'));return !Number.isFinite(q)||q<=0;})){toast('Informe quantidades válidas.');return;}items.forEach(x=>S[+F.type===0?'planned':'consumed'].push({name:x.name,meal:+F.meal,date:F.date,qty:F['qty-'+x.id],unit:(x.id.startsWith('a')?['g','unidade']:['porção','g'])[+F['unit-'+x.id]]}));S.date=F.date;S.meal=+F.meal;S.dietTab='Dieta';resetSelection();go('diet','meal-detail');}
+ else if(kind==='recipe-add'){if(!F.name.trim())return;S.custom.push({id:'custom'+Date.now(),name:F.name.trim(),kind:'Receita pessoal (demo)',icon:'cooking-pot',ingredients:foodData.filter(x=>S.selected.has(x.id)).map(x=>x.name),yield:F.yield});resetSelection();S.recipeTab='Receitas';if(S.source==='picker')show('picker');else go('recipes');}
+ toast('Salvo nesta demonstração.');
+});
+render();
+})();
+</script>
+
+</body></html>
