@@ -1,6 +1,6 @@
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const files=(await readdir('dist',{recursive:true})).filter(x=>!x.endsWith('sw.js')&&/\.(html|js|css|woff2?|png|webmanifest|txt)$/.test(x)).sort();
+const files=(await readdir('dist',{recursive:true})).filter(x=>!x.endsWith('sw.js')&&/\.(html|js|css|woff2?|png|webp|webmanifest|txt)$/.test(x)).sort();
 const hash=createHash('sha256');for(const f of files)hash.update(await readFile('dist/'+f));
 const version=hash.digest('hex').slice(0,16),paths=['/',...files.map(f=>'/'+f)];
 await writeFile('dist/sw.js',`const CACHE='mfp-app-${version}',PATHS=${JSON.stringify(paths)};

@@ -133,3 +133,77 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 @media(min-width:700px){#mfp-motion .mfp-phone{box-shadow:0 0 50px #10203812}#mfp-motion .mfp-main{padding-left:25px;padding-right:25px}}
 
 #mfp-motion .bento-tile.tile-wide{min-height:78px}#mfp-motion .list-row .trash{flex:none}#mfp-motion .list-row .text-group{flex:1}
+
+/* V0.2 | Shared input system */
+#mfp-motion{--field-bg:#F2F6FC;--field-line:#C9D5E5;--field-focus:#2859D6}
+#mfp-motion .field{gap:7px;color:#354258;font-size:12px;min-width:0}
+#mfp-motion .field input:not([type=checkbox]),#mfp-motion .field select,#mfp-motion .field textarea,#mfp-motion .series-row input{appearance:none;-webkit-appearance:none;border:1px solid var(--field-line);background:var(--field-bg);border-radius:12px;padding:12px 13px;min-height:49px;width:100%;min-width:0;max-width:100%;font:400 16px/1.35 Poppins,system-ui,sans-serif;color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
+#mfp-motion .field select{padding-right:39px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23637086' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+#mfp-motion .field input:focus,#mfp-motion .field select:focus,#mfp-motion .field textarea:focus,#mfp-motion .series-row input:focus,#mfp-motion .search:focus-within{outline:none;border-color:var(--field-focus);box-shadow:0 0 0 3px #2859D61C;background-color:white}
+#mfp-motion .field input::placeholder,#mfp-motion .field textarea::placeholder,#mfp-motion .search input::placeholder{color:#75859B}
+#mfp-motion .field input:disabled,#mfp-motion .field textarea:disabled,#mfp-motion .field select:disabled{opacity:.55;cursor:not-allowed}
+#mfp-motion input[type=number]{-moz-appearance:textfield}
+#mfp-motion input::-webkit-outer-spin-button,#mfp-motion input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#mfp-motion input[type=date],#mfp-motion input[type=time],#mfp-motion input[type=datetime-local]{display:block;min-inline-size:0}
+#mfp-motion .field textarea{resize:vertical;min-height:90px}
+#mfp-motion .search{background:var(--field-bg);border:1px solid var(--field-line);min-height:49px}
+#mfp-motion .search input:focus-visible{outline:none}
+#mfp-motion .series-row input{padding:10px 4px;text-align:center}
+#mfp-motion .field-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Editorial photography: contextual imagery, not recipe or exercise instructions. */
+#mfp-motion .editorial-card,#mfp-motion .editorial-banner{position:relative;border-radius:20px;overflow:hidden;min-height:143px;background:#1b3451;color:#fff;isolation:isolate}
+#mfp-motion .editorial-card>img,#mfp-motion .editorial-banner>img,#mfp-motion .photo-card>img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+#mfp-motion .food-editorial>img,#mfp-motion .recipe-banner>img{object-position:center 50%}
+#mfp-motion .editorial-card:before,#mfp-motion .editorial-banner:before,#mfp-motion .photo-card:before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#122438EB 0%,#142C43B8 45%,#142C4325 100%);z-index:-1}
+#mfp-motion .editorial-copy,#mfp-motion .editorial-banner>div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px 20px;min-height:143px;max-width:78%}
+#mfp-motion .editorial-copy strong,#mfp-motion .editorial-banner h2{font-size:22px;line-height:1.2;letter-spacing:-.045em;color:white}
+#mfp-motion .editorial-copy>span{font-size:12px;color:#F0F5FD;display:flex;align-items:center;gap:5px}
+#mfp-motion .editorial-banner,#mfp-motion .editorial-banner>div{min-height:115px}
+#mfp-motion .photo-card{color:white;background:#122438;isolation:isolate;min-height:148px}
+#mfp-motion .photo-card .text-group{max-width:80%;gap:6px}
+#mfp-motion .photo-card .meta{opacity:1}
+#mfp-motion .photo-card strong{font-size:21px}
+#mfp-motion .photo-card>img{object-position:65% 55%}
+#mfp-motion .recurring-card{border-color:#C4D7F6;background:#FDFEFF}
+#mfp-motion .recurring-card .section-head{justify-content:flex-start;align-items:flex-start}
+#mfp-motion .recurring-card .action-text{text-align:center;min-height:30px}
+#mfp-motion .week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#mfp-motion .weekday{position:relative;min-width:0}
+#mfp-motion .weekday input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#mfp-motion .weekday span{display:grid;place-items:center;border-radius:10px;border:1px solid var(--field-line);min-height:44px;background:var(--field-bg);font-size:11px}
+#mfp-motion .weekday input:checked+span{background:var(--blue);border-color:var(--blue);color:white}
+#mfp-motion .weekday input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+#mfp-motion .plan-item{display:flex;flex-direction:column;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+#mfp-motion .plan-item strong{font-size:13px}
+#mfp-motion .diff-group{border-top:1px solid var(--line);padding-top:8px}
+#mfp-motion .diff-item{display:flex;flex-direction:column;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+#mfp-motion .diff-item:last-child{border-bottom:0}
+#mfp-motion details summary{font-size:13px;color:var(--blue);cursor:pointer;padding:8px 0}
+#mfp-motion .recurring-row .tag{align-self:flex-start}
+
+/* Bulbulks body-map foundations, adapted to the MyFitPenPal palette. */
+#mfp-motion .body-card{padding:12px 8px}
+#mfp-motion .body-controls{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#mfp-motion .body-controls button{font-size:11px;min-height:40px;padding:8px;flex:1;white-space:nowrap}
+#mfp-motion .body-controls .spacer{flex:0 0 5px}
+#mfp-motion .selected-control{background:var(--blue);color:white}
+#mfp-motion .meas-map-wrap{position:relative;width:min(100%,420px);aspect-ratio:360/440;margin:0 auto}
+#mfp-motion .meas-body-figure{position:absolute;top:4.55%;left:25%;width:50%;height:81.82%;display:grid;place-items:center;overflow:visible}
+#mfp-motion .meas-body-figure>svg{width:100%!important;height:100%!important}
+#mfp-motion .meas-leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#90A6C2;stroke-width:.8}
+#mfp-motion .meas-leaders circle{fill:#7791B8}
+#mfp-motion .meas-callout{position:absolute;z-index:2;top:var(--y);transform:translateY(-50%);width:26%;min-height:44px;border-radius:10px;padding:6px 5px;border:1px solid #DAE4F0;background:#F6F9FD;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.15;color:#52657F}
+#mfp-motion .meas-callout:active{transform:translateY(-50%) scale(.98)}
+#mfp-motion .meas-callout strong{font-size:11px;color:var(--blue)}
+#mfp-motion .meas-callout.left{left:0}
+#mfp-motion .meas-callout.right{right:0}
+#mfp-motion .measures-latest{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+#mfp-motion .measure-entry{border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:8px}
+#mfp-motion .measure-chart{width:100%;height:auto;overflow:visible}
+#mfp-motion .measure-chart text{fill:#64748B;font-size:9px}
+#mfp-motion .chart-legend{display:flex;gap:12px;font-size:11px;color:var(--muted)}
+#mfp-motion .chart-legend span{display:flex;align-items:center;gap:5px}
+#mfp-motion .chart-legend i{width:9px;height:9px;border-radius:50%}
+@media(max-width:360px){#mfp-motion .body-controls button{font-size:10px;padding:7px 4px}#mfp-motion .recurring-row{gap:5px;padding:9px 6px}#mfp-motion .recurring-row .trash{min-width:40px;width:40px}#mfp-motion .week-grid{gap:2px}}
+#mfp-motion .food-editorial,#mfp-motion .food-editorial .editorial-copy{min-height:118px}
