@@ -2,7 +2,7 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; Motion Lab V01 disponível como referência interativa. Nenhum aplicativo em produção ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; RD01 e RD02 documentadas; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
 
 ## Visão
 
@@ -11,6 +11,8 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 ## Documentação
 
 - [RD01 — Problemas reais, evidências e oportunidades](docs/discovery/RD01-problemas-e-evidencias.md)
+- [RD02 — Mercado, concorrência e curadoria](docs/discovery/RD02-mercado-concorrencia-e-curadoria.md)
+- [RD02 — Matriz de 36 avaliações públicas (amostra exploratória)](docs/discovery/RD02-matriz-avaliacoes.md)
 - [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
 - [Motion Lab V01 — protótipo interativo](docs/design/prototypes/v01/myfitpenpal-motion.html) · [fluxos e limites](docs/design/prototypes/v01/README.md)
 
@@ -20,7 +22,7 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 - Guias informativos e ferramentas de registro, não diagnóstico, prescrição, ajuste de dose ou promessa de emagrecimento.
 - Conteúdo fundamentado em evidências; revisão técnica proporcional ao conteúdo antes de publicar orientações de saúde específicas ou treinos estruturados. Discovery e prototipação podem continuar em paralelo.
 - Privacidade desde o início, pois registros de saúde são sensíveis.
-- Interface simples, visual próprio azul / branco / preto; bento cards são porta de entrada, não formulários complexos.
+- Interface simples, visual próprio azul / branco / preto, tipografia Poppins; bento cards são porta de entrada, não formulários complexos.
 - Sem usar dados pessoais reais neste repositório público.
 
 Repositório de referência autorizado pelo proprietário: [The Bulbulks](https://github.com/jukazilli/thebulbulks). O reaproveitamento será avaliado por módulo e licença; não haverá migração de dados pessoais nem dependência direta das contas/infraestrutura do outro projeto.
