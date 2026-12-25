@@ -2,7 +2,7 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluídas; RD04 app-first incorporada (tese comercial e plano de teste); validação de oferta e curadoria pendentes; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluídas; RD04 app-first incorporada; RD04-B benchmark, revisão documental de dores, MVP e oferta; RD04-C curadoria de dez candidatos e ficha piloto calculada. Entrevistas, teste de oferta, preparo/rendimento e revisão editorial pendentes; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
 
 ## Visão
 
@@ -16,6 +16,8 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 - [RD03 — Demanda verificável, concorrência e posicionamento](docs/discovery/RD03-demanda-e-posicionamento.md)
 - [RD03 — Kit de entrevista (hipóteses comerciais históricas, substituídas pela RD04)](docs/discovery/RD03-kit-teste-oferta.md)
 - [RD04 — App-first, oferta acessível, dores e criativos (diretriz comercial vigente)](docs/discovery/RD04-app-first-tese-comercial-e-criativos.md)
+- [RD04-B — Validação documental de dores, concorrentes, MVP e oferta](docs/discovery/RD04B-validacao-documental-dores-mvp-e-oferta.md)
+- [RD04-C — Curadoria culinária e ficha piloto TACO](docs/discovery/RD04C-curadoria-receitas-e-ficha-piloto.md)
 - [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
 - [Motion Lab V01 — protótipo interativo](docs/design/prototypes/v01/myfitpenpal-motion.html) · [fluxos e limites](docs/design/prototypes/v01/README.md)
 
