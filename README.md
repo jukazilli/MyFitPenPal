@@ -1,0 +1,25 @@
+# MyFitPenPal
+
+**Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
+
+Status: Discovery iniciado em 25/12/2026; nenhum aplicativo implementado ou produto publicado.
+
+## Visão
+
+Unir organização de aplicações prescritas e compromissos, acompanhamento corporal, alimentação, receitas e exercícios em uma experiência brasileira, objetiva e mobile-first. O produto final inclui um app e PDFs curtos de receitas comercializáveis pela Kiwify. Cada PDF entrega exatamente o que promete: receitas, não um livro teórico. SEO, argumentação comercial e pesquisa ficam fora dos PDFs.
+
+## Documentação
+
+- [RD01 — Problemas reais, evidências e oportunidades](docs/discovery/RD01-problemas-e-evidencias.md)
+- [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
+
+## Princípios
+
+- Aprender com resultados observáveis de produtos existentes, sem copiar interfaces proprietárias, conteúdo, receitas autorais, vídeos ou materiais de terceiros.
+- Guias informativos e ferramentas de registro, não diagnóstico, prescrição, ajuste de dose ou promessa de emagrecimento.
+- Conteúdo fundamentado em evidências; revisão técnica proporcional ao conteúdo antes de publicar orientações de saúde específicas ou treinos estruturados. Discovery e prototipação podem continuar em paralelo.
+- Privacidade desde o início, pois registros de saúde são sensíveis.
+- Interface simples, visual próprio azul / branco / preto; bento cards são porta de entrada, não formulários complexos.
+- Sem usar dados pessoais reais neste repositório público.
+
+Repositório de referência autorizado pelo proprietário: [The Bulbulks](https://github.com/jukazilli/thebulbulks). O reaproveitamento será avaliado por módulo e licença; não haverá migração de dados pessoais nem dependência direta das contas/infraestrutura do outro projeto.
