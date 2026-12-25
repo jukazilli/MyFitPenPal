@@ -1,6 +1,6 @@
 # RD03 — Kit de teste de oferta (pré-lançamento)
 
-> **Atualização RD04 — hipótese comercial histórica.** Usar a [diretriz comercial vigente](RD04-app-first-tese-comercial-e-criativos.md): app como produto central e PDF complementar, faixa R$5–10. As ofertas PDF-first e preços R$14,90/R$19,90 abaixo ficam preservados como histórico e NÃO devem ser executados. Continuam úteis as evidências, perguntas abertas, limites de segurança e metodologia de teste.
+> **Atualização RD04 — hipótese comercial histórica.** Usar a [diretriz comercial vigente](RD04-app-first-tese-comercial-e-criativos.md): app como produto principal (meta R$20 após taxa; candidato R$24,90) e PDF opcional, faixa R$5–10 somente para adicionais. As ofertas PDF-first e preços R$14,90/R$19,90 abaixo ficam preservados como histórico e NÃO devem ser executados. Continuam úteis as evidências, perguntas abertas, limites de segurança e metodologia de teste.
 
 Versão 0.1 — 26/12/2026. **Pronto para execução manual; não publicado, nenhuma venda ou captação iniciada.** Objetivo: saber qual entrega culinária gera valor percebido no público brasileiro adulto que já utiliza tratamento GLP-1/GIP sob supervisão. Não conduzir pesquisa clínica nem solicitar detalhes de tratamento. Não cobrar antes de ter o material pronto. A realização do teste com pessoas e a publicação dependem da organização do proprietário.
 
