@@ -1,12 +1,12 @@
 # RD04 — App-first: dores reais, oferta acessível e criativos
 
-**Diretriz do proprietário incorporada à próxima rodada.** Estado: tese comercial documentada; entrevistas, curadoria culinária, teste de pagamento e desenvolvimento ainda pendentes. Esta revisão substitui a hipótese comercial PDF-first e os preços de teste da RD03, sem apagar os dados históricos. Não há app em produção, checkout ativo ou campanha.
+**Diretriz do proprietário incorporada à próxima rodada.** Estado: tese comercial documentada; entrevistas, curadoria culinária, teste de pagamento e desenvolvimento ainda pendentes. Esta revisão substitui a hipótese comercial PDF-first da RD03 e a proposta anterior da RD04 de app + PDF a R$9,90. A nova meta do proprietário é receber R$20 pelo app após taxas de venda; PDF somente como complemento opcional econômico. As pesquisas históricas permanecem válidas. Não há app em produção, checkout ativo ou campanha.
 
 ## 1. Decisão de produto
 
 - App MyFitPenPal é o produto principal, não bônus de um PDF. Ele permite usar as receitas no planejamento e diário, calcular porções e nutrientes estimados, consultar sugestões educativas, registrar medidas e organizar lembretes/compromissos.
-- PDF curto é complemento concreto: baixar, imprimir ou cozinhar offline; cada coleção entrega exatamente a quantidade e tipo de receitas anunciados. A entrega precisa ser útil mesmo sem o PDF aberto. As mesmas receitas devem estar integradas ao catálogo do app, não apenas em um visualizador de PDF.
-- Faixa indicada pelo proprietário: R$5–10 por oferta de entrada/coleção. Hipótese a testar: R$9,90 pelo app + primeira coleção de 10 receitas, uma transação; coleções posteriores opcionais entre R$5 e R$10. Alternativa para avaliar: venda separada do app e do PDF dentro da faixa indicada. Não duplicar cobrança de acesso para cliente existente. Ainda NÃO foi definida a duração do acesso, eventual recorrência, preço final, funções pagas, condições de suporte ou política de atualização. Mostrar essas condições claramente antes da compra, jamais prometer acesso vitalício sem demonstrar sustentabilidade.
+- PDF curto é complemento concreto: baixar, imprimir ou cozinhar offline; cada coleção entrega exatamente a quantidade e tipo de receitas anunciados. A entrega precisa ser útil mesmo sem o PDF aberto. As coleções complementares podem estar integradas ao catálogo do app, não apenas em um visualizador de PDF. O app precisa ter catálogo básico útil independente da aquisição dos PDFs; os extras não podem tornar a experiência básica incompleta.
+- Diretriz atualizada pelo proprietário: app vendido como produto principal independente, com meta mínima de R$20 após taxa padrão de venda da Kiwify; R$24,90 é o preço inicial sugerido (R$20,17 após taxa). PDFs opcionais exclusivamente como ofertas complementares de baixo valor (R$5–10 por coleção), sem necessidade de comprá-los para obter o valor central do app. Preço final, duração de acesso, eventual recorrência e margem após custos a validar. Não duplicar cobrança de acesso para cliente existente. Mostrar duração, funções disponíveis, suporte e atualização antes da compra; jamais prometer acesso vitalício sem demonstrar sustentabilidade.
 - Não competir por páginas, lista de benefícios vagos, promessa de emagrecimento, vergonha corporal ou descontos inventados. Demonstrar o fluxo completo: escolha da receita → preparo → ajuste de porção → planejamento/registro → acompanhamento de rotina.
 - Manter Poppins, azul/branco/preto, home bento, navegação e fluxos aprovados no Motion Lab. App especializado e preço baixo não são diferencial suficiente sozinhos: praticidade, confiança e experiência real serão medidos.
 - Sinais de alerta, controle de privacidade e exportação/exclusão de dados não dependem de compra de coleção.
@@ -31,19 +31,25 @@ Fontes:
 - [JAMA — Patient Experiences With GLP-1 Receptor Agonists, estudo qualitativo de 30 participantes](https://cdn.jamanetwork.com/article-minimal/2849943).
 - [SBD — manejo nutricional no uso de incretinas](https://diabetes.org.br/contribuicao-tecnico-cientifica-sobre-manejo-nutricional-empacientes-em-uso-de-analogos-de-glp-1-e-demais-incretinas/).
 
-## 3. Economia da oferta: testar R$5–10 sem confundir receita com lucro
+## 3. Economia da oferta: app com R$20 após taxa e PDFs opcionais
 
-Taxa padrão publicada Kiwify: 8,99% + R$2,49/venda aprovada; valor mínimo R$5. Fórmula p×0,9101−2,49. Verificar novamente na execução.
+Taxa padrão publicada Kiwify: 8,99% + R$2,49/venda aprovada; valor mínimo de produto R$5. Fórmula p×0,9101−2,49. Verificar novamente na execução. Para R$20 após taxa, p = (20+2,49)/0,9101 ≈ R$24,71157; R$24,72 supera o alvo sem depender de arredondamento. **Preço comercial inicial proposto: R$24,90**, com R$20,17 após taxa (não lucro).
 
-| Preço por transação | Receita após taxa de venda (aprox.) | CPC de equilíbrio TEÓRICO, com conversão hipotética de 2% |
-|---:|---:|---:|
-| R$5,00 | R$2,06 | R$0,04 |
-| R$5,90 | R$2,88 | R$0,06 |
-| R$7,90 | R$4,70 | R$0,09 |
-| R$9,90 | R$6,52 | R$0,13 |
-| R$10,00 | R$6,61 | R$0,13 |
+| Oferta | Preço por transação independente | Receita após taxa (aprox.) |
+|---|---:|---:|
+| App — mínimo matemático arredondado para cima | R$24,72 | R$20,01 |
+| App — candidato principal | R$24,90 | R$20,17 |
+| App — candidato alternativo | R$25,90 | R$21,08 |
+| PDF opcional — faixa mínima | R$5,00 | R$2,06 |
+| PDF opcional — candidato | R$5,90 | R$2,88 |
+| PDF opcional — candidato | R$7,90 | R$4,70 |
+| PDF opcional — candidato | R$9,90 | R$6,52 |
 
-Dois pagamentos de R$5 deixam R$4,12 após taxas vs. R$6,52 para um pagamento de R$9,90. Não significa maior conversão de um formato, mas justifica testar um único checkout. Exclui impostos, reembolsos, chargebacks, comissão, saques, mídia, produção/editorial, infra e suporte; 2% é cenário matemático, não previsão. Não usar LTV hipotético para justificar CAC acima de margem. Medir custo de uso, notificações, armazenamento, atendimento e manutenção por conta ativa e período de acesso; avaliar PWA/infra do Bulbulks sem provisionar recursos nesta etapa. Se cobrança única não sustentar o período prometido, reavaliar modelo e informar antes da venda.
+Exemplos de PDF: 10 cafés da manhã, 10 almoços e jantares, 10 lanches; temas candidatos, não receitas validadas. O preço do app não depende de aceite de complemento. Comparar **order bump** (adicional facultativo no checkout) versus **upsell** (oferta facultativa depois da compra), sem opções pré-marcadas ou barreiras de acesso ao app. Kiwify documenta ambos; confirmar tratamento da taxa fixa, agrupamento de cobrança e método de pagamento no fluxo real antes de calcular receita incremental. A tabela usa transações independentes, não presume isenção de taxa fixa.
+
+Exclui impostos, reembolsos, chargebacks, comissão, saques, mídia, produção/editorial, infra e suporte; portanto R$20,17 não é lucro final. Com conversão hipotética de 2%, CPC de equilíbrio teórico do app isolado seria R$0,40 antes dos demais custos, não referência de desempenho. Não usar LTV ou taxa de upsell inventados para justificar CAC. Medir taxa de adesão aos adicionais, ticket médio, receita incremental após taxas, conversão do app, reembolso, custo por conta ativa e margem real; avaliar PWA/infra do Bulbulks sem provisionar recursos nesta etapa. Se a meta do proprietário for lucro efetivo de R$20 após TODAS as despesas, calcular preço novamente com os custos reais. Se cobrança única não sustentar o período prometido, reavaliar modelo e informar antes da venda.
+
+Documentação de fluxo: [order bumps](https://ajuda.kiwify.com.br/pt-br/article/como-funcionam-os-order-bumps-1bb22bl/) · [upsell](https://ajuda.kiwify.com.br/pt-br/article/como-configurar-upsell-de-1-clique-12ei26e/).
 
 Kiwify oferece entrega por plataforma externa integrada via webhook. Na implementação, validar pagamento no servidor, autenticação, idempotência e autorização por coleção/conta, revogação conforme reembolso e comunicação segura de acesso; não enviar dados de saúde ao checkout ou ao anúncio. Não criar produto/checkout nem cobrar durante pesquisa.
 
@@ -55,10 +61,10 @@ Criativos independentes (mesmo produto, mesmo preço, mensagem diferente; apenas
 
 | Conceito | Hook | Demonstração visual (tela própria) | Encerramento |
 |---|---|---|---|
-| A — decisão alimentar | “O que preparar quando o apetite muda?” | Selecionar coleção, abrir receita com ingredientes e preparo, adicionar à refeição | “MyFitPenPal. App de rotina + 10 receitas.” |
+| A — decisão alimentar | “O que preparar quando o apetite muda?” | Selecionar coleção, abrir receita com ingredientes e preparo, adicionar à refeição | “MyFitPenPal. Seu app de rotina.” |
 | B — rotina e organização | “Receitas, refeições e lembretes em um só lugar.” | Home bento → receita → diário → calendário | “Conheça o MyFitPenPal.” |
-| C — utilidade além do PDF | “Uma receita que também vira parte da rotina.” | Ficha impressa ao lado do celular → ajuste de porção → registro | “10 receitas para consultar e usar no app.” |
-| D — clareza de preço | “Um app de rotina e 10 receitas, numa oferta acessível.” | Tela real, detalhes do pacote; preço e duração exata quando definidos | “Veja o que está incluído.” |
+| C — utilidade além do PDF | “Uma receita que também vira parte da rotina.” | Ficha impressa ao lado do celular → ajuste de porção → registro | “Conheça o app e as coleções opcionais.” |
+| D — clareza de preço | “Um app de rotina com preço acessível e claro.” | Tela real, funções do app; preço e duração exata quando definidos | “Veja o que está incluído.” |
 
 Scripts candidatos: 10–15 s: apresentar situação, demonstrar 2–3 interações reais, apresentar marca/entrega/condições. Não fingir depoimento ou resultado, reproduzir material de concorrente, usar pessoa em sofrimento, antes/depois, corpo ideal, promessas tipo “acaba com o enjoo”, “garante proteína” ou “evita flacidez”. Não afirmar ou inferir característica médica pessoal do espectador, usar marcas/embalagens de medicamentos para promoção ou personalizar público por sintomas/uso de medicamento. Verificar políticas do canal e conteúdo específico; não prometer aprovação.
 
@@ -66,10 +72,10 @@ Scripts candidatos: 10–15 s: apresentar situação, demonstrar 2–3 interaç�
 1. Headline: “Uma forma mais simples de organizar a alimentação quando o apetite muda.”
 2. Subtítulo: “MyFitPenPal reúne receitas, diário alimentar e lembretes para apoiar a rotina de adultos em tratamento de controle de peso prescrito.”
 3. Vídeo/gif real do app em ação, mobile-first; sem mocks apresentados como funcionamento real.
-4. O que vem no pacote: app com funções efetivamente disponíveis, exatamente 10 receitas do volume identificado, PDF para baixar, duração de acesso, suporte e preço total. Uma ficha real de amostra validada.
+4. O que vem na compra principal: app com funções efetivamente disponíveis, catálogo inicial útil, duração de acesso, suporte e preço total. Uma ficha real de amostra validada. PDFs são opcionais em oferta adicional separada com dez receitas identificadas, preço e entrega claros.
 5. Mostrar cenários: escolher café da manhã, consultar ingredientes, ajustar porções, registrar refeição e lembrete pessoal. Explicar origem e estimativas dos nutrientes, sem promessa clínica.
-6. Preço teste R$9,90 (hipótese), condições claras e CTA. Enquanto não disponível, CTA de interesse sem cobrança; antes de captura, privacidade e autorização adequadas. Só transformar em botão de compra quando houver produto pronto.
-7. FAQ: funciona no celular? Como recebo o app e PDF? O que já está disponível? Duração/renovação? Posso ajustar a porção? É dieta personalizada? Suporte, privacidade, contato e regras de reembolso.
+6. Preço teste do app R$24,90 (hipótese), condições claras e CTA. Enquanto não disponível, CTA de interesse sem cobrança; antes de captura, privacidade e autorização adequadas. Só transformar em botão de compra quando houver produto pronto.
+7. FAQ: funciona no celular? Como recebo o app? Os PDFs são opcionais? O que já está disponível? Duração/renovação? Posso ajustar a porção? É dieta personalizada? Suporte, privacidade, contato e regras de reembolso.
 
 SEO, pesquisa e argumentos na landing page, não nas fichas. Utilizar conteúdo independente com fontes; não comercializar medicamento. Não disparar eventos associados a condição de saúde para pixels/remarketing; mensuração agregada e mínima. [Google Ads, restrições de personalização em saúde](https://support.google.com/adspolicy/answer/16701855?hl=pt-BR) · [Anvisa, publicidade de medicamentos](https://www.gov.br/anvisa/pt-br/assuntos/fiscalizacao-e-monitoramento/propaganda/propaganda) · [Kiwify, política de conteúdo](https://kiwify.com.br/politica-de-conteudo/).
 
@@ -79,8 +85,8 @@ SEO, pesquisa e argumentos na landing page, não nas fichas. Utilizar conteúdo 
 2. **Matriz dor → feature → criativo:** priorizar por recorrência observada, urgência prática, alternativa atual, valor percebido e viabilidade de solução segura; não classificar sintomas como oportunidade de ignorar assistência.
 3. **Culinária RD04-B:** selecionar 10 cafés da manhã como candidato inicial e confirmar versus 10 refeições principais ou combinações adaptáveis. Trilha de fontes confiáveis → adaptação culinária original → teste de preparo/rendimento → pesos/medidas e cálculo TACO/rótulos → revisão de alergênicos e informação nutricional → ficha → PDF e catálogo integrados. Não criar dieta universal ou metas forçadas. Orientações dirigidas a sintomas e planos estruturados de treino precisam de avaliação adequada antes da publicação; conteúdo culinário geral e UX avançam em paralelo.
 4. **Teste de mensagem:** comparar A/B/C com oferta, preço e destaque equivalentes; medir entendimento, preferência declarada, tempo e qualidade de uso. Usar mockups identificados no teste de conceito. D pode ser teste separado de proposta de preço; não mudar preço e mensagem ao mesmo tempo. Com 12 entrevistas, critérios iniciais propostos: 8 relatam dificuldade recorrente, 5 descrevem tentativa real de resolução; 5 expressam intenção clara de escolher a oferta. Não são benchmark e não confirmam vendas.
-5. **Teste de preço:** somente após conceito definido, comparar R$5,90 vs R$9,90 pela oferta equivalente (R$7,90 candidato intermediário). Se testar separação app/PDF, rodar experimento distinto. Explicitar duração e conteúdo. Sem cobrança pré-lançamento.
-6. **MVP para venda:** home e lembretes de rotina, catálogo 10 receitas, adição/ajuste de porções ao diário e download PDF; garantir fluxo escolhido funciona e apresentar só funções prontas. Sugestões editoriais, alimentos/TACO, medidas, cuidados e exercícios seguem escopo aprovado, com sequência de entrega definida por testes e controles. Dados fictícios em testes de usabilidade; alvo exploratório 4/5 completam escolha, adição e registro sem ajuda.
+5. **Teste de preço e adicionais:** somente após conceito definido, testar app a R$24,90 versus R$25,90, preservando a meta de R$20 após taxa padrão. Comparar order bump versus upsell em teste distinto (mesmo app e preço); investigar PDF a R$5,90, R$7,90 ou R$9,90; medir conversão da compra principal e aceitação voluntária do adicional. Explicitar duração e conteúdo. Sem cobrança pré-lançamento.
+6. **MVP para venda:** home e lembretes de rotina, catálogo inicial de receitas, adição/ajuste de porções ao diário; PDF adicional se comprado, sem depender dele para o fluxo central; garantir fluxo escolhido funciona e apresentar só funções prontas. Sugestões editoriais, alimentos/TACO, medidas, cuidados e exercícios seguem escopo aprovado, com sequência de entrega definida por testes e controles. Dados fictícios em testes de usabilidade; alvo exploratório 4/5 completam escolha, adição e registro sem ajuda.
 7. **Após entrega real e autorização:** teste pequeno de canais permitidos; comparar conversão, CAC, margem real, reembolso, uso do app (ativação e retorno em 7/30 dias em agregado), suporte e receita efetiva. Se margem negativa, não escalar só porque o CTR é alto. Amostra insuficiente = inconclusivo. Nunca alegar faturamento de concorrente sem comprovação. Sem campanha ou orçamento comprometido nesta rodada.
 
 **Entregáveis próximos:** matriz revisada de dores e objeções, fichas/fontes e PDF, protótipo de landing e conceitos de criativos, experimento de oferta, definição de MVP e custos. Não bloquear pesquisa e prototipação em aprovações, mas não lançar orientação clínica ou promessa não sustentada. A meta é descobrir o motivo real para usar e comprar, não vender mais páginas.
