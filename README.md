@@ -2,7 +2,7 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; RD01 e RD02 documentadas; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documental concluídas; teste de oferta pendente; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
 
 ## Visão
 
@@ -13,6 +13,8 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 - [RD01 — Problemas reais, evidências e oportunidades](docs/discovery/RD01-problemas-e-evidencias.md)
 - [RD02 — Mercado, concorrência e curadoria](docs/discovery/RD02-mercado-concorrencia-e-curadoria.md)
 - [RD02 — Matriz de 36 avaliações públicas (amostra exploratória)](docs/discovery/RD02-matriz-avaliacoes.md)
+- [RD03 — Demanda verificável, concorrência e posicionamento](docs/discovery/RD03-demanda-e-posicionamento.md)
+- [RD03 — Kit de teste de oferta e entrevista](docs/discovery/RD03-kit-teste-oferta.md)
 - [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
 - [Motion Lab V01 — protótipo interativo](docs/design/prototypes/v01/myfitpenpal-motion.html) · [fluxos e limites](docs/design/prototypes/v01/README.md)
 
