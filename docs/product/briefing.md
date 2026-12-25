@@ -1,6 +1,6 @@
 # MyFitPenPal — briefing de produto e UX
 
-Versão 0.1 — 25/12/2026. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
+Versão 0.2 — 25/12/2026. Revisão: inclusão de Sugestões na Alimentação. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
 
 ## 1. Produto e público
 
@@ -55,11 +55,37 @@ Organização adaptável sem inserir números fictícios. Widgets usam informaç
 
 ### 3.2 Alimentação
 
+Tabbar secundária: **Dieta | Sugestões**. Dieta é o diário e planejamento pessoal; Sugestões é um catálogo editorial de combinações de refeições com foco na tolerância e praticidade, de adesão voluntária. Não há algoritmo de diagnóstico ou prescrição.
+
+#### Dieta
+
 Resumo do dia e seletor de data: calorias (estimativa, sem meta de déficit automática), proteína, carboidratos, gordura, fibra, água. Metas são opcionais, inseridas conforme necessidade definida individualmente com equipe de saúde; nenhum valor universal imposto e nenhum incentivo a pular refeições ou restringir ingestão. Nutrientes ausentes aparecem como indisponíveis, não zero.
 
 Refeições: café da manhã, lanche da manhã, almoço, café da tarde, lanche da tarde, jantar, ceia. Usuário pode ocultar/exibir ou registrar quando desejar, sem obrigatoriedade de horários ou quantidade de refeições. Registrar uma ou mais receitas e alimentos, ajustar quantidade/porções, revisar total, salvar. Editar/excluir entradas com histórico consistente. Não somar o mesmo consumo duas vezes. Não alterar automaticamente metas históricas.
 
 Fluxo: Alimentação > refeição > adicionar > picker (Receitas / Alimentos) > seleção múltipla > quantidade/porção > revisar > salvar. Voltar conserva seleção. Se vier de Receitas, escolher refeição/data antes de confirmar.
+
+#### Sugestões — cardápios e combinações de refeições
+
+Problema de baixo atrito a resolver: quando o apetite e a tolerância mudam, a pessoa não deveria precisar montar todas as refeições do zero. Em Sugestões poderá escolher um contexto, consultar combinações preparadas pela curadoria e usar as que lhe forem adequadas. Separar exemplos alimentares educativos de um plano individualizado: não prescrever, prometer tratar sintomas ou exigir metas rígidas.
+
+Categorias iniciais de discovery, nomes provisórios:
+- Dias com enjoo: preparações e sabores de potencial melhor tolerância, opções com menor odor.
+- Pouco apetite / saciedade precoce: opções de composição nutricional adequada e preparo acessível, sem incentivar comer menos.
+- Conforto intestinal: investigar alternativas distintas para constipação, diarreia e desconforto, evitando a mesma lógica de fibras para todos os sintomas.
+- Refluxo / sensação de estômago cheio: opções culinárias conforme tolerância individual.
+- Alimentação cotidiana e equilíbrio nutricional: variedade, refeições brasileiras e hábitos sustentáveis.
+- Hidratação e bebidas: investigar bebidas e infusões culinárias, inclusive gengibre/hortelã, sem apresentá-las como tratamento garantido ou substituir hidratação, refeições ou atendimento. Verificar evidência específica para GLP-1, alergias, contraindicações, interações e tolerância; não sugerir blends medicinais, laxativos/detox ou suplementos.
+
+O nome “Reduzir enjoo” não deve virar promessa terapêutica. Copy recomendada: “Dias com enjoo” / “Opções de refeições para quando sinto enjoo”. O contexto é selecionado pelo usuário; se coexistirem sintomas, o app não combina regras automaticamente.
+
+Fluxo: Alimentação > Sugestões > contexto > escolher coleção/cardápio exemplificativo > prévia (refeições, receitas, alimentos, substituições e nutrientes estimados) > selecionar refeições/ingredientes que deseja adicionar > escolher data > confirmar planejamento. O item entra na aba Dieta como **planejado**, não consumido; usuário registra o que efetivamente comeu depois. Permitir adaptar, trocar, desfazer e não sobrescrever o planejamento existente sem confirmação. Sem alterar automaticamente metas ou incrementar alimentos para forçar números. Sugestões não exigem cadastro de sintomas nem registro da medicação.
+
+A meta de qualidade é contribuir para adequação nutricional, com diversidade de alimentos e nutrientes, não déficit ou perda de peso acelerados. Mostrar os totais estimados e comparação informativa apenas com metas pessoais já definidas com o profissional; sem meta, mostrar valores e fontes sem rotular adequação. Um cardápio geral não consegue garantir necessidades individuais. Se ingestão for insuficiente de forma persistente ou o usuário não conseguir se alimentar/hidratar, orientar buscar a equipe assistente (não tentar compensar com cardápio). Incluir alerta em contexto de sintomas persistentes, vômitos repetidos ou incapacidade de manter líquidos; para dor abdominal intensa e persistente, orientar atendimento imediato conforme Anvisa.
+
+Critérios de curadoria e publicação: fonte científica/institucional e data, população e força/limitações da evidência, objetivo culinário, ingredientes acessíveis, rendimento e porções verificadas, estimativa TACO/rotulagem, alergênicos, substituições, variedade, orientações breves de hábitos; revisão nutricional habilitada antes da publicação de cardápios voltados a sintomas/condições. Se a evidência não sustentar uma associação, não atribuir benefício específico. A pesquisa/design podem avançar sem travar na aprovação, porém materiais clínicos devem ter controles de segurança proporcionais. Não há receitas, cardápios ou valores de metas validados nesta versão.
+
+A educação alimentar será inserida em pequenas orientações contextualizadas (ex.: preparar com antecedência, variar ingredientes, reconhecer tolerância, respeitar preferências), e não em introduções longas. Ao longo do tempo o usuário pode continuar utilizando Dieta e receitas sem depender de um contexto de sintomas.
 
 ### 3.3 Receitas e Alimentos
 
@@ -84,7 +110,7 @@ Perfil opcional; preferências de exibição/unidades; notificações por catego
 
 ## 4. Dados e segurança
 
-Entidades conceituais: usuário, configurações, registro de aplicação (medicação informada, dose já realizada opcional, data/hora/local opcional), lembrete, compromisso, nota privada, sintoma, peso, medida corporal, alimento, medida/porção, receita/ingredientes/rendimento, refeição/itens/snapshot, registro de água, plano/exercício/sessão/série. Sem lógica de dose calculada, ajuste, sugestão de local, diagnóstico, determinação de nível de medicamento, prescrição e otimização clínica automática no MVP.
+Entidades conceituais: usuário, configurações, registro de aplicação (medicação informada, dose já realizada opcional, data/hora/local opcional), lembrete, compromisso, nota privada, sintoma, peso, medida corporal, alimento, medida/porção, receita/ingredientes/rendimento, coleção de sugestões/cardápio editorial versionado/contexto/fonte/revisão, planejamento pessoal, refeição/itens/snapshot, registro de água, plano/exercício/sessão/série. Sem lógica de dose calculada, ajuste, sugestão de local, diagnóstico, determinação de nível de medicamento, prescrição e otimização clínica automática no MVP.
 
 Dados de saúde são sensíveis na LGPD: minimização, finalidade, transparência, base legal adequada, controles de acesso, consentimento granular quando aplicável, exportação/exclusão, proteção em trânsito e armazenamento, contas isoladas, logs sem dados de saúde, nenhuma publicidade baseada em condição de saúde. Evitar terceiros nos dados do diário; vídeos sob demanda com privacidade adequada. Sem analytics que recebam sintomas, doses ou medidas pessoais. Avaliar necessidade de parecer legal/regulatório antes de publicar, além de políticas de lojas e Kiwify. Não usar dados reais em fixtures, demos ou repo público.
 
@@ -105,9 +131,9 @@ A reutilização de código será decidida após auditoria de dependências, lic
 ## 6. Roadmap de entrega
 
 - RD01: problemas e evidências (registrado).
-- RD02: pesquisa de palavras/dificuldades, concorrência aprofundada, curadoria de receitas e matriz de fontes. Evidência de pagamento permanece não validada.
+- RD02: pesquisa de palavras/dificuldades, concorrência aprofundada, curadoria de receitas, sugestões de cardápios educativos com base em tolerância e matriz de fontes. Evidência de pagamento permanece não validada.
 - V0: fichas de 10 receitas (após curadoria), PDF exato e página comercial; validação de interesse/preço e qualidade com pequenos testes. Conteúdo de saúde seguro, sem comercializar promessas de perda de peso.
-- MVP app: home, lembretes/compromissos, aplicações registradas, sintomas e medidas, diário alimentar/receitas/TACO; conteúdo de cuidados conciso. Exercícios como catálogo educativo e execução validada (se necessário publicar em etapa subsequente para não atrasar o núcleo).
+- MVP app: home, lembretes/compromissos, aplicações registradas, sintomas e medidas, diário alimentar/receitas/TACO e tabbar Dieta | Sugestões; conteúdo de cuidados conciso. Exercícios como catálogo educativo e execução validada (se necessário publicar em etapa subsequente para não atrasar o núcleo).
 - V1: biblioteca completa de movimentos/treinos, experiência de execução, dados exportáveis para consulta, melhorias de retenção, acessibilidade, revisão de notificações; continuidade do PDF.
 - V2: funcionalidades guiadas por uso real, melhorias de integração, gráficos e conteúdos; não adicionar recursos clínicos de risco sem avaliação específica.
 
@@ -120,3 +146,8 @@ Sem necessidade de aprovação formal a cada research pass: continuar e registra
 - [YouTube IFrame Player, parâmetros de incorporação (start/end)](https://developers.google.com/youtube/player_parameters?hl=pt-BR).
 - [Kiwify: política de conteúdo](https://kiwify.com.br/politica-de-conteudo/).
 - [LGPD, Lei 13.709/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm).
+
+- [Sociedade Brasileira de Diabetes — contribuição técnico-científica sobre manejo nutricional em uso de análogos GLP-1 e demais incretinas](https://diabetes.org.br/contribuicao-tecnico-cientifica-sobre-manejo-nutricional-empacientes-em-uso-de-analogos-de-glp-1-e-demais-incretinas/).
+- [Consenso multidisciplinar sobre eventos adversos gastrointestinais](https://pmc.ncbi.nlm.nih.gov/articles/PMC9821052/).
+- [NCCIH — gengibre, evidências e segurança](https://www.nccih.nih.gov/health/ginger).
+- [Anvisa — alerta de pancreatite](https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-emite-alerta-para-risco-de-pancreatite-aguda-associada-ao-uso-indevido-de-canetas-emagrecedoras).
