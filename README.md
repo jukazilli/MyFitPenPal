@@ -2,11 +2,11 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documental concluídas; teste de oferta pendente; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluídas; RD04 app-first incorporada (tese comercial e plano de teste); validação de oferta e curadoria pendentes; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
 
 ## Visão
 
-Unir organização de aplicações prescritas e compromissos, acompanhamento corporal, alimentação, receitas e exercícios em uma experiência brasileira, objetiva e mobile-first. O produto final inclui um app e PDFs curtos de receitas comercializáveis pela Kiwify. Cada PDF entrega exatamente o que promete: receitas, não um livro teórico. SEO, argumentação comercial e pesquisa ficam fora dos PDFs.
+Unir organização de aplicações prescritas e compromissos, acompanhamento corporal, alimentação, receitas e exercícios em uma experiência brasileira, objetiva e mobile-first. O app é o produto principal; PDFs curtos de receitas são complementos integrados ao catálogo, em ofertas acessíveis pela Kiwify. Faixa desejada pelo proprietário: R$5–10. Hipótese inicial: app + primeira coleção por R$9,90 em uma transação; duração e preço final a validar. Cada PDF entrega exatamente o que promete: receitas, não um livro teórico. SEO, argumentação comercial e pesquisa ficam fora dos PDFs.
 
 ## Documentação
 
@@ -14,7 +14,8 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 - [RD02 — Mercado, concorrência e curadoria](docs/discovery/RD02-mercado-concorrencia-e-curadoria.md)
 - [RD02 — Matriz de 36 avaliações públicas (amostra exploratória)](docs/discovery/RD02-matriz-avaliacoes.md)
 - [RD03 — Demanda verificável, concorrência e posicionamento](docs/discovery/RD03-demanda-e-posicionamento.md)
-- [RD03 — Kit de teste de oferta e entrevista](docs/discovery/RD03-kit-teste-oferta.md)
+- [RD03 — Kit de entrevista (hipóteses comerciais históricas, substituídas pela RD04)](docs/discovery/RD03-kit-teste-oferta.md)
+- [RD04 — App-first, oferta acessível, dores e criativos (diretriz comercial vigente)](docs/discovery/RD04-app-first-tese-comercial-e-criativos.md)
 - [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
 - [Motion Lab V01 — protótipo interativo](docs/design/prototypes/v01/myfitpenpal-motion.html) · [fluxos e limites](docs/design/prototypes/v01/README.md)
 
