@@ -6,7 +6,7 @@ Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluí
 
 ## Visão
 
-Unir organização de aplicações prescritas e compromissos, acompanhamento corporal, alimentação, receitas e exercícios em uma experiência brasileira, objetiva e mobile-first. O app é o produto principal; PDFs curtos de receitas são complementos integrados ao catálogo, em ofertas acessíveis pela Kiwify. Faixa desejada pelo proprietário: R$5–10. Hipótese inicial: app + primeira coleção por R$9,90 em uma transação; duração e preço final a validar. Cada PDF entrega exatamente o que promete: receitas, não um livro teórico. SEO, argumentação comercial e pesquisa ficam fora dos PDFs.
+Unir organização de aplicações prescritas e compromissos, acompanhamento corporal, alimentação, receitas e exercícios em uma experiência brasileira, objetiva e mobile-first. O app é o produto principal; PDFs curtos de receitas são complementos integrados ao catálogo, em ofertas acessíveis pela Kiwify. Diretriz atualizada pelo proprietário: app vendido como produto principal independente, com meta mínima de R$20 após taxa padrão de venda da Kiwify; R$24,90 é o preço inicial sugerido (R$20,17 após taxa). PDFs opcionais exclusivamente como ofertas complementares de baixo valor (R$5–10 por coleção), sem necessidade de comprá-los para obter o valor central do app. Preço final, duração de acesso, eventual recorrência e margem após custos a validar. Cada PDF entrega exatamente o que promete: receitas, não um livro teórico. SEO, argumentação comercial e pesquisa ficam fora dos PDFs.
 
 ## Documentação
 
