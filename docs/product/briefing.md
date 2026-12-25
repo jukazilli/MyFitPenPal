@@ -1,6 +1,6 @@
 # MyFitPenPal — briefing de produto e UX
 
-Versão 0.4 — RD04. Revisão: estratégia comercial app-first solicitada pelo proprietário; tipografia Poppins aprovada mantida; RD02/RD03 de mercado e curadoria. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
+Versão 0.5 — RD04 (revisão comercial). Revisão: estratégia comercial app-first solicitada pelo proprietário; tipografia Poppins aprovada mantida; RD02/RD03 de mercado e curadoria. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
 
 ## 1. Produto e público
 
@@ -11,7 +11,7 @@ Entregáveis finais:
 2. PDFs objetivos, complementos por ocasião da refeição ou coleção; as receitas estarão disponíveis também no catálogo do app para adicionar a refeições. Se título promete 10 cafés da manhã, entrega dez receitas completas e nada de capítulos de SEO. Receitas terão curadoria com base em fontes confiáveis, adaptação original e teste de preparo/rendimento, não receitas ou fotos copiadas.
 3. Página comercial separada para SEO, oferta, descrição exata, perguntas, preço, compra Kiwify, limites da proposta e política de privacidade. Uso informativo, sem promoção de medicamentos nem promessas clínicas.
 
-Diretriz comercial vigente: competir por utilidade de um app especializado ao preço de um PDF. Faixa indicada pelo proprietário: R$5–10. Candidato inicial: app + PDF de 10 cafés da manhã e mesma coleção integrada ao catálogo; hipótese de preço R$9,90 em checkout único, coleções posteriores opcionais. Testar contra oferta separada se fizer sentido. Duração de acesso, eventual recorrência, preço final e viabilidade econômica ainda não decididos. Landing e criativos partem das dores reais e demonstram ações do app; não prometem resultados clínicos. Ver [RD04: tese comercial e criativos](../discovery/RD04-app-first-tese-comercial-e-criativos.md).
+Diretriz comercial vigente: Diretriz atualizada pelo proprietário: app vendido como produto principal independente, com meta mínima de R$20 após taxa padrão de venda da Kiwify; R$24,90 é o preço inicial sugerido (R$20,17 após taxa). PDFs opcionais exclusivamente como ofertas complementares de baixo valor (R$5–10 por coleção), sem necessidade de comprá-los para obter o valor central do app. Preço final, duração de acesso, eventual recorrência e margem após custos a validar. A primeira coleção de 10 cafés da manhã é candidata a upsell, podendo ter receitas integradas ao catálogo; a compra do PDF não é requisito para uso do app. Landing e criativos partem das dores reais e demonstram ações do app; não prometem resultados clínicos. Ver [RD04: tese comercial e criativos](../discovery/RD04-app-first-tese-comercial-e-criativos.md).
 
 ## 2. Experiência e identidade visual
 
@@ -133,8 +133,8 @@ A reutilização de código será decidida após auditoria de dependências, lic
 - RD01: problemas e evidências (registrado).
 - RD02: pesquisa de palavras/dificuldades, concorrência aprofundada, curadoria de receitas, sugestões de cardápios educativos com base em tolerância e matriz de fontes. Evidência de pagamento permanece não validada.
 - RD03: evidências de demanda, concorrência e kit de teste (histórico; hipóteses PDF-first e preços substituídos pela RD04).
-- RD04: validar dores e mensagens; curar 10 receitas; testar oferta app + PDF na faixa R$5–10; landing e criativos independentes; calcular custos e duração sustentável de acesso.
-- V0: fichas de 10 receitas (após curadoria), PDF exato, mesma coleção integrada ao diário do app e página comercial. Validar inicialmente interesse/preço com protótipo identificado e, depois, compra real só com entrega operacional. Conteúdo de saúde seguro, sem comercializar promessas de perda de peso. Não vender PDF sozinho como oferta principal.
+- RD04: validar dores e mensagens; curar 10 receitas; testar app a R$24,90 (meta de R$20 após taxa) e PDFs opcionais na faixa R$5–10 em order bump ou upsell; landing e criativos independentes; calcular custos e duração sustentável de acesso.
+- V0: app funcional com catálogo inicial e diário, página comercial do app e fichas de 10 receitas (após curadoria) para PDF opcional integrado ao catálogo. Validar inicialmente interesse/preço com protótipo identificado e, depois, compra real só com entrega operacional. Conteúdo de saúde seguro, sem comercializar promessas de perda de peso. Não vender PDF sozinho como oferta principal.
 - MVP app: home, lembretes/compromissos, aplicações registradas, sintomas e medidas, diário alimentar/receitas/TACO e tabbar Dieta | Sugestões; conteúdo de cuidados conciso. Exercícios como catálogo educativo e execução validada (se necessário publicar em etapa subsequente para não atrasar o núcleo).
 - V1: biblioteca completa de movimentos/treinos, experiência de execução, dados exportáveis para consulta, melhorias de retenção, acessibilidade, revisão de notificações; continuidade do PDF.
 - V2: funcionalidades guiadas por uso real, melhorias de integração, gráficos e conteúdos; não adicionar recursos clínicos de risco sem avaliação específica.
