@@ -1,17 +1,17 @@
 # MyFitPenPal — briefing de produto e UX
 
-Versão 0.3 — 25/12/2026. Revisão: tipografia Poppins aprovada; RD02 de mercado e curadoria. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
+Versão 0.4 — RD04. Revisão: estratégia comercial app-first solicitada pelo proprietário; tipografia Poppins aprovada mantida; RD02/RD03 de mercado e curadoria. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
 
 ## 1. Produto e público
 
 App acompanhante de rotina, para adultos que já utilizam medicamentos de controle de peso prescritos por profissional. Combina organização, alimentação, receitas, movimento e autocuidado. Complementar (não substituir) atendimento médico/nutricional. Não recomendar iniciar tratamento, produto farmacêutico, dose, esquema, compensação, mudança ou interrupção. Nome definido: MyFitPenPal. PT-BR; Brasil primeiro.
 
 Entregáveis finais:
-1. App dedicado, com identidade e UX próprias.
-2. PDFs objetivos, por ocasião da refeição ou coleção. Se título promete 10 cafés da manhã, entrega dez receitas completas e nada de capítulos de SEO. Receitas terão curadoria com base em fontes confiáveis, adaptação original e teste de preparo/rendimento, não receitas ou fotos copiadas.
+1. App dedicado, produto principal da oferta, com identidade e UX próprias.
+2. PDFs objetivos, complementos por ocasião da refeição ou coleção; as receitas estarão disponíveis também no catálogo do app para adicionar a refeições. Se título promete 10 cafés da manhã, entrega dez receitas completas e nada de capítulos de SEO. Receitas terão curadoria com base em fontes confiáveis, adaptação original e teste de preparo/rendimento, não receitas ou fotos copiadas.
 3. Página comercial separada para SEO, oferta, descrição exata, perguntas, preço, compra Kiwify, limites da proposta e política de privacidade. Uso informativo, sem promoção de medicamentos nem promessas clínicas.
 
-Primeira oferta sugerida para teste: 10 cafés da manhã; depois outros volumes. App poderá complementar o PDF com favoritos, busca, registro em refeições, lembretes e acompanhamento. Preço/acesso/pacote ainda não decididos.
+Diretriz comercial vigente: competir por utilidade de um app especializado ao preço de um PDF. Faixa indicada pelo proprietário: R$5–10. Candidato inicial: app + PDF de 10 cafés da manhã e mesma coleção integrada ao catálogo; hipótese de preço R$9,90 em checkout único, coleções posteriores opcionais. Testar contra oferta separada se fizer sentido. Duração de acesso, eventual recorrência, preço final e viabilidade econômica ainda não decididos. Landing e criativos partem das dores reais e demonstram ações do app; não prometem resultados clínicos. Ver [RD04: tese comercial e criativos](../discovery/RD04-app-first-tese-comercial-e-criativos.md).
 
 ## 2. Experiência e identidade visual
 
@@ -132,7 +132,9 @@ A reutilização de código será decidida após auditoria de dependências, lic
 
 - RD01: problemas e evidências (registrado).
 - RD02: pesquisa de palavras/dificuldades, concorrência aprofundada, curadoria de receitas, sugestões de cardápios educativos com base em tolerância e matriz de fontes. Evidência de pagamento permanece não validada.
-- V0: fichas de 10 receitas (após curadoria), PDF exato e página comercial; validação de interesse/preço e qualidade com pequenos testes. Conteúdo de saúde seguro, sem comercializar promessas de perda de peso.
+- RD03: evidências de demanda, concorrência e kit de teste (histórico; hipóteses PDF-first e preços substituídos pela RD04).
+- RD04: validar dores e mensagens; curar 10 receitas; testar oferta app + PDF na faixa R$5–10; landing e criativos independentes; calcular custos e duração sustentável de acesso.
+- V0: fichas de 10 receitas (após curadoria), PDF exato, mesma coleção integrada ao diário do app e página comercial. Validar inicialmente interesse/preço com protótipo identificado e, depois, compra real só com entrega operacional. Conteúdo de saúde seguro, sem comercializar promessas de perda de peso. Não vender PDF sozinho como oferta principal.
 - MVP app: home, lembretes/compromissos, aplicações registradas, sintomas e medidas, diário alimentar/receitas/TACO e tabbar Dieta | Sugestões; conteúdo de cuidados conciso. Exercícios como catálogo educativo e execução validada (se necessário publicar em etapa subsequente para não atrasar o núcleo).
 - V1: biblioteca completa de movimentos/treinos, experiência de execução, dados exportáveis para consulta, melhorias de retenção, acessibilidade, revisão de notificações; continuidade do PDF.
 - V2: funcionalidades guiadas por uso real, melhorias de integração, gráficos e conteúdos; não adicionar recursos clínicos de risco sem avaliação específica.
