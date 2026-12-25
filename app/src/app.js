@@ -183,21 +183,10 @@ function detail(p){
 function resetSelection(){S.selected.clear();S.search='';}
 function returnBack(){
  const p=S.page;
- if(p==='edit-record'){
- const {kind,i}=S.edit,x=S[kind][i];let content='';
- const date=field('Data','date','date',x.date||today);const time=field('Horário','time','time',x.time||'09:00');
- if(kind==='dose')content=date+time+field('Medicamento (informado por você)','name','text',x.name);
- if(kind==='reminders')content=select('Tipo','type',['Aplicação','Consulta','Hidratação','Outro'],['Aplicação','Consulta','Hidratação','Outro'].indexOf(x.type))+date+time;
- if(kind==='appointments')content=field('Título','name','text',x.name)+date+time;
- if(kind==='measurements')content=field('Valor ('+x.unit+')','value','text',x.value)+date;
- if(kind==='symptoms')content=select('Sintoma','type',['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'],['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'].indexOf(x.type))+select('Intensidade','level',['Leve','Moderada','Intensa'],['Leve','Moderada','Intensa'].indexOf(x.level))+date;
- if(['dose','symptoms','notes'].includes(kind))content+='<label class="field">Anotação<textarea name="note" rows="3">'+esc(x.note||'')+'</textarea></label>';
- return back('Voltar')+title('Editar registro')+form('edit-record',content,'Salvar alterações');
- }
- if(p==='edit-meal'){
- const {kind,i}=S.edit,x=S[kind][i];return back('Refeição')+title(x.name)+form('edit-meal',field('Quantidade ('+x.unit+')','qty','number',x.qty),'Salvar quantidade');
- }
- if(p==='picker'){resetSelection();show('meal-detail');}
+ if(p==='edit-record')show(S.edit.kind==='notes'?'care':S.edit.kind);
+ else if(p==='edit-meal')show('meal-detail');
+ else if(p==='pilot'||p==='recipe-detail')go('recipes');
+ else if(p==='picker'){resetSelection();show('meal-detail');}
  else if(p==='meal-detail'){go('diet');}
  else if(p==='apply-context'){show('context');}
  else if(p==='context'){S.dietTab='Sugestões';go('diet');}

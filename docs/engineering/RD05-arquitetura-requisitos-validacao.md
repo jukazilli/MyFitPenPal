@@ -76,9 +76,10 @@ Legenda: **I** implementado local na prévia; **P** parcial/estrutura, não libe
 | RNF12 | Performance: asset JS minificado ~61 KB (gzip ~21 KB), fontes locais ~30 KB; monitorar LCP e payload total real em rede móvel; sem prometer 0 armazenamento. | Verificado build inicial; medição em telefone pendente |
 
 ## 4. Testes realizados
+- Prévia estática publicada em https://myfitpenpal-dev.smkahrun01.workers.dev/ (noindex, dados fictícios). Confirmação de home e catálogo pelo navegador remoto. O Worker de API permanece somente no código local, não vinculado ao preview.
 - `npm run build`: sucesso, Vite gera assets versionados e SW.
-- `npm test`: 8 testes passaram (quantidades, busca, cálculo da ficha piloto com valores precisos da base importada, soma, persistência, API, RLS e unicidade de eventos).
-- Chromium headless com viewport 390×844: home e ícones, busca de 3 alimentos, criação de receita, registro consumido, total 229 kcal arredondado, recarregar e manter registro, aplicação fictícia, medidas, compromisso, lembrete e nota, finalizar série e sessão, recarregar offline e ler o diário, sem erro JS ou overflow horizontal no cenário.
+- `npm test`: 8 testes passaram (quantidades, busca, cálculo da ficha piloto com valores precisos da base importada, soma, persistência, API, RLS, unicidade de eventos e seed de 200 entradas executado duas vezes sem duplicar).
+- Chromium headless com viewport 390×844: home e ícones, busca de 3 alimentos, criação de receita, registro consumido, total 229 kcal arredondado, recarregar e manter registro, alteração de quantidade e diferença entre planejado e consumido, aplicação fictícia, medidas, compromisso, lembrete e nota, finalizar série e sessão, recarregar offline e ler o diário, sem erro JS ou overflow horizontal no cenário.
 - Limites: não houve teste clínico, teste físico das receitas, teste em iPhone/Android reais, notificação push, login/sync em Neon remoto, webhook ou pagamento reais. Testes não equivalem a homologação comercial.
 - Catálogo importado usa valores de maior precisão que as tabelas arredondadas do RD04-C; comparação tolera diferença de arredondamento, não é mudança do alimento.
 

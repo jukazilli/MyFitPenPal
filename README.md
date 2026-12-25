@@ -2,7 +2,13 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluídas; RD04 app-first incorporada; RD04-B benchmark, revisão documental de dores, MVP e oferta; RD04-C curadoria de dez candidatos e ficha piloto calculada. Entrevistas, teste de oferta, preparo/rendimento e revisão editorial pendentes; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. Nenhum aplicativo em produção ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; RD01, RD02 e RD03 documentais concluídas; RD04 app-first incorporada; RD04-B benchmark, revisão documental de dores, MVP e oferta; RD04-C curadoria de dez candidatos e ficha piloto calculada. Entrevistas, teste de oferta, preparo/rendimento e revisão editorial pendentes; Motion Lab V01 disponível como referência interativa com tipografia Poppins aprovada. RD05: PWA v0.1 implantada como prévia técnica, sem produto comercial, autenticação ou dados reais.
+
+## Prévia técnica (RD05)
+
+- [Abrir MyFitPenPal — ambiente de desenvolvimento](https://myfitpenpal-dev.smkahrun01.workers.dev/) — use somente dados fictícios. Registros locais; não é versão comercial.
+- [Código da PWA e instruções de execução](app/README.md)
+- [RD05 — Arquitetura, RF, RNF e validação](docs/engineering/RD05-arquitetura-requisitos-validacao.md)
 
 ## Visão
 
