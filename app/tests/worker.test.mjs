@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import worker from '../worker/index.mjs';
+const req=(path,method='GET')=>new Request('https://preview.example'+path,{method});
+test('health endpoint and public catalog without server credential',async()=>{const health=await worker.fetch(req('/api/v1/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).sync,false);const cat=await worker.fetch(req('/api/v1/catalog'),{});assert.equal(cat.status,200);assert.ok((await cat.json()).catalog.length>190)});
+test('personal records and write access fail closed',async()=>{assert.equal((await worker.fetch(req('/api/v1/me/journal'),{})).status,401);assert.equal((await worker.fetch(req('/api/v1/me/journal','POST'),{})).status,405);assert.equal((await worker.fetch(req('/api/unknown'),{})).status,404)});

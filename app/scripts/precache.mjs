@@ -1,0 +1,11 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const files=(await readdir('dist',{recursive:true})).filter(x=>!x.endsWith('sw.js')&&/\.(html|js|css|woff2?|png|webmanifest|txt)$/.test(x)).sort();
+const hash=createHash('sha256');for(const f of files)hash.update(await readFile('dist/'+f));
+const version=hash.digest('hex').slice(0,16),paths=['/',...files.map(f=>'/'+f)];
+await writeFile('dist/sw.js',`const CACHE='mfp-app-${version}',PATHS=${JSON.stringify(paths)};
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PATHS))));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('mfp-app-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/')));return;}if(PATHS.includes(u.pathname))e.respondWith(caches.match(u.pathname).then(r=>r||fetch(e.request)))});
+`);
+console.log('Offline shell:',paths.length,'paths; version',version);
