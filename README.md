@@ -2,7 +2,7 @@
 
 **Companheiro de rotina para adultos em tratamento com canetas GLP-1/GIP sob orientação profissional.**
 
-Status: Discovery iniciado em 25/12/2026; nenhum aplicativo implementado ou produto publicado.
+Status: Discovery iniciado em 25/12/2026; Motion Lab V01 disponível como referência interativa. Nenhum aplicativo em produção ou produto publicado.
 
 ## Visão
 
@@ -12,6 +12,7 @@ Unir organização de aplicações prescritas e compromissos, acompanhamento cor
 
 - [RD01 — Problemas reais, evidências e oportunidades](docs/discovery/RD01-problemas-e-evidencias.md)
 - [Briefing de produto, UX, escopo e reutilização](docs/product/briefing.md)
+- [Motion Lab V01 — protótipo interativo](docs/design/prototypes/v01/myfitpenpal-motion.html) · [fluxos e limites](docs/design/prototypes/v01/README.md)
 
 ## Princípios
 
