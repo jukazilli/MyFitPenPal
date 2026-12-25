@@ -1,6 +1,6 @@
 # MyFitPenPal — briefing de produto e UX
 
-Versão 0.2 — 25/12/2026. Revisão: inclusão de Sugestões na Alimentação. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
+Versão 0.3 — 25/12/2026. Revisão: tipografia Poppins aprovada; RD02 de mercado e curadoria. Estado: escopo inicial orientado pelo proprietário; prioridades após RD01; decisões propostas ainda sujeitas a refinamento. Não representa implementação ou homologação.
 
 ## 1. Produto e público
 
@@ -15,7 +15,7 @@ Primeira oferta sugerida para teste: 10 cafés da manhã; depois outros volumes.
 
 ## 2. Experiência e identidade visual
 
-Mobile-first, Poppins (reaproveitamento de princípio do The Bulbulks), números tabulares, ícones consistentes, áreas de toque de pelo menos 44px, contraste e texto legível, navegação fixa respeitando safe areas, suporte a fonte ampliada, sem rolagem horizontal. Baixa densidade; poucos botões por tela. Sem mensagens moralizantes de peso ou metas. Imagens próprias/licenciadas, diversidade corporal, sem focar em corpos idealizados ou antes/depois.
+Mobile-first. Tipografia oficial aprovada pelo proprietário: **Poppins** (400/500/600/700; fallback sans-serif). O Motion Lab carrega a fonte via Google Fonts; para produção avaliar hospedagem local, licença e privacidade. Reaproveitamento de princípio do The Bulbulks: números tabulares, ícones consistentes, áreas de toque de pelo menos 44px, contraste e texto legível, navegação fixa respeitando safe areas, suporte a fonte ampliada, sem rolagem horizontal. Baixa densidade; poucos botões por tela. Sem mensagens moralizantes de peso ou metas. Imagens próprias/licenciadas, diversidade corporal, sem focar em corpos idealizados ou antes/depois.
 
 Paleta proposta (revisar contraste na prototipação):
 - Azul action #2859D6
