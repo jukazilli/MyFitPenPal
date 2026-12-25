@@ -35,6 +35,7 @@ Prioridade é decisão de produto inicial (não prevalência, nem disposição a
 |---|---|---|---|
 | Quero organizar minhas próximas aplicações de acordo com a prescrição | Avaliações + concorrentes | Registro de aplicação realizada e lembrete configurado pelo usuário; histórico; sem cálculo de doses | P0 |
 | Tenho dúvidas do que preparar para comer quando meu apetite muda | Estudos + oferta de receitas concorrentes | Coleção de receitas práticas, busca/favoritos, filtros culinários | P0 |
+| Quero escolher opções de refeições sem montar tudo do zero quando minha tolerância muda | Consensos clínico-nutricionais [E20–E21]; hipótese de baixo atrito | Tabbar Dieta / Sugestões; coleções/cardápios educativos selecionados manualmente, com receitas, prévia de nutrientes e adição ao planejamento | P0 |
 | Quero acompanhar como estou me alimentando, sem fazer duas anotações | Evidência nutricional + demanda nos apps | Diário de refeições integrado a alimentos TACO e receitas | P0 |
 | Quero lembrar e explicar o que aconteceu desde a última consulta | Estudos + avaliações + alerta regulatório | Diário de sintomas, compromissos e exportação cronológica; anotações | P0 |
 | Quero saber como minhas medidas evoluem | Avaliações e apps | Peso e medidas opcionais, gráficos neutros e registro rápido | P0 |
@@ -72,6 +73,14 @@ Investigar clusters em PT-BR: o que comer tomando Mounjaro; café da manhã toma
 
 Para receitas: localizar recomendações consistentes de entidades e profissionais, registrar quais preparações atendem ao problema culinário, identificar fontes/permite adaptar (não copiar texto, imagens nem receita autoral distintiva), testar preparo/rendimento, calcular nutrientes pela TACO/rotulagem, registrar alergênicos e estimativas, preparar fichas originais. Priorizar ingredientes brasileiros e praticidade. Publicar somente conteúdo nutricional seguro: sem dieta prescritiva, metas universais ou restrição; revisão de profissional habilitado quando conteúdo se propõe a orientar condição clínica. Revisão paralela às etapas de produto, sem bloquear discovery/design.
 
+### Ampliação de escopo: sugestões de cardápios por contexto
+
+A RD02 também investigará quais padrões culinários e combinações de refeições podem ser úteis quando há náuseas, saciedade precoce, refluxo, constipação e outras mudanças de tolerância, separando cada contexto. A SBD [E20] e o consenso internacional [E21] sustentam educação e estratégias de tolerabilidade individual, mas não provam eficácia de receitas específicas nem garantia de alívio. Evidência para gengibre e outras infusões depende de população/formulação, possui limitações e requer revisão de segurança [E22]. Não extrapolar dos estudos de outras causas de náusea para todo usuário de GLP-1.
+
+Registrar por sugestão: contexto, proposta culinária, fontes e força/limitação da evidência, refeições/receitas, ingredientes/porções/rendimento, substituições, composição nutricional estimada, alergênicos, cuidados/contraindicações, revisão e versionamento. Evitar prescrever valores calóricos ou metas universais; metas pessoais são opcionais e informadas pelo acompanhamento. Não propor chás medicinais, detox ou laxantes, nem incentivar restrição alimentar. Alertar que sintomas persistentes exigem contato com a equipe assistente; dor abdominal intensa persistente exige atendimento imediato [E4]. Para publicar sugestões estruturadas voltadas a sintomas, revisão nutricional proporcional é necessária. Não há cardápios prontos validados ou comprovação de redução de sintomas nesta rodada.
+
+Hipótese comercial: coleções prontas podem reduzir o tempo e os passos até a decisão alimentar. Medir tempo de seleção, adição ao planejamento, taxa de uso efetivo, satisfação e recorrência (não prometer alívio ou resultados clínicos).
+
 ## 7. Medição de resultado do produto
 
 Propor testes em ondas curtas: procura por tema (volumes reais e termos relacionados), comentários/entrevistas opcionais, teste de apresentação do PDF, interesse na compra, conversão real com entrega, reembolsos, ativação do app (primeiro registro), uso semanal e repetição de receitas. Nunca tratar buscas, curtidas ou avaliações como receita financeira confirmada. Métricas e limiares serão definidos antes de cada teste conforme orçamento, tráfego e amostra.
@@ -97,5 +106,8 @@ Propor testes em ondas curtas: procura por tema (volumes reais e termos relacion
 - E17: [Mounjaro na Prática — Hotmart](https://hotmart.com/pt-br/marketplace/produtos/mounjaro-na-pratica-50-receitas-e-guia-de-alimentacao/N107794409P).
 - E18: [O Que Comer Usando a Caneta? — Hotmart](https://hotmart.com/pt-br/marketplace/produtos/o-que-comer-usando-a-caneta-50-receitas-praticas/C108617413D).
 - E19: [Kiwify — política de conteúdo](https://kiwify.com.br/politica-de-conteudo/).
+- E20: [SBD — contribuição técnico-científica sobre manejo nutricional em pacientes em uso de análogos GLP-1 e demais incretinas](https://diabetes.org.br/contribuicao-tecnico-cientifica-sobre-manejo-nutricional-empacientes-em-uso-de-analogos-de-glp-1-e-demais-incretinas/).
+- E21: [Clinical Recommendations to Manage Gastrointestinal Adverse Events in Patients Treated with GLP-1 RAs: A Multidisciplinary Expert Consensus](https://pmc.ncbi.nlm.nih.gov/articles/PMC9821052/).
+- E22: [NCCIH — Ginger: Usefulness and Safety](https://www.nccih.nih.gov/health/ginger).
 
 A pesquisa secundária não é uma revisão sistemática, não estabelece causalidade para relatos de usuários e não certifica o conteúdo futuro do produto. Alguns registros bibliográficos foram consultados por resumo; precisa-se conferir detalhes de população e métodos antes de usar achados mais específicos.
