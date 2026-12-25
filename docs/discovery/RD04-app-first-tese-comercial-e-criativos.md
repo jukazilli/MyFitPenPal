@@ -28,6 +28,7 @@ Fontes:
 - [Ipsos — estudo GLP-1, mar/2026 (p. 4)](https://www.ipsos.com/sites/default/files/ct/publication/documents/2026-03/Sindicalizado_GLP1_medicos_pacientes_Resumo%20Divulga%C3%A7%C3%A3o.pdf#page=4).
 - [RD03 — bases de demanda, concorrência, Trends e preços observados](RD03-demanda-e-posicionamento.md).
 - [RD02 — matriz de avaliações](RD02-matriz-avaliacoes.md).
+- [JAMA — Patient Experiences With GLP-1 Receptor Agonists, estudo qualitativo de 30 participantes](https://cdn.jamanetwork.com/article-minimal/2849943).
 - [SBD — manejo nutricional no uso de incretinas](https://diabetes.org.br/contribuicao-tecnico-cientifica-sobre-manejo-nutricional-empacientes-em-uso-de-analogos-de-glp-1-e-demais-incretinas/).
 
 ## 3. Economia da oferta: testar R$5–10 sem confundir receita com lucro
@@ -74,7 +75,7 @@ SEO, pesquisa e argumentos na landing page, não nas fichas. Utilizar conteúdo 
 
 ## 5. Próxima rodada: tarefas e critérios para decisão
 
-1. **Discovery de linguagem:** entrevistar 12–15 adultos voluntários usando perguntas abertas do RD03, sem pedir dados de saúde, dose, histórico nem identificar pessoas. Explorar frequência, esforço, alternatives, custo, situações típicas e o que faria pagar pelo app. Buscar dúvidas em avaliações e conteúdo público; anotar temas agregados e fonte, jamais inventar depoimento. Separar dor relatada de benefícios clínicos.
+1. **Discovery de linguagem:** entrevistar 12–15 adultos voluntários usando perguntas abertas do RD03, sem pedir dados de saúde, dose, histórico nem identificar pessoas. Explorar frequência, esforço, alternativas, custo, situações típicas e o que faria pagar pelo app. Buscar dúvidas em avaliações e conteúdo público; anotar temas agregados e fonte, jamais inventar depoimento. Separar dor relatada de benefícios clínicos.
 2. **Matriz dor → feature → criativo:** priorizar por recorrência observada, urgência prática, alternativa atual, valor percebido e viabilidade de solução segura; não classificar sintomas como oportunidade de ignorar assistência.
 3. **Culinária RD04-B:** selecionar 10 cafés da manhã como candidato inicial e confirmar versus 10 refeições principais ou combinações adaptáveis. Trilha de fontes confiáveis → adaptação culinária original → teste de preparo/rendimento → pesos/medidas e cálculo TACO/rótulos → revisão de alergênicos e informação nutricional → ficha → PDF e catálogo integrados. Não criar dieta universal ou metas forçadas. Orientações dirigidas a sintomas e planos estruturados de treino precisam de avaliação adequada antes da publicação; conteúdo culinário geral e UX avançam em paralelo.
 4. **Teste de mensagem:** comparar A/B/C com oferta, preço e destaque equivalentes; medir entendimento, preferência declarada, tempo e qualidade de uso. Usar mockups identificados no teste de conceito. D pode ser teste separado de proposta de preço; não mudar preço e mensagem ao mesmo tempo. Com 12 entrevistas, critérios iniciais propostos: 8 relatam dificuldade recorrente, 5 descrevem tentativa real de resolução; 5 expressam intenção clara de escolher a oferta. Não são benchmark e não confirmam vendas.
