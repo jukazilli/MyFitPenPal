@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {migrateRoutine,applicationsEnabled,saveSchedule,saveApplication,saveSupplement,saveReminder,nextOccurrence,upcomingApplications,skipApplication,toggleReminder,removeRoutine} from '../src/routine-records.mjs';
+import {saveState,loadState} from '../src/model.mjs';
+const now={date:'2026-12-26',time:'12:00'};
+const empty=()=>migrateRoutine({dose:[],reminders:[],applicationSchedules:[],supplements:[],preferences:{}});
+const schedule={name:'Medicamento teste',date:'2026-12-27',time:'10:00',repeat:'on',intervalDays:'7'};
+const application={name:'Medicamento teste',date:'2026-12-27',time:'10:05',doseMg:'',site:'Local informado',note:'Teste'};
+const later={date:'2026-12-28',time:'12:00'};
+test('Migrar os lembretes antigos de aplicação para programações, conservar históricos, preferências e idempotência',()=>{
+ const original={dose:[{name:'Registro histórico',date:'2026-12-01',time:'12:00'}],reminders:[{type:'Aplicação',date:'2026-12-29',time:'14:00'},{type:'Consulta',date:'2026-12-30',time:'15:00'}],preferences:{applicationsEnabled:false}};
+ const migrated=migrateRoutine(original);
+ assert.equal(migrated.dose[0].status,'applied');
+ assert.equal(migrated.applicationSchedules.length,1);
+ assert.equal(migrated.applicationSchedules[0].date,'2026-12-29');
+ assert.equal(migrated.applicationSchedules[0].legacy,true);
+ assert.equal(migrated.reminders.length,1);
+ assert.equal(migrated.reminders[0].name,'Consulta');
+ assert.equal(applicationsEnabled(migrated),false);
+ assert.deepEqual(migrateRoutine(migrated),migrated);
+ const db=new Map(),storage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)};
+ saveState(storage,migrated);assert.deepEqual(loadState(storage),migrated);
+});
+test('Programação ancorada no horário informado: realização tardia, próxima ocorrência e alterações isoladas',()=>{
+ let s=empty();s.applicationSchedules=saveSchedule(s,schedule,{now});
+ const ref=upcomingApplications(s)[0];
+ s.dose=saveApplication(s,application,{ref,now:later});
+ assert.equal(s.dose[0].date,'2026-12-27');
+ assert.equal(s.dose[0].time,'10:05');
+ assert.equal(nextOccurrence(s.applicationSchedules[0],s.dose).date,'2027-01-03');
+ const entry=s.dose[0];s.dose=saveApplication(s,{...application,time:'10:15'},{recordId:entry.id,now:later});
+ assert.equal(s.dose[0].scheduleRef.time,'10:00');
+ assert.equal(nextOccurrence(s.applicationSchedules[0],s.dose).date,'2027-01-03');
+ assert.equal(s.dose.length,1);
+ // Delete the schedule, retain the actual record and its original reference.
+ s.applicationSchedules=removeRoutine(s,'applicationSchedules',s.applicationSchedules[0].id);
+ assert.equal(s.dose.length,1);assert.equal(upcomingApplications(s).length,0);
+});
+test('Não realizada somente após horário; desfazer uma ocorrência reabre o horário sem apagar programação',()=>{
+ let s=empty();s.applicationSchedules=saveSchedule(s,schedule,{now});
+ const ref=upcomingApplications(s)[0];
+ assert.throws(()=>skipApplication(s,ref,now),/Ainda não/);
+ s.dose=skipApplication(s,ref,later);
+ assert.equal(s.dose[0].status,'skipped');
+ assert.equal(upcomingApplications(s)[0].date,'2027-01-03');
+ assert.throws(()=>skipApplication(s,ref,later),/mudou/);
+ s.dose=removeRoutine(s,'dose',s.dose[0].id);
+ assert.equal(upcomingApplications(s)[0].date,'2026-12-27');
+});
+test('Valida datas, horários, duplicidades, intervalo e vínculos antigos',()=>{
+ let s=empty();
+ assert.throws(()=>saveSchedule(s,{...schedule,date:'2026-12-25'},{now}),/futuros/);
+ assert.throws(()=>saveSchedule(s,{...schedule,intervalDays:''},{now}),/intervalo/);
+ s.applicationSchedules=saveSchedule(s,schedule,{now});
+ assert.throws(()=>saveSchedule(s,{...schedule,date:'2026-12-29'},{now}),/já tem/);
+ assert.throws(()=>saveApplication(s,application,{now}),/já aconteceu/);
+ const ref=upcomingApplications(s)[0];
+ assert.throws(()=>saveApplication(s,{...application,name:'Outro'},{ref,now:later}),/corresponder/);
+ s.dose=saveApplication(s,application,{ref,now:later});
+ assert.throws(()=>saveApplication(s,{...application,name:'Outro'},{recordId:s.dose[0].id,now:later}),/vinculado/);
+ assert.throws(()=>saveApplication(s,application,{now:later}),/Já existe/);
+ assert.throws(()=>saveApplication(s,{...application,time:'10:11'},{ref,now:later}),/mudou/);
+ assert.throws(()=>saveApplication(s,{...application,time:'24:00'},{now:later}),/válidos/);
+ assert.throws(()=>saveApplication(s,{...application,doseMg:'-1'},{recordId:s.dose[0].id,now:later}),/quantidade/);
+});
+test('Desligar repetição na edição da programação mantém registro passado e somente a nova data programada',()=>{
+ let s=empty();s.applicationSchedules=saveSchedule(s,schedule,{now});
+ s.dose=saveApplication(s,application,{ref:upcomingApplications(s)[0],now:later});
+ const original=s.applicationSchedules[0];
+ s.applicationSchedules=saveSchedule(s,{...schedule,date:'2027-01-03',repeat:''},{recordId:original.id,now:later});
+ assert.equal(s.applicationSchedules[0].intervalDays,0);
+ assert.equal(s.dose.length,1);
+ const next=upcomingApplications(s)[0];s.dose=skipApplication(s,next,{date:'2027-01-04',time:'12:00'});
+ assert.equal(upcomingApplications(s).length,0);
+});
+test('Suplementos independentes, quantidade opcional, unidade, edição, duplicidade, exclusão',()=>{
+ let s=empty();const f={name:'Suplemento fictício',date:'2026-12-26',time:'10:00',qty:'1',unit:'porção(ões)'};
+ assert.throws(()=>saveSupplement(s,{...f,unit:''},{now}),/unidade/);
+ s.supplements=saveSupplement(s,f,{now});assert.equal(s.supplements[0].qty,1);
+ assert.throws(()=>saveSupplement(s,f,{now}),/Já existe/);
+ s.supplements=saveSupplement(s,{...f,qty:'',unit:''},{recordId:s.supplements[0].id,now});
+ assert.equal(s.supplements[0].qty,null);
+ assert.equal(s.dose.length,0);assert.equal(s.reminders.length,0);
+ s.supplements=removeRoutine(s,'supplements',s.supplements[0].id);assert.equal(s.supplements.length,0);
+});
+test('Lembretes genéricos: CRUD, concluir, reabrir, não altera aplicação ou suplemento',()=>{
+ let s=empty();const f={name:'Levar exames',date:'2026-12-27',time:'10:00',note:'Teste'};
+ s.reminders=saveReminder(s,f,{now});const id=s.reminders[0].id;
+ assert.throws(()=>saveReminder(s,f,{now}),/Já existe/);
+ s.reminders=toggleReminder(s,id,now);assert.equal(s.reminders[0].status,'done');assert(s.reminders[0].completedAt);
+ s.reminders=toggleReminder(s,id,now);assert.equal(s.reminders[0].status,'pending');assert(!s.reminders[0].completedAt);
+ s.reminders=saveReminder(s,{...f,name:'Levar laudo'},{recordId:id,now});assert.equal(s.reminders[0].name,'Levar laudo');
+ s.reminders=removeRoutine(s,'reminders',id);assert.equal(s.reminders.length,0);
+ assert.equal(s.dose.length,0);assert.equal(s.supplements.length,0);assert.equal(s.applicationSchedules.length,0);
+});

@@ -237,3 +237,20 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .meal-week .weekday span{font-weight:600;white-space:nowrap}
 #mfp-motion .meal-week .weekday input:disabled+span{opacity:.65}
 #mfp-motion #planned-date-label{margin-top:-10px}
+
+/* Dedicated routine records: consistent card and input system. */
+#mfp-motion .routine-date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#mfp-motion .routine-date-grid>.field{min-width:0}
+#mfp-motion .routine-date-grid input,#mfp-motion .routine-date-grid select{min-width:0;width:100%}
+#mfp-motion .routine-card-actions{display:flex;align-items:center;flex-shrink:0;gap:2px}
+#mfp-motion .routine-schedule .section-head{align-items:center}
+#mfp-motion .routine-schedule .section-head h2{min-width:0;overflow-wrap:anywhere}
+#mfp-motion .routine-schedule .tag,#mfp-motion .routine-row .tag{align-self:flex-start}
+#mfp-motion .routine-overdue{background:#FFF0D9;color:#854D0E}
+#mfp-motion .routine-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#mfp-motion .routine-actions .secondary{flex:1}
+#mfp-motion .routine-quick{display:flex;gap:8px;flex-wrap:wrap}
+#mfp-motion .routine-quick button{max-width:100%;overflow-wrap:anywhere}
+#mfp-motion .routine-settings .meal-switch{border-top:0;padding-top:0}
+#mfp-motion .routine-settings p{margin:0}
+#mfp-motion .danger{background:#B42318;color:white;border-radius:12px;padding:13px;font-weight:600;min-height:44px}
