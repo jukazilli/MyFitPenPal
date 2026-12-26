@@ -71,13 +71,15 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **Cloudflare R2 privado:** buckets `satortenet-downloads-test` e `satortenet-downloads-prod` vinculados como `DOWNLOADS_BUCKET` em `apps/account` e `apps/painel`.
 - **Webhook Kiwify multi-oferta (`packages/auth-core/src/kiwify.ts` + `apps/account/worker/index.ts`):** `parseKiwifyProductMap`, `resolveKiwifyOffer` (fallback padrão de `365 dias` para MyFitPenPal) e `computeEntitlementExpiryIso` (extensão a partir de `MAX(atual, agora) + durationDays`), tudo dentro de transação `SET LOCAL ROLE satortenet_app` com `app.current_user_id`.
 - **Entrega segura na área do cliente (`account.satortenet.com`):** `GET /api/v1/account/downloads` e `GET /api/v1/account/downloads/:slug` servindo PDF privado com `Cache-Control: private, no-store` e `noindex`, exibidos na seção **Materiais complementares (PDF)** em `Assinaturas`.
-- **Validação em produção:** `GET https://account.satortenet.com/api/v1/health` → `200` (`downloadsBucketBound: true`, `db: "connected"`, `resendConfigured: true`, `kiwifyWebhookConfigured: false` aguardando cadastro na Kiwify); `GET /api/v1/account/downloads` sem sessão → `401`.
+- **Validação em produção:** `GET https://account.satortenet.com/api/v1/health` → `200` (`downloadsBucketBound: true`, `db: "connected"`, `resendConfigured: true`, `kiwifyWebhookConfigured: true`); `GET /api/v1/account/downloads` sem sessão → `401`.
 - **Workers publicados (`7venbox`):** `satortenet-account` (`2b915208-50bc-43d3-bbef-a7b6f1f1f414`) e `satortenet-painel` (`4a14deb1-9245-4bd7-bbef-a7b6f1f1f414`).
 
 ### Onda 4 — Landing Page Pública e Kit Meta/Muse (`landing/` + `docs/commercial/`)
 - **Página de vendas independente (`c:\projetos\MyFitPenPal\landing`):** build Vite + Worker Cloudflare com assets reais mobile (`390×844` @2x em `public/screens/`), Poppins local, SEO técnico (`canonical`, `og:url`, `robots.txt`, `sitemap.xml`, JSON-LD) e copy transparente sem promessas clínicas e sem pixels no app autenticado.
 - **E2E da LP (`landing/scripts/run-e2e.mjs`):** PASS (imagens OK, JSON-LD OK, compliance OK, zero overflow em `320/360/1280px`, zero violações Axe severas).
-- **Domínio definitivo publicado:** `https://sellmyfitpenpal.satortenet.com/` (custom domain, `workers_dev: false`, versão `f638a446-f567-4a96-bd15-92b9793d4009`).
+- **Domínio definitivo publicado:** `https://sellmyfitpenpal.satortenet.com/` (custom domain, `workers_dev: false`) com botão de compra oficial apontando para a Kiwify.
+- **Produto Kiwify ativo:** `MyFitPenPal - Acesso Anual (365 dias)` · ID `1abd3450-0177-11f2-a2d8-7b71613b4382` · Pagamento único `R$ 24,90` (entrega externa, categoria `Apps & Software`) · Checkout `https://pay.kiwify.com.br/Ebt41AG` (`HTTP 200`).
+- **Webhook Kiwify ativo:** `Satortenet Account - MyFitPenPal` → `https://account.satortenet.com/api/v1/webhooks/kiwify` (6 eventos: `compra_aprovada`, `compra_reembolsada`, `chargeback`, `subscription_canceled`, `subscription_late`, `subscription_renewed`), `KIWIFY_WEBHOOK_SECRET` gravado no Cloudflare e `KIWIFY_PRODUCT_MAP` configurado em `apps/account/wrangler.jsonc`.
 - **Kit comercial:** `docs/commercial/KIT-COMERCIAL-META-MUSE.md` com ficha da Kiwify, URL do webhook, exemplo de `KIWIFY_PRODUCT_MAP`, 4 roteiros A/B/C/D para o Muse (Meta), checklist de conformidade e texto de instalação PWA para pós-compra.
 
 ### Curadoria GLP-1 e Expansão TBCA (`RD04-E` + `migration 004`)
@@ -87,6 +89,6 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 
 ## 5. Pendências exclusivas do proprietário
 
-1. Cadastrar o produto na Kiwify (`R$ 24,90`, pagamento único, acesso anual), configurar `KIWIFY_WEBHOOK_SECRET` (e `KIWIFY_PRODUCT_MAP` / URL de checkout).
+1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).
 2. Executar teste físico em cozinha, fotos próprias e revisão/assinatura CRN das 10 fichas `CM01`–`CM10`, regerar o PDF final sem selo de rascunho e subir em `satortenet-downloads-prod`.
 3. Executar testes manuais ponta a ponta e validar com usuários reais antes do piloto de mídia paga (Meta/Muse).

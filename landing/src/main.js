@@ -6,7 +6,8 @@ import './style.css';
 
 // Only render a direct Kiwify checkout button when a real HTTPS URL is configured at build time.
 // Never simulate or fake checkout actions.
-const rawCheckout = (import.meta.env.VITE_KIWIFY_CHECKOUT_URL || '').trim();
+const DEFAULT_KIWIFY_CHECKOUT_URL = 'https://pay.kiwify.com.br/Ebt41AG';
+const rawCheckout = (import.meta.env.VITE_KIWIFY_CHECKOUT_URL || DEFAULT_KIWIFY_CHECKOUT_URL).trim();
 if (rawCheckout) {
   try {
     const parsed = new URL(rawCheckout);
