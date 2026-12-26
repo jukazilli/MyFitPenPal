@@ -328,3 +328,15 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .workout-gif img{max-width:100%;max-height:280px;object-fit:contain}
 @media(prefers-reduced-motion:reduce){#mfp-motion .workout-sheet,#mfp-motion .screen{animation:none}}
 #mfp-motion .workout-error{color:#A52C3C;font-size:12px}
+
+/* RD12: cloud sync banners and account controls */
+#mfp-motion .cloud-banner{border:1px solid #C6D9F8;background:#F2F6FF;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+#mfp-motion .cloud-banner-warn{border-color:#F5C2C7;background:#FFF5F5}
+#mfp-motion .cloud-banner strong{font-size:14px;color:var(--ink)}
+#mfp-motion .cloud-banner p{margin:0}
+#mfp-motion .cloud-banner-actions{display:flex;flex-wrap:wrap;gap:8px}
+#mfp-motion .cloud-banner-actions button{flex:1;min-width:140px}
+#mfp-motion .cloud-account-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#mfp-motion .cloud-account-card .text-group{min-width:0;overflow-wrap:anywhere}
+#mfp-motion .danger{background:#B42318;color:#FFFFFF;border:1px solid transparent;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;width:100%}
+#mfp-motion a.list-row{text-decoration:none;color:inherit}

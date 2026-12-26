@@ -3,8 +3,8 @@ import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
 import '@fontsource/poppins/latin-700.css';
 import './style.css';
-import {createIcons,Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Coffee,CookingPot,Droplets,Dumbbell,HeartPulse,House,Info,Pencil,Pill,Play,Plus,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils} from 'lucide';
-const lucideIcons={Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Coffee,CookingPot,Droplets,Dumbbell,HeartPulse,House,Info,Pencil,Pill,Play,Plus,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils};
+import {createIcons,Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Cloud,Coffee,CookingPot,Download,Droplets,Dumbbell,ExternalLink,HeartPulse,House,Info,LogOut,Pencil,Pill,Play,Plus,RefreshCw,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils} from 'lucide';
+const lucideIcons={Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Cloud,Coffee,CookingPot,Download,Droplets,Dumbbell,ExternalLink,HeartPulse,House,Info,LogOut,Pencil,Pill,Play,Plus,RefreshCw,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils};
 import {planUI,toggleField,weekField,setDisclosure,selectedDays} from './plan-view.mjs';
 import {registerMeal,mealEffective,identity,restoreMealOccurrence} from './meal-repeat.mjs';
 import {measurementsUI} from './measurement-view.mjs';
@@ -15,7 +15,8 @@ import {recipeUI} from './recipe-views.mjs';
 import {migrateTrainingDraft} from './training.mjs';
 import {workoutUI} from './workout-view.mjs';
 import {migratePersonal,savePersonal,removeById,sortedPersonal,personalKeys,symptomNames,severityNames} from './personal-records.mjs';
-import {foods,searchFoods,getFood,calculate,totals,makeRecipe,format,positive,loadState,saveState,storageKey,persisted} from './model.mjs';
+import {foods,searchFoods,getFood,calculate,totals,makeRecipe,format,positive,loadState,saveState,storageKey,persisted,sanitizePersistedState} from './model.mjs';
+import {createCloudSync} from './cloud-sync.mjs';
 
 (()=>{
 const root=document.getElementById('mfp-motion');
@@ -41,10 +42,65 @@ Object.assign(S,loadState(localStorage));
 const stateJSON=()=>JSON.stringify(Object.fromEntries(persisted.map(k=>[k,S[k]])));
 let baseline=stateJSON(), storedBaseline=localStorage.getItem(storageKey);
 Object.assign(S,migrateRoutine(S),migratePersonal(S),{workoutDraft:migrateTrainingDraft(S.workoutDraft)});
+let cloudSnap={ready:false,authenticated:false,syncEnabled:false,account:null,state:'local',revision:0,updatedAt:null,serverConflict:null,errorMessage:null};
+function applyCloudState(clean){
+ Object.assign(S,sanitizePersistedState(clean));
+ Object.assign(S,migrateRoutine(S),migratePersonal(S),{workoutDraft:migrateTrainingDraft(S.workoutDraft)});
+ saveState(localStorage,S);baseline=stateJSON();storedBaseline=localStorage.getItem(storageKey);
+ render();
+}
+function clearLocalPersisted(){
+ const cleared=Object.fromEntries(persisted.map(k=>[k,k==='preferences'?{applicationsEnabled:true}:k==='workoutDraft'?null:[]]));
+ Object.assign(S,cleared);
+ saveState(localStorage,S);baseline=stateJSON();storedBaseline=localStorage.getItem(storageKey);
+ try{localStorage.removeItem(notificationStorageKey)}catch{}
+ resetSelection();
+ render();
+}
+function formatSyncLabel(snap){
+ switch(snap.state){
+  case 'loading':return 'Verificando nuvem...';
+  case 'saving':return 'Salvando na nuvem...';
+  case 'synced':return snap.updatedAt?'Sincronizado em '+new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(snap.updatedAt)):'Pronto para sincronizar';
+  case 'offline':return 'Sem conexão · salvo neste aparelho';
+  case 'conflict':return 'Conflito entre aparelhos';
+  case 'migration_pending':return 'Registros locais aguardando decisão';
+  case 'error':return snap.errorMessage||'Erro ao sincronizar';
+  default:return 'Armazenamento local';
+ }
+}
+function syncBanner(){
+ if(cloudSnap.state==='migration_pending'){
+  return '<div class="mfp-card cloud-banner" role="region" aria-label="Migração de registros"><strong>Registros encontrados neste aparelho</strong><p class="meta">Deseja enviar seus registros locais para a sua conta ou começar zerado?</p><div class="cloud-banner-actions">'+btn('cloud-migrate','Enviar para minha conta')+' '+btn('cloud-discard-local','Começar zerado','','secondary')+'</div></div>';
+ }
+ if(cloudSnap.state==='conflict'){
+  return '<div class="mfp-card cloud-banner cloud-banner-warn" role="region" aria-label="Conflito de sincronização"><strong>Conflito entre aparelhos</strong><p class="meta">Existem alterações diferentes salvas na nuvem. Escolha qual versão manter.</p><div class="cloud-banner-actions">'+btn('cloud-use-remote','Usar versão da nuvem')+' '+btn('cloud-use-local','Manter este aparelho','','secondary')+'</div></div>';
+ }
+ if(cloudSnap.state==='error'&&cloudSnap.errorMessage){
+  return '<div class="mfp-card cloud-banner cloud-banner-warn" role="alert"><strong>Atenção na sincronização</strong><p class="meta">'+esc(cloudSnap.errorMessage)+'</p></div>';
+ }
+ return '';
+}
+const cloud=createCloudSync({
+ storage:localStorage,
+ getState:()=>Object.fromEntries(persisted.map(k=>[k,S[k]])),
+ applyState:applyCloudState,
+ clearLocalState:clearLocalPersisted,
+ onStatusChange:snap=>{
+  const prev=cloudSnap.state;
+  const prevAuth=cloudSnap.authenticated;
+  cloudSnap=snap;
+  const shouldRender=prevAuth!==snap.authenticated||['migration_pending','conflict'].includes(snap.state)||['migration_pending','conflict'].includes(prev)||(!S.page&&S.tab==='settings')||S.page==='privacy';
+  if(shouldRender&&!main.querySelector('form[data-form] input:focus, form[data-form] textarea:focus'))render();
+ },
+ onToast:msg=>toast(msg),
+});
 function persist(){try{
  const next=stateJSON();if(next===baseline)return true;
  if(localStorage.getItem(storageKey)!==storedBaseline)throw Error('Há mudanças em outra aba.');
- saveState(localStorage,S);baseline=next;storedBaseline=localStorage.getItem(storageKey);return true;
+ saveState(localStorage,S);baseline=next;storedBaseline=localStorage.getItem(storageKey);
+ cloud.notifyLocalMutation();
+ return true;
 }catch{toast('Não foi possível salvar. Se houver outra aba aberta, exporte os registros e recarregue.');return false;}}
 function commitPatch(patch){const previous=Object.fromEntries(Object.keys(patch).map(k=>[k,S[k]]));Object.assign(S,patch);if(persist())return true;Object.assign(S,previous);return false;}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
@@ -85,7 +141,7 @@ function render(){
  else if(S.tab==='recipes')html=recipes();
  else if(S.tab==='exercise')html=workoutView.home();
  else html=settings();
- main.innerHTML='<section class="screen">'+html+'</section>';
+ main.innerHTML='<section class="screen">'+syncBanner()+html+'</section>';
  persist();
  refreshIcons();
  bodyUI.mount();workoutView.mount();
@@ -139,7 +195,17 @@ function recipes(picker=false){
  return html;
 }
 function settings(){
- return title('Configurações')+section('Módulos')+routine.settings()+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Organizar agenda','routine-open','reminders')+row('bell-ring','Notificações','Consultar avisos e permissões','routine-open','notifications')+((S.mealPlanVersions.length||S.mealRepeatVersions.length)?row('calendar-days','Histórico das repetições','Consultar revisões da alimentação','plan-history'):'')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão de desenvolvimento','about');
+ let accountHtml='';
+ if(cloudSnap.authenticated&&cloudSnap.account){
+  const u=cloudSnap.account.user;
+  const accUrl=cloudSnap.account.accountUrl||'https://account.satortenet.com';
+  accountHtml=section('Conta e sincronização')
+   +'<div class="mfp-card cloud-account-card"><div class="text-group"><strong>'+esc(u.displayName||u.email)+'</strong>'+meta(u.email)+'</div><span class="tag">'+esc(formatSyncLabel(cloudSnap))+'</span></div>'
+   +(cloudSnap.syncEnabled?row('refresh-cw','Sincronizar agora',formatSyncLabel(cloudSnap),'cloud-sync-now'):'')
+   +'<a class="list-row cursor-interaction" href="'+esc(accUrl)+'/" target="_blank" rel="noopener noreferrer"><span class="tile-icon">'+ic('external-link')+'</span><span class="text-group"><strong>Gerenciar conta Satortenet</strong>'+meta('Segurança, senha e licenças')+'</span><span class="chev">'+ic('chevron-right')+'</span></a>'
+   +row('log-out','Sair da conta','Limpa a cópia local deste aparelho','cloud-logout');
+ }
+ return title('Configurações')+accountHtml+section('Módulos')+routine.settings()+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Organizar agenda','routine-open','reminders')+row('bell-ring','Notificações','Consultar avisos e permissões','routine-open','notifications')+((S.mealPlanVersions.length||S.mealRepeatVersions.length)?row('calendar-days','Histórico das repetições','Consultar revisões da alimentação','plan-history'):'')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão 1.0 · Fontes e créditos','about');
 }
 const editable=personalKeys;
 const recordTarget=(kind,x)=>kind+':'+x.id;
@@ -185,9 +251,21 @@ function detail(p){
  if(p==='symptom-add')return back('Sintomas')+title('Como está se sentindo?')+form('symptom',select('Sintoma','type',['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'])+select('Intensidade','level',['Leve','Moderada','Intensa'])+field('Data','date','date',today)+'<label class="field">Observação<textarea name="note" rows="2"></textarea></label>','Registrar')+'<p class="smallprint">Este registro não é uma avaliação médica.</p>';
  if(p==='care')return back('Home')+title('Cuidados','Informação e anotações pessoais')+row('utensils','Alimentação','Coleções e sugestões','go-suggestions')+row('heart-pulse','Pele e bem-estar','Conteúdo em curadoria','care-content','Pele e bem-estar')+row('dumbbell','Saúde muscular','Conteúdo em curadoria','care-content','Saúde muscular')+section('Minhas anotações')+form('note','<label class="field">Nova anotação<textarea name="note" required rows="3" placeholder="Escreva sua anotação..."></textarea></label>','Salvar anotação')+entries(sortedPersonal(S.notes),'notes');
  if(p==='care-content')return back('Cuidados')+title(S.careTopic||'Cuidados')+'<div class="mfp-card"><h2>Em curadoria</h2><p class="meta">As orientações, referências e revisão profissional serão adicionadas após o discovery.</p></div>';
- if(p==='privacy')return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Seus registros ficam neste navegador. Não há conta, sincronização, envio de dados de saúde ou anúncios nesta versão. Quem tem acesso ao aparelho pode consultar registros. Limpar dados do navegador pode apagá-los.</p>'+btn('export','Exportar meus registros','','secondary')+btn('clear-demo','Apagar todos os registros','','secondary')+'</div>';
+ if(p==='privacy'){
+  if(cloudSnap.authenticated&&cloudSnap.syncEnabled){
+   return back('Configurações')+title('Privacidade e dados')+
+    '<div class="mfp-card"><p class="note-text">Seus registros ficam protegidos em um banco de dados dedicado com isolamento por usuário (RLS), sem anúncios ou rastreadores de publicidade. Uma cópia local permanece neste aparelho para uso offline.</p>'+
+    '<p class="meta">Status: '+esc(formatSyncLabel(cloudSnap))+'</p>'+
+    btn('export',ic('download')+' Exportar meus registros (JSON)','','secondary')+
+    btn('cloud-sync-now',ic('refresh-cw')+' Sincronizar agora','','secondary')+
+    btn('clear-local-copy','Limpar cópia deste aparelho','','secondary')+
+    btn('open-delete-cloud','Excluir todos os meus dados (LGPD)','','danger')+'</div>';
+  }
+  return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Seus registros ficam neste navegador. Não há conta, sincronização, envio de dados de saúde ou anúncios nesta versão. Quem tem acesso ao aparelho pode consultar registros. Limpar dados do navegador pode apagá-los.</p>'+btn('export','Exportar meus registros','','secondary')+btn('clear-demo','Apagar todos os registros','','secondary')+'</div>';
+ }
+ if(p==='delete-cloud-data')return back('Privacidade')+title('Excluir todos os dados','Ação permanente (LGPD)')+'<div class="mfp-card"><p class="note-text">Isso apaga permanentemente todos os seus registros salvos na nuvem e neste aparelho. Sua conta e sua licença continuam ativas.</p>'+form('delete-cloud-data','<label class="field">Digite EXCLUIR para confirmar<input name="confirm" type="text" autocomplete="off" placeholder="EXCLUIR" required></label>','Excluir permanentemente')+'</div>';
  if(p==='install')return back('Configurações')+title('Instalar aplicativo')+'<div class="mfp-card"><h2>iPhone</h2><p>Abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p><h2>Android</h2><p>No Chrome, abra o menu e selecione Instalar aplicativo ou Adicionar à tela inicial.</p><p class="meta">Sem loja de aplicativos. A PWA utiliza uma pequena quantidade de armazenamento local.</p>'+(installPrompt?btn('install-native','Instalar aplicativo'):'')+'</div>';
- if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · V0.2</h2><p class="meta">Companheiro de rotina, não substitui atendimento profissional. Não orienta doses, esquemas ou interrupções. Recursos de curadoria ainda não disponíveis.</p><h2>Créditos e fontes</h2><p class="meta">NEPA/UNICAMP, TACO 4ª edição; catálogo derivado do The Bulbulks / brolesi/taco e TBCA BRC0065J.</p><p><a href="/licenses/taco.txt">Licença do catálogo</a> · <a href="/licenses/poppins.txt">Poppins</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/react-muscle-highlighter.txt">Mapa corporal</a> · <a href="/licenses/react.txt">React</a> · <a href="/editorial/credits.txt">Fotografias</a></p></div>';
+ if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · V1.0</h2><p class="meta">Companheiro de rotina, não substitui atendimento profissional. Não orienta doses, esquemas ou interrupções. Recursos de curadoria ainda não disponíveis.</p><h2>Créditos e fontes</h2><p class="meta">NEPA/UNICAMP, TACO 4ª edição; catálogo derivado do The Bulbulks / brolesi/taco e TBCA BRC0065J.</p><p><a href="/licenses/taco.txt">Licença do catálogo</a> · <a href="/licenses/poppins.txt">Poppins</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/react-muscle-highlighter.txt">Mapa corporal</a> · <a href="/licenses/react.txt">React</a> · <a href="/editorial/credits.txt">Fotografias</a></p></div>';
  return back()+title('Minha rotina');
 }
 function resetSelection(){S.selected.clear();S.search='';}
@@ -206,6 +284,7 @@ function returnBack(){
  else if(p==='symptom-add')show('symptoms');
  else if(p==='care-content')show('care');
  else if(p==='about'||p==='privacy'||p==='install')go('settings');
+ else if(p==='delete-cloud-data')show('privacy');
  else go('home');
 }
 root.addEventListener('click',ev=>{
@@ -242,7 +321,25 @@ root.addEventListener('click',ev=>{
  else if(a==='care-content'){S.careTopic=v;show('care-content');}
  else if(['privacy','about','install'].includes(a))show(a);
  else if(a==='install-native'){if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('Use o menu do navegador para instalar.');}
- else if(a==='export'){const data=Object.fromEntries(persisted.map(k=>[k,S[k]]));const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='MyFitPenPal-registros.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ else if(a==='export'){
+  if(cloudSnap.authenticated&&cloudSnap.syncEnabled){
+   cloud.exportCloudData().then(blob=>{
+    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='MyFitPenPal-dados-pessoais.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Arquivo exportado.');
+   }).catch(()=>{
+    const data=Object.fromEntries(persisted.map(k=>[k,S[k]]));const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='MyFitPenPal-registros.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Exportado da cópia local.');
+   });
+  }else{
+   const data=Object.fromEntries(persisted.map(k=>[k,S[k]]));const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='MyFitPenPal-registros.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+ }
+ else if(a==='cloud-sync-now'){cloud.syncNow().then(res=>{if(res?.ok)toast('Sincronizado com sucesso.');else if(res?.offline)toast('Sem conexão. Dados mantidos neste aparelho.');});}
+ else if(a==='cloud-migrate'){cloud.migrateLocalToCloud();}
+ else if(a==='cloud-discard-local'){if(confirm('Descartar os registros locais deste aparelho e começar zerado?'))cloud.discardLocalAndStartFresh();}
+ else if(a==='cloud-use-remote'){if(confirm('Substituir os registros deste aparelho pela versão da nuvem?'))cloud.acceptCloudVersion();}
+ else if(a==='cloud-use-local'){if(confirm('Sobrescrever a versão da nuvem com os registros deste aparelho?'))cloud.forceLocalVersion();}
+ else if(a==='cloud-logout'){cloud.logout().then(()=>{location.href='/';});}
+ else if(a==='clear-local-copy'){if(!confirm('Limpar a cópia local deste navegador? Seus registros salvos na nuvem continuarão intactos.'))return;cloud.clearLocalOnly();toast('Cópia local limpa.');}
+ else if(a==='open-delete-cloud'){show('delete-cloud-data');}
  else if(a==='edit-meal'||a==='delete-meal'){const [kind,i]=v.split(':');const x=S[kind]?.[+i];if(x)planUIInstance.openRecord(kind,x,a==='delete-meal');}
  else if(a==='edit'||a==='delete'){personalAction(a,v);}
  else if(a==='confirm-delete-record'){try{const {kind,id,returnPage}=S.edit;if(!findPersonal(kind,id))throw Error('Registro não encontrado.');if(commitPatch({[kind]:removeById(S[kind],id)})){show(returnPage);toast('Registro excluído.')}}catch(e){toast(e.message)}}
@@ -278,6 +375,11 @@ root.addEventListener('submit',ev=>{
  const F=Object.fromEntries(new FormData(f)),kind=f.dataset.form;
  if(routine.submit(kind,F)||planUIInstance.submit(kind,F,f)||bodyUI.submit(kind,F)||recipeView.submit(kind,F)||workoutView.submit(kind,F))return;
 
+ if(kind==='delete-cloud-data'){
+  if(String(F.confirm||'').trim()!=='EXCLUIR'){toast('Digite EXCLUIR exatamente para confirmar.');return;}
+  cloud.deleteAllCloudData().then(()=>{go('settings');toast('Todos os dados foram excluídos.');}).catch(e=>toast(e.message));
+  return;
+ }
  if(kind==='edit-record'||['appointment','measure','symptom','note'].includes(kind)){
   try{
    const updating=kind==='edit-record',k=updating?S.edit.kind:{appointment:'appointments',measure:'measurements',symptom:'symptoms',note:'notes'}[kind],id=updating?S.edit.id:null;
@@ -308,6 +410,9 @@ root.addEventListener('submit',ev=>{
 });
 let installPrompt=null;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(S.page==='install')render()});
 render();
+cloud.init();
+window.addEventListener('online',()=>{if(cloudSnap.authenticated&&cloudSnap.syncEnabled)cloud.syncNow();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloud.isDirty())cloud.syncNow();});
 function openNotifications(){routine.action('routine-open','notifications')}
 if(new URL(location.href).searchParams.get('agenda')==='1')openNotifications();
 if(import.meta.env.PROD&&'serviceWorker' in navigator){

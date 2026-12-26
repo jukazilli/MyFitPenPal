@@ -25,3 +25,34 @@ export const storageKey='myfitpenpal:v1';
 export const persisted=['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom','workouts','bodyMeasurements','mealPlanVersions','mealRepeatVersions','mealPlanExceptions','applicationSchedules','supplements','preferences','workoutDraft','trainingRoutines'];
 export function loadState(storage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return Object.fromEntries(persisted.filter(k=>k==='preferences'?data[k]&&typeof data[k]==='object'&&!Array.isArray(data[k]):k==='workoutDraft'?data[k]===null||(data[k]&&typeof data[k]==='object'&&!Array.isArray(data[k])&&Array.isArray(data[k].series)&&Array.isArray(data[k].exercises)):Array.isArray(data[k])).map(k=>[k,data[k]]))}catch{return{}}}
 export function saveState(storage,state){storage.setItem(storageKey,JSON.stringify(Object.fromEntries(persisted.map(k=>[k,state[k]]))))}
+export function sanitizePersistedState(raw){
+ const src=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ const out={};
+ for(const k of persisted){
+  const v=src[k];
+  if(k==='preferences'){
+   out[k]=v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+  }else if(k==='workoutDraft'){
+   out[k]=v&&typeof v==='object'&&!Array.isArray(v)&&Array.isArray(v.series)&&Array.isArray(v.exercises)?v:null;
+  }else{
+   out[k]=Array.isArray(v)?v:[];
+  }
+ }
+ return out;
+}
+export function hasMeaningfulLocalData(state){
+ const clean=sanitizePersistedState(state);
+ for(const k of persisted){
+  if(k==='preferences'){
+   for(const [pk,pv] of Object.entries(clean.preferences)){
+    if(pk==='applicationsEnabled'&&pv===true)continue;
+    if(pv!==undefined&&pv!==null)return true;
+   }
+  }else if(k==='workoutDraft'){
+   if(clean.workoutDraft!==null)return true;
+  }else if(clean[k].length>0){
+   return true;
+  }
+ }
+ return false;
+}

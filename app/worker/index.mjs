@@ -1,5 +1,6 @@
-import { neon } from '@neondatabase/serverless';
 import { foodCatalog } from '../src/diet-food-catalog.mjs';
+import { sanitizePersistedState } from '../src/model.mjs';
+import { hasDatabase, withCatalogRead, withUserTransaction } from './db.mjs';
 
 const PRODUCT_ID = 'myfitpenpal';
 const SESSION_COOKIE = '__Host-satortenet_session';
@@ -7,6 +8,8 @@ const OIDC_COOKIE = '__Host-satortenet_mfp_oidc';
 const DEFAULT_ACCOUNT_URL = 'https://account.satortenet.com';
 const DEFAULT_HUB_URL = 'https://satortenet.com';
 const DEFAULT_SESSION_TTL = 60 * 60 * 24 * 7;
+const MAX_STATE_BYTES = 1_048_576; // 1 MB
+const MAX_CONTROL_BYTES = 8_192;
 
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -18,12 +21,13 @@ const BASE_SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
 };
 
-const json = (body, status = 200) =>
+const json = (body, status = 200, extraHeaders = {}) =>
   Response.json(body, {
     status,
     headers: {
       ...BASE_SECURITY_HEADERS,
       'Cache-Control': 'no-store',
+      ...extraHeaders,
     },
   });
 
@@ -108,6 +112,45 @@ function getSafeCheckoutUrl(env) {
     return parsed.protocol === 'https:' ? parsed.toString() : null;
   } catch {
     return null;
+  }
+}
+
+function assertSameOrigin(request, requestUrl) {
+  const origin = request.headers.get('Origin');
+  if (origin !== null) {
+    return origin === requestUrl.origin ? null : json({ error: 'invalid_origin' }, 403);
+  }
+  const secFetchSite = request.headers.get('Sec-Fetch-Site');
+  if (secFetchSite !== null && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
+    return json({ error: 'invalid_origin' }, 403);
+  }
+  return null;
+}
+
+async function readJsonWithLimit(request, maxBytes) {
+  const contentType = request.headers.get('Content-Type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return { error: json({ error: 'unsupported_media_type' }, 415) };
+  }
+  const contentLengthHeader = request.headers.get('Content-Length');
+  if (contentLengthHeader) {
+    const declared = Number(contentLengthHeader);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return { error: json({ error: 'payload_too_large' }, 413) };
+    }
+  }
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) {
+    return { error: json({ error: 'payload_too_large' }, 413) };
+  }
+  try {
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { error: json({ error: 'invalid_json' }, 400) };
+    }
+    return { data };
+  } catch {
+    return { error: json({ error: 'invalid_json' }, 400) };
   }
 }
 
@@ -250,13 +293,15 @@ export default {
     const hubUrl = (env.HUB_URL || DEFAULT_HUB_URL).replace(/\/+$/, '');
     const checkoutUrl = getSafeCheckoutUrl(env);
     const authEnforced = Boolean(env.ACCOUNT_SERVICE) || env.REQUIRE_AUTH === 'true';
+    const syncAvailable = hasDatabase(env);
 
     if (pathname === '/api/v1/health' && method === 'GET') {
       return json({
         status: 'ok',
         service: 'satortenet-myfitpenpal',
-        version: '0.2.0',
-        sync: false,
+        version: '1.0.0',
+        sync: syncAvailable,
+        dbConfigured: Boolean(env.HYPERDRIVE?.connectionString),
         authMode: authEnforced ? 'satortenet_sso' : 'local_dev',
         checkoutConfigured: Boolean(checkoutUrl),
       });
@@ -371,6 +416,8 @@ export default {
     }
 
     if (pathname === '/api/v1/auth/logout' && method === 'POST') {
+      const csrfError = assertSameOrigin(request, url);
+      if (csrfError) return csrfError;
       const token = readCookie(request, SESSION_COOKIE);
       if (token && token.length >= 32 && env.ACCOUNT_SERVICE) {
         await callAccountInternal(env, '/api/v1/internal/sessions/revoke', {
@@ -428,8 +475,240 @@ export default {
           200,
         );
       }
-      if (pathname === '/api/v1/me' && method === 'GET') {
-        return json({ user: session.user, entitlement: session.entitlement });
+
+      if (pathname === '/api/v1/me') {
+        if (method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+        return json({
+          user: session.user,
+          entitlement: session.entitlement,
+          syncEnabled: syncAvailable,
+          accountUrl,
+          hubUrl,
+        });
+      }
+
+      if (pathname === '/api/v1/me/state') {
+        if (!syncAvailable) {
+          return json({ error: 'sync_unavailable' }, 503);
+        }
+        if (method === 'GET') {
+          try {
+            const row = await withUserTransaction(env, session.user.id, async (client) => {
+              const res = await client.query(
+                `SELECT schema_version, revision, state, updated_at
+                 FROM user_app_states
+                 WHERE user_id = $1`,
+                [session.user.id],
+              );
+              return res.rows[0] ?? null;
+            });
+            if (!row) {
+              return json({
+                exists: false,
+                schemaVersion: 1,
+                revision: 0,
+                state: null,
+                updatedAt: null,
+              });
+            }
+            return json({
+              exists: true,
+              schemaVersion: Number(row.schema_version),
+              revision: Number(row.revision),
+              state: row.state,
+              updatedAt:
+                row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+            });
+          } catch {
+            return json({ error: 'state_unavailable' }, 503);
+          }
+        }
+        if (method === 'PUT') {
+          const csrfError = assertSameOrigin(request, url);
+          if (csrfError) return csrfError;
+          const parsed = await readJsonWithLimit(request, MAX_STATE_BYTES);
+          if (parsed.error) return parsed.error;
+          const body = parsed.data;
+          if (!body.state || typeof body.state !== 'object' || Array.isArray(body.state)) {
+            return json({ error: 'invalid_state' }, 400);
+          }
+          const expectedRevision =
+            body.expectedRevision === undefined ? 0 : Number(body.expectedRevision);
+          if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+            return json({ error: 'invalid_revision' }, 400);
+          }
+          const schemaVersion = body.schemaVersion === undefined ? 1 : Number(body.schemaVersion);
+          if (!Number.isInteger(schemaVersion) || schemaVersion < 1) {
+            return json({ error: 'invalid_schema_version' }, 400);
+          }
+          const force = body.force === true;
+          const cleanState = sanitizePersistedState(body.state);
+          const stateJson = JSON.stringify(cleanState);
+
+          try {
+            const outcome = await withUserTransaction(env, session.user.id, async (client) => {
+              const existingRes = await client.query(
+                `SELECT revision, updated_at
+                 FROM user_app_states
+                 WHERE user_id = $1
+                 FOR UPDATE`,
+                [session.user.id],
+              );
+              const existing = existingRes.rows[0] ?? null;
+
+              if (!existing) {
+                if (!force && expectedRevision !== 0) {
+                  return {
+                    conflict: true,
+                    serverRevision: 0,
+                    serverUpdatedAt: null,
+                  };
+                }
+                const insertRes = await client.query(
+                  `INSERT INTO user_app_states (user_id, schema_version, revision, state)
+                   VALUES ($1, $2, 1, $3::jsonb)
+                   RETURNING revision, updated_at`,
+                  [session.user.id, schemaVersion, stateJson],
+                );
+                const row = insertRes.rows[0];
+                return {
+                  conflict: false,
+                  revision: Number(row.revision),
+                  updatedAt:
+                    row.updated_at instanceof Date
+                      ? row.updated_at.toISOString()
+                      : String(row.updated_at),
+                };
+              }
+
+              const serverRevision = Number(existing.revision);
+              const serverUpdatedAt =
+                existing.updated_at instanceof Date
+                  ? existing.updated_at.toISOString()
+                  : String(existing.updated_at);
+
+              if (!force && expectedRevision !== serverRevision) {
+                return {
+                  conflict: true,
+                  serverRevision,
+                  serverUpdatedAt,
+                };
+              }
+
+              const updateRes = await client.query(
+                `UPDATE user_app_states
+                 SET schema_version = $2,
+                     revision = revision + 1,
+                     state = $3::jsonb
+                 WHERE user_id = $1
+                 RETURNING revision, updated_at`,
+                [session.user.id, schemaVersion, stateJson],
+              );
+              const row = updateRes.rows[0];
+              return {
+                conflict: false,
+                revision: Number(row.revision),
+                updatedAt:
+                  row.updated_at instanceof Date
+                    ? row.updated_at.toISOString()
+                    : String(row.updated_at),
+              };
+            });
+
+            if (outcome.conflict) {
+              return json(
+                {
+                  error: 'revision_conflict',
+                  serverRevision: outcome.serverRevision,
+                  serverUpdatedAt: outcome.serverUpdatedAt,
+                },
+                409,
+              );
+            }
+
+            return json({
+              ok: true,
+              revision: outcome.revision,
+              updatedAt: outcome.updatedAt,
+            });
+          } catch {
+            return json({ error: 'state_save_failed' }, 503);
+          }
+        }
+        return json({ error: 'method_not_allowed' }, 405);
+      }
+
+      if (pathname === '/api/v1/me/export') {
+        if (method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+        if (!syncAvailable) {
+          return json({ error: 'sync_unavailable' }, 503);
+        }
+        try {
+          const row = await withUserTransaction(env, session.user.id, async (client) => {
+            const res = await client.query(
+              `SELECT schema_version, revision, state, updated_at
+               FROM user_app_states
+               WHERE user_id = $1`,
+              [session.user.id],
+            );
+            return res.rows[0] ?? null;
+          });
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            product: PRODUCT_ID,
+            schemaVersion: row ? Number(row.schema_version) : 1,
+            revision: row ? Number(row.revision) : 0,
+            updatedAt: row
+              ? row.updated_at instanceof Date
+                ? row.updated_at.toISOString()
+                : String(row.updated_at)
+              : null,
+            account: {
+              id: session.user.id,
+              email: session.user.email,
+              displayName: session.user.displayName ?? null,
+            },
+            entitlement: session.entitlement ?? null,
+            data: row ? sanitizePersistedState(row.state) : sanitizePersistedState({}),
+          };
+          return new Response(JSON.stringify(payload, null, 2), {
+            status: 200,
+            headers: {
+              ...BASE_SECURITY_HEADERS,
+              'Content-Type': 'application/json; charset=utf-8',
+              'Content-Disposition': 'attachment; filename="MyFitPenPal-dados-pessoais.json"',
+              'Cache-Control': 'private, no-store',
+            },
+          });
+        } catch {
+          return json({ error: 'export_failed' }, 503);
+        }
+      }
+
+      if (pathname === '/api/v1/me/data') {
+        if (method !== 'DELETE') return json({ error: 'method_not_allowed' }, 405);
+        const csrfError = assertSameOrigin(request, url);
+        if (csrfError) return csrfError;
+        if (!syncAvailable) {
+          return json({ error: 'sync_unavailable' }, 503);
+        }
+        const parsed = await readJsonWithLimit(request, MAX_CONTROL_BYTES);
+        if (parsed.error) return parsed.error;
+        if (parsed.data.confirm !== 'EXCLUIR') {
+          return json({ error: 'confirmation_required' }, 400);
+        }
+        try {
+          await withUserTransaction(env, session.user.id, async (client) => {
+            await client.query(`DELETE FROM user_app_states WHERE user_id = $1`, [session.user.id]);
+          });
+          return json({
+            ok: true,
+            deleted: true,
+            deletedAt: new Date().toISOString(),
+          });
+        } catch {
+          return json({ error: 'delete_failed' }, 503);
+        }
       }
     }
 
@@ -437,11 +716,17 @@ export default {
     if (pathname.startsWith('/api/')) {
       if (method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
       if (pathname === '/api/v1/catalog') {
-        if (!env.DATABASE_URL) return json({ catalog: foodCatalog, source: 'bundled' });
+        if (!syncAvailable) return json({ catalog: foodCatalog, source: 'bundled' });
         try {
-          const sql = neon(env.DATABASE_URL);
-          const catalog =
-            await sql`SELECT source_code,name,category,preparation,energy_kcal,protein_g,carbs_g,fat_g,source FROM food_catalog ORDER BY name LIMIT 1000`;
+          const catalog = await withCatalogRead(env, async (client) => {
+            const res = await client.query(
+              `SELECT source_code, name, category, preparation, energy_kcal, protein_g, carbs_g, fat_g, source
+               FROM food_catalog
+               ORDER BY name
+               LIMIT 1000`,
+            );
+            return res.rows;
+          });
           return json({ catalog, source: 'neon' });
         } catch {
           return json({ error: 'catalog_unavailable' }, 503);
