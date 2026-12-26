@@ -40,7 +40,7 @@ const plans=[
 ];
 const day0=new Date();const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const today=localDate(day0);
-const S={tab:'home',page:null,dietTab:'Dieta',recipeTab:'Receitas',date:today,meal:0,selected:new Set(),search:'',context:0,chosenContexts:new Set(),source:'recipes',plan:0,exercise:0,dose:[],applicationSchedules:[],supplements:[],reminders:[],appointments:[],measurements:[],bodyMeasurements:[],mealPlanVersions:[],mealRepeatVersions:[],mealPlanExceptions:[],symptoms:[],notes:[],planned:[],consumed:[],custom:[],preferences:{},workouts:[],workoutDraft:null,returnPage:null};
+const S={tab:'home',page:null,dietTab:'Dieta',recipeTab:'Receitas',date:today,meal:0,selected:new Set(),search:'',context:0,chosenContexts:new Set(),source:'recipes',quickMeal:false,plan:0,exercise:0,dose:[],applicationSchedules:[],supplements:[],reminders:[],appointments:[],measurements:[],bodyMeasurements:[],mealPlanVersions:[],mealRepeatVersions:[],mealPlanExceptions:[],symptoms:[],notes:[],planned:[],consumed:[],custom:[],preferences:{},workouts:[],workoutDraft:null,returnPage:null};
 Object.assign(S,loadState(localStorage));
 const stateJSON=()=>JSON.stringify(Object.fromEntries(persisted.map(k=>[k,S[k]])));
 let baseline=stateJSON(), storedBaseline=localStorage.getItem(storageKey);
@@ -99,7 +99,7 @@ function home(){
  const sorted=a=>[...a].sort((x,y)=>((x.date||'')+(x.time||'')).localeCompare((y.date||'')+(y.time||'')));const measure=sorted(S.measurements.filter(x=>x.part==='Peso')).at(-1),pending=upcomingReminders(S),suppToday=S.supplements.filter(x=>x.date===today).length;
  let html=title('Minha rotina','', '<span class="date-chip">'+esc(dateLabel(today))+'</span>');
  html+=routine.homeHero();
- html+='<button class="editorial-card food-editorial" data-action="go-suggestions"><img src="/editorial/breakfast.webp" alt="Tigela com aveia, frutas e castanhas"><span class="editorial-copy"><strong>O que preparar hoje?</strong><span>Explore alimentos e sugestões '+ic('chevron-right')+'</span></span></button>';
+ html+='<div class="home-food-grid"><button class="editorial-card food-editorial" data-action="go-suggestions"><img src="/editorial/breakfast.webp" alt="Tigela com aveia, frutas e castanhas"><span class="editorial-copy"><strong>O que preparar hoje?</strong><span>Explore sugestões '+ic('chevron-right')+'</span></span></button><button type="button" class="bento-tile quick-meal-card" data-action="quick-meal"><div class="tile-head"><span class="tile-icon">'+ic('utensils')+'</span>'+ic('plus')+'</div><strong class="tile-value">Registrar refeição</strong></button></div>';
  html+='<div class="bento">'+tile('appointments','calendar-days','Compromissos',sorted(S.appointments).find(x=>x.date>=today)?.name||'Sua agenda',sorted(S.appointments).find(x=>x.date>=today)?dateFormat(sorted(S.appointments).find(x=>x.date>=today).date):'Ver próximos')+tile('measurements','ruler','Medidas',measure?measure.value+' '+measure.unit:S.bodyMeasurements.length?S.bodyMeasurements.length+' registro(s)':'Sem registros','Registrar medidas')+tile('reminders','bell-ring','Lembretes',pending.length?pending.length+' pendente(s)':'Organizar','Gerenciar')+tile('supplements','pill','Suplementos',suppToday?suppToday+' hoje':'Registrar','Consumos e histórico')+wide('care','heart-pulse','Cuidados','Dicas e notas','blue-soft')+wide('symptoms','clipboard-list','Diário de sintomas',S.symptoms.length?S.symptoms.length+' registro(s)':'Registre como está se sentindo')+'</div>';
  html+=row('utensils','Alimentação de hoje',new Set(S.consumed.filter(x=>x.date===today).map(x=>x.meal)).size+' refeição(ões) registrada(s)','nav','diet');
  return html;
@@ -133,7 +133,7 @@ function catalogRows(){
  }).join('')||empty('Nenhum item encontrado.');
 }
 function recipes(picker=false){
- let html=picker?back('Alimentação')+title(meals[S.meal],'Selecione alimentos ou receitas'):title('Receitas','Catálogo e receitas pessoais');
+ let html=picker?back(S.quickMeal?'Home':'Alimentação')+title(S.quickMeal?'Registrar refeição':meals[S.meal],'Selecione alimentos ou receitas'):title('Receitas','Catálogo e receitas pessoais');
  if(!picker&&S.recipeTab==='Receitas'&&!S.search)html+='<div class="editorial-banner recipe-banner"><img src="/editorial/breakfast.webp" alt="Aveia e frutas em uma tigela"><div><h2>Na sua cozinha</h2></div></div>';
  html+=tabbar('recipe-tab',['Receitas','Alimentos'],S.recipeTab)+'<label class="search">'+ic('search')+'<input type="search" name="search" aria-label="Buscar no catálogo" placeholder="'+(S.recipeTab==='Receitas'?'Buscar receitas':'Buscar alimento na TACO')+'" value="'+esc(S.search)+'"></label>';
  html+='<div class="action-sticky">'+(S.selected.size?btn('review-selection','Adicionar '+S.selected.size+' item(ns) à refeição'):'')+(S.recipeTab==='Alimentos'?btn('new-recipe',ic('plus')+' Criar receita com selecionados','','secondary'):btn('recipe-foods',ic('plus')+' Nova receita','','secondary'))+'</div>';
@@ -178,8 +178,9 @@ function detail(p){
  }
  if(p==='review-selection'){
  const picked=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));
- const plannedDate=S.source==='picker'?S.date:today;
- return back('Catálogo')+title('Adicionar à refeição')+form('meal-add',picked.map(x=>'<div class="text-group"><strong>'+esc(x.name)+'</strong>'+field(x.id.startsWith('a')?'Quantidade (g)':'Quantidade (porções)','qty-'+x.id,'number',x.id.startsWith('a')?'100':'1')+'</div>').join('')+select('Refeição','meal',meals,S.source==='picker'?S.meal:0)+'<input type="hidden" name="planned-date" value="'+esc(plannedDate)+'">'+toggleField('consumed','Consumido','consumption-date')+'<p class="meta" id="planned-date-label">Planejado para '+esc(dateLabel(plannedDate))+'</p><div id="consumption-date" class="meal-disclosure" hidden><label class="field">Data do consumo<input name="date" type="date" max="'+today+'" value="'+esc(plannedDate>today?today:plannedDate)+'" required disabled></label></div>'+toggleField('repeat','Repetir outros dias','meal-repeat-days')+'<div id="meal-repeat-days" class="meal-disclosure" hidden>'+weekField()+'<p class="meta" id="repeat-start-label"></p></div>','Salvar na Dieta');
+ const quick=S.source==='picker'&&S.quickMeal,plannedDate=S.source==='picker'?S.date:today;
+ const mealSelect=quick?'<label class="field">Refeição<select name="meal" required><option value="" disabled selected>Selecione a refeição</option>'+opts(meals,-1)+'</select></label>':select('Refeição','meal',meals,S.source==='picker'?S.meal:0);
+ return back('Catálogo')+title('Adicionar à refeição')+form('meal-add',picked.map(x=>'<div class="text-group"><strong>'+esc(x.name)+'</strong>'+field(x.id.startsWith('a')?'Quantidade (g)':'Quantidade (porções)','qty-'+x.id,'number',x.id.startsWith('a')?'100':'1')+'</div>').join('')+mealSelect+'<input type="hidden" name="planned-date" value="'+esc(plannedDate)+'">'+toggleField('consumed','Consumido','consumption-date',quick)+'<p class="meta" id="planned-date-label" '+(quick?'hidden':'')+'>Planejado para '+esc(dateLabel(plannedDate))+'</p><div id="consumption-date" class="meal-disclosure" '+(quick?'':'hidden')+'><label class="field">Data do consumo<input name="date" type="date" max="'+today+'" value="'+esc(plannedDate>today?today:plannedDate)+'" required '+(quick?'':'disabled')+'></label></div>'+toggleField('repeat','Repetir outros dias','meal-repeat-days')+'<div id="meal-repeat-days" class="meal-disclosure" hidden>'+weekField()+'<p class="meta" id="repeat-start-label"></p></div>','Salvar na Dieta');
  }
  if(p==='appointments'){const upcoming=sortedPersonal(S.appointments.filter(x=>x.date>=today)).reverse(),past=sortedPersonal(S.appointments.filter(x=>x.date<today));return back('Home')+title('Compromissos')+btn('home-panel',ic('plus')+' Novo compromisso','appointment-add')+section('Hoje e próximos')+entries(upcoming,'appointments')+(past.length?section('Anteriores')+entries(past,'appointments'):'');}
  if(p==='appointment-add')return back('Agenda')+title('Novo compromisso')+form('appointment',field('Título','name','text','','Ex.: Consulta nutricional')+field('Data','date','date',today)+field('Horário','time','time','09:00'),'Salvar compromisso');
@@ -199,7 +200,7 @@ function returnBack(){
  if(routine.back(p)||planUIInstance.back(p)||bodyUI.back(p)||recipeView.back(p)||workoutView.back(p))return;
  if(p==='edit-record'||p==='delete-record')show(S.edit.returnPage);
  else if(p==='pilot')go('recipes');
- else if(p==='picker'){resetSelection();show('meal-detail');}
+ else if(p==='picker'){resetSelection();if(S.quickMeal){S.quickMeal=false;go('home')}else show('meal-detail');}
  else if(p==='meal-detail'){go('diet');}
  else if(p==='apply-context'){show('context');}
  else if(p==='context'){S.dietTab='Sugestões';go('diet');}
@@ -224,7 +225,7 @@ root.addEventListener('click',ev=>{
   if(S.planned.some(i=>i.date===S.date&&identity(i)===identity(x))){toast('Já existe um registro avulso deste alimento. Remova-o antes de consumir a repetição.');return}
   const old=S.consumed;S.consumed=[...old,{...x,id:crypto.randomUUID()}];if(!persist()){S.consumed=old;return}render();toast('Consumo registrado.');return
  }
- if(a==='nav'){resetSelection();go(v);}
+ if(a==='nav'){S.quickMeal=false;resetSelection();go(v);}
  else if(a==='pilot'){show('pilot');}
  else if(a==='home-panel'){if(['dose','reminders','supplements','notifications'].includes(v)){routine.action('routine-open',v);return}S.tab='home';show(v);}
  else if(a==='back')returnBack();
@@ -237,7 +238,8 @@ root.addEventListener('click',ev=>{
  else if(a==='go-suggestions'){S.dietTab='Sugestões';go('diet');}
  else if(a==='date'){let d=new Date(S.date+'T12:00:00');d.setDate(d.getDate()+Number(v));S.date=localDate(d);render();}
  else if(a==='meal'){S.meal=+v;show('meal-detail');}
- else if(a==='open-picker'){S.source='picker';S.recipeTab='Receitas';resetSelection();show('picker');}
+ else if(a==='quick-meal'){S.quickMeal=true;S.source='picker';S.date=today;S.dietTab='Dieta';S.recipeTab='Alimentos';resetSelection();go('diet','picker');}
+ else if(a==='open-picker'){S.quickMeal=false;S.source='picker';S.recipeTab='Receitas';resetSelection();show('picker');}
  else if(a==='choose'){S.selected.has(v)?S.selected.delete(v):S.selected.add(v);render();}
  else if(a==='review-selection'){if(S.selected.size){S.source=S.page==='picker'?'picker':'recipes';show('review-selection');}}
  else if(a==='consume-planned'){if(S.date>today){toast('Registre apenas consumo já realizado.');return;}const item=S.planned[+v];if(item){if(planUIInstance.forDate(item.date).some(x=>identity(x)===identity(item))){toast('Este alimento também está na repetição. Remova o registro avulso antes de consumir.');return}const p=S.planned,c=S.consumed;S.planned=p.filter((x,i)=>i!==+v);S.consumed=[...c,item];if(!persist()){S.planned=p;S.consumed=c;return;}render();toast('Consumo registrado.');}}
@@ -267,6 +269,7 @@ root.addEventListener('change',ev=>{
   }
   if(n==='repeat')setDisclosure(f,'meal-repeat-days',el.checked);
   if(f.elements.repeat.checked){
+   if(f.elements.meal.value===''){f.querySelector('#repeat-start-label').textContent='Selecione a refeição.';return;}
    const date=f.elements.consumed.checked?f.elements.date.value:f.elements['planned-date'].value;
    try{const d=mealEffective(S,{meal:+f.elements.meal.value,today,sourceDate:date});f.querySelector('#repeat-start-label').textContent='Próximas refeições planejadas a partir de '+dateFormat(d)}catch{f.querySelector('#repeat-start-label').textContent='Selecione uma data válida.'}
   }
@@ -289,6 +292,7 @@ root.addEventListener('submit',ev=>{
  }
  else if(kind==='meal-add'){
   try{
+   if(F.meal===undefined||F.meal==='')throw Error('Selecione a refeição.');
    const consumed=F.consumed==='on',repeat=F.repeat==='on',date=consumed?F.date:F['planned-date'],meal=+F.meal;
    const chosen=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));
    const items=chosen.map(x=>{const qty=positive(F['qty-'+x.id]);if(!qty)throw Error('Informe quantidades válidas.');return {id:crypto.randomUUID(),sourceId:x.id,name:x.name,meal,qty,unit:x.id.startsWith('a')?'g':'porção',nutrition:calculate(x,qty)}});
@@ -297,7 +301,7 @@ root.addEventListener('submit',ev=>{
    const keys=['planned','consumed','mealPlanExceptions','mealRepeatVersions'],prior=Object.fromEntries(keys.map(k=>[k,S[k]]));
    keys.forEach(k=>S[k]=result[k]);
    if(!persist()){Object.assign(S,prior);return;}
-   S.date=date;S.meal=meal;S.dietTab='Dieta';resetSelection();go('diet','meal-detail');
+   S.quickMeal=false;S.date=date;S.meal=meal;S.dietTab='Dieta';resetSelection();go('diet','meal-detail');
    toast(repeat?'Registro salvo. Repetição a partir de '+dateFormat(result.effective):consumed?'Consumo registrado.':'Refeição planejada.');
    return;
   }catch(e){toast(e.message);return;}
