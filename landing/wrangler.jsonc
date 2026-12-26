@@ -1,0 +1,16 @@
+{
+  "account_id": "6ca2864905349d134e36feff229ca022",
+  "name": "myfitpenpal-lp",
+  "compatibility_date": "2026-12-25",
+  "main": "worker/index.mjs",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*"]
+  },
+  "workers_dev": true
+  // Custom domain definitivo (definir com aprovação do usuário):
+  // Use subdomínio de 3º nível em *.satortenet.com (ex.: "fit.satortenet.com" ou
+  // "conheca-myfitpenpal.satortenet.com"), pois o SSL Universal gratuito da Cloudflare
+  // cobre apenas 3º nível (não cobre *.myfitpenpal.satortenet.com).
+}
