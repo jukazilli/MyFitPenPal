@@ -28,7 +28,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Adicionar selecionados').click()
  assert page.locator('[name=name]').input_value()=='Ficha revisada'
  assert page.locator('[name=yield]').input_value()=='2'
- page.locator('header [data-value=reminders], .mfp-top [data-value=reminders]').click()
+ page.locator('header [data-value=notifications], .mfp-top [data-value=notifications]').click()
  page.get_by_role('button',name='Voltar',exact=True).click()
  assert page.locator('[name=name]').input_value()=='Ficha revisada'
  page.locator('[name=grams-a182]').fill('80')

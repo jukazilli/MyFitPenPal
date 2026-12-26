@@ -9,7 +9,8 @@ import {planUI,toggleField,weekField,setDisclosure,selectedDays} from './plan-vi
 import {registerMeal,mealEffective,identity,restoreMealOccurrence} from './meal-repeat.mjs';
 import {measurementsUI} from './measurement-view.mjs';
 import {routineUI} from './routine-view.mjs';
-import {migrateRoutine} from './routine-records.mjs';
+import {migrateRoutine,upcomingReminders} from './routine-records.mjs';
+import {notificationController,notificationStorageKey} from './routine-notifications.mjs';
 import {recipeUI} from './recipe-views.mjs';
 import {workoutUI} from './workout-view.mjs';
 import {migratePersonal,savePersonal,removeById,sortedPersonal,personalKeys,symptomNames,severityNames} from './personal-records.mjs';
@@ -69,10 +70,12 @@ const empty=t=>'<p class="empty">'+esc(t)+'</p>';
 const row=(icon,label,sub,action,value='',end='')=>'<button class="list-row cursor-interaction" data-action="'+action+'" data-value="'+esc(value)+'"><span class="tile-icon">'+ic(icon)+'</span><span class="text-group"><strong>'+esc(label)+'</strong>'+meta(sub)+'</span>'+(end||'<span class="chev">'+ic('chevron-right')+'</span>')+'</button>';
 function refreshIcons(){createIcons({icons:lucideIcons,attrs:{width:16,height:16}});}
 let toastTimer;function toast(t){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.hidden=true,2500);}
-function go(tab,page=null){S.tab=tab;S.page=page;render();window.scrollTo(0,0);}
+function go(tab,page=null){S.notificationReturn=false;S.noticeOrigin=null;S.tab=tab;S.page=page;render();window.scrollTo(0,0);}
 function show(page){const changed=S.page!==page;S.page=page;render();if(changed)window.scrollTo(0,0);}
 const planUIInstance=planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateFormat,show,go,toast,persist,btn,select,commitPatch});
-const routine=routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty,dateFormat,show,go,render,toast,persist});
+const notificationControl=notificationController({state:S,agenda:()=>routine.agenda(),commit:commitPatch,render,toast,btn,meta});
+const routine=routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty,dateFormat,show,go,render,toast,persist,notificationControl});
+function refreshBell(){const button=root.querySelector('.mfp-top [data-value=notifications]'),count=routine.agenda().due.length;if(button){button.querySelector('.notice-count').textContent=count>99?'99+':String(count);button.querySelector('.notice-count').hidden=!count;button.setAttribute('aria-label',count?'Notificações, '+count+' pendente(s)':'Notificações');}}
 const recipeView=recipeUI({S,esc,ic,btn,back,title,meta,field,form,section,empty,show,go,toast,commitPatch,resetSelection});
 const workoutView=workoutUI({S,plans,today,esc,ic,btn,back,title,meta,row,field,form,section,empty,show,go,toast,commitPatch});
 const bodyUI=measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,section,empty,show,toast,commitPatch});
@@ -90,9 +93,10 @@ function render(){
  persist();
  refreshIcons();
  bodyUI.mount();
+ refreshBell();notificationControl.tick();
 }
 function home(){
- const sorted=a=>[...a].sort((x,y)=>((x.date||'')+(x.time||'')).localeCompare((y.date||'')+(y.time||'')));const measure=sorted(S.measurements.filter(x=>x.part==='Peso')).at(-1),pending=S.reminders.filter(x=>x.status!=='done'),suppToday=S.supplements.filter(x=>x.date===today).length;
+ const sorted=a=>[...a].sort((x,y)=>((x.date||'')+(x.time||'')).localeCompare((y.date||'')+(y.time||'')));const measure=sorted(S.measurements.filter(x=>x.part==='Peso')).at(-1),pending=upcomingReminders(S),suppToday=S.supplements.filter(x=>x.date===today).length;
  let html=title('Minha rotina','', '<span class="date-chip">'+esc(dateLabel(today))+'</span>');
  html+=routine.homeHero();
  html+='<button class="editorial-card food-editorial" data-action="go-suggestions"><img src="/editorial/breakfast.webp" alt="Tigela com aveia, frutas e castanhas"><span class="editorial-copy"><strong>O que preparar hoje?</strong><span>Explore alimentos e sugestões '+ic('chevron-right')+'</span></span></button>';
@@ -139,7 +143,7 @@ function recipes(picker=false){
  return html;
 }
 function settings(){
- return title('Configurações')+section('Módulos')+routine.settings()+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Agenda local · sem push nesta versão','routine-open','reminders')+((S.mealPlanVersions.length||S.mealRepeatVersions.length)?row('calendar-days','Histórico das repetições','Consultar revisões da alimentação','plan-history'):'')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão de desenvolvimento','about');
+ return title('Configurações')+section('Módulos')+routine.settings()+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Organizar agenda','routine-open','reminders')+row('bell-ring','Notificações','Consultar avisos e permissões','routine-open','notifications')+((S.mealPlanVersions.length||S.mealRepeatVersions.length)?row('calendar-days','Histórico das repetições','Consultar revisões da alimentação','plan-history'):'')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão de desenvolvimento','about');
 }
 const editable=personalKeys;
 const recordTarget=(kind,x)=>kind+':'+x.id;
@@ -222,7 +226,7 @@ root.addEventListener('click',ev=>{
  }
  if(a==='nav'){resetSelection();go(v);}
  else if(a==='pilot'){show('pilot');}
- else if(a==='home-panel'){if(['dose','reminders','supplements'].includes(v)){routine.action('routine-open',v);return}S.tab='home';show(v);}
+ else if(a==='home-panel'){if(['dose','reminders','supplements','notifications'].includes(v)){routine.action('routine-open',v);return}S.tab='home';show(v);}
  else if(a==='back')returnBack();
  else if(a==='diet-tab'){S.dietTab=v;go('diet');}
  else if(a==='recipe-tab'){S.recipeTab=v;S.search='';render();}
@@ -244,7 +248,7 @@ root.addEventListener('click',ev=>{
  else if(a==='edit-meal'||a==='delete-meal'){const [kind,i]=v.split(':');const x=S[kind]?.[+i];if(x)planUIInstance.openRecord(kind,x,a==='delete-meal');}
  else if(a==='edit'||a==='delete'){personalAction(a,v);}
  else if(a==='confirm-delete-record'){try{const {kind,id,returnPage}=S.edit;if(!findPersonal(kind,id))throw Error('Registro não encontrado.');if(commitPatch({[kind]:removeById(S[kind],id)})){show(returnPage);toast('Registro excluído.')}}catch(e){toast(e.message)}}
- else if(a==='clear-demo'){if(!confirm('Apagar todos os registros deste aparelho? Esta ação não pode ser desfeita.'))return;const cleared=Object.fromEntries(persisted.map(k=>[k,k==='preferences'?{applicationsEnabled:true}:k==='workoutDraft'?null:[]]));if(commitPatch(cleared)){resetSelection();render();toast('Registros apagados.');}}
+ else if(a==='clear-demo'){if(!confirm('Apagar todos os registros deste aparelho? Esta ação não pode ser desfeita.'))return;const cleared=Object.fromEntries(persisted.map(k=>[k,k==='preferences'?{applicationsEnabled:true}:k==='workoutDraft'?null:[]]));if(commitPatch(cleared)){try{localStorage.removeItem(notificationStorageKey)}catch{}resetSelection();render();toast('Registros apagados.');}}
 });
 root.addEventListener('input',ev=>{
  const el=ev.target;
@@ -304,5 +308,19 @@ root.addEventListener('submit',ev=>{
 });
 let installPrompt=null;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(S.page==='install')render()});
 render();
-if(import.meta.env.PROD&&'serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>toast('Modo offline indisponível neste navegador.'))}
+function openNotifications(){routine.action('routine-open','notifications')}
+if(new URL(location.href).searchParams.get('agenda')==='1')openNotifications();
+if(import.meta.env.PROD&&'serviceWorker' in navigator){
+ navigator.serviceWorker.register('/sw.js').then(()=>notificationControl.tick()).catch(()=>toast('Modo offline indisponível neste navegador.'));
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='mfp-notifications')openNotifications()});
+}
+// Refresh only the badge when there is an active form; never erase unsaved inputs.
+let lastAgendaSignature=JSON.stringify(routine.agenda());
+function refreshAgenda(){
+ const signature=JSON.stringify(routine.agenda());
+ if(signature!==lastAgendaSignature){lastAgendaSignature=signature;refreshBell();if((!S.page&&S.tab==='home')||['notifications','dose','reminders'].includes(S.page))render();}
+ notificationControl.tick();
+}
+window.setInterval(refreshAgenda,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAgenda()});
 })();

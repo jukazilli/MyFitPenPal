@@ -6,6 +6,7 @@ const version=hash.digest('hex').slice(0,16),paths=['/',...files.map(f=>'/'+f)];
 await writeFile('dist/sw.js',`const CACHE='mfp-app-${version}',PATHS=${JSON.stringify(paths)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PATHS))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('mfp-app-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const client=windows.find(c=>new URL(c.url).origin===location.origin);if(client){await client.focus();client.postMessage({type:'mfp-notifications'});}else await self.clients.openWindow('/?agenda=1');})())});
 self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/')));return;}if(PATHS.includes(u.pathname))e.respondWith(caches.match(u.pathname).then(r=>r||fetch(e.request)))});
 `);
 console.log('Offline shell:',paths.length,'paths; version',version);

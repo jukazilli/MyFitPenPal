@@ -263,3 +263,13 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .recipe-ingredient{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 #mfp-motion .recipe-ingredient .section-head{align-items:center;margin:0}
 #mfp-motion .recipe-ingredient .section-head strong{overflow-wrap:anywhere;min-width:0;font-size:13px}
+
+/* RD09 · single navigation entry and shared calendar fields */
+#mfp-motion .dose-actions .white{width:100%;justify-content:space-between;padding-inline:16px}
+#mfp-motion .routine-repeat-summary{margin:0;color:var(--blue);font-weight:500}
+#mfp-motion .routine-month-hint{margin:0}
+#mfp-motion .routine-date-grid[hidden],#mfp-motion .notice-count[hidden],#mfp-motion .routine-month-hint[hidden]{display:none!important}
+#mfp-motion .routine-notice{width:100%;text-align:left}
+#mfp-motion .mfp-icon-button{position:relative}
+#mfp-motion .notice-count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:1.5px solid white;border-radius:12px;background:#2859D6;color:white;font-size:10px;font-weight:600;line-height:1}
+#mfp-motion .routine-repeat-summary[hidden]{display:none!important}
