@@ -78,3 +78,28 @@ export async function withCatalogRead(env, fn) {
     await client.end().catch(() => {});
   }
 }
+
+/**
+ * Server-only connection helper strictly for the Cloudflare Cron push scheduler.
+ * Never call this from HTTP request handlers — HTTP routes MUST use `withUserTransaction`.
+ * @template T
+ * @param {Record<string, any>} env
+ * @param {(client: { query: (sql: string, params?: any[]) => Promise<{ rows: any[], rowCount?: number | null }> }) => Promise<T>} fn
+ * @returns {Promise<T>}
+ */
+export async function withSchedulerConnection(env, fn) {
+  if (typeof env?.__schedulerDbRunner === 'function') {
+    return env.__schedulerDbRunner(fn);
+  }
+  const connectionString = env?.HYPERDRIVE?.connectionString;
+  if (!connectionString) {
+    throw new Error('db_not_configured');
+  }
+  const client = new Client({ connectionString });
+  await client.connect();
+  try {
+    return await fn(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}

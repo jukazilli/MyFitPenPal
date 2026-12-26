@@ -67,6 +67,7 @@ async function createPgliteRunner() {
   await db.exec(stripOuterTransaction(await readFile(new URL('../db/001_foundation.sql', import.meta.url), 'utf8')));
   await db.exec(stripOuterTransaction(await readFile(new URL('../db/002_seed_catalog.sql', import.meta.url), 'utf8')));
   await db.exec(await readFile(new URL('../db/003_satortenet_sync_and_app_role.sql', import.meta.url), 'utf8'));
+  await db.exec(await readFile(new URL('../db/005_push_notifications.sql', import.meta.url), 'utf8'));
 
   const runner = async (userId, fn) => {
     await db.exec('BEGIN');
@@ -470,6 +471,113 @@ test('Onda 1 sync API: GET/PUT state, revisão otimista 409, RLS entre usuários
     const catData = await catRes.json();
     assert.equal(catData.source, 'neon');
     assert.equal(catData.catalog.length, 200);
+  } finally {
+    await db.close();
+  }
+});
+
+test('rotas /exercises-media/* e /api/v1/me/push/* com auth, CSRF, R2 e limpeza LGPD', async () => {
+  const { db, runner } = await createPgliteRunner();
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const token = 'u'.repeat(43);
+  const sameOrigin = 'https://myfitpenpal.satortenet.com';
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+  const rawPub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+  const jwkPriv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const subKp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const subPub = b64u(new Uint8Array(await crypto.subtle.exportKey('raw', subKp.publicKey)));
+  const subAuth = b64u(crypto.getRandomValues(new Uint8Array(16)));
+
+  const env = {
+    ...createMockEnv({
+      __dbRunner: runner,
+      verifyPayload: {
+        authenticated: true,
+        user: { id: userId, email: 'ana@exemplo.com', displayName: 'Ana' },
+        hasActiveEntitlement: true,
+        entitlement: { status: 'active' },
+      },
+    }),
+    VAPID_PUBLIC_KEY: b64u(rawPub),
+    VAPID_PRIVATE_KEY: jwkPriv.d,
+    __pushFetch: async () => new Response(null, { status: 201 }),
+    MEDIA_BUCKET: {
+      async get(key) {
+        if (key === 'myfitpenpal/exercises/chair.webp') {
+          return { body: new Uint8Array([82, 73, 70, 70]), httpMetadata: { contentType: 'image/webp' } };
+        }
+        return null;
+      },
+    },
+  };
+
+  try {
+    const authHeaders = { Cookie: `__Host-satortenet_session=${token}` };
+
+    // Media serving
+    const mediaOk = await worker.fetch(req('/exercises-media/chair.webp', { headers: authHeaders }), env);
+    assert.equal(mediaOk.status, 200);
+    assert.equal(mediaOk.headers.get('Content-Type'), 'image/webp');
+    assert.equal((await worker.fetch(req('/exercises-media/inexistente.webp', { headers: authHeaders }), env)).status, 404);
+    assert.equal((await worker.fetch(req('/exercises-media/..bad.webp', { headers: authHeaders }), env)).status, 404);
+
+    // Push status
+    const st1 = await (await worker.fetch(req('/api/v1/me/push/status', { headers: authHeaders }), env)).json();
+    assert.equal(st1.configured, true);
+    assert.equal(st1.subscriptions.length, 0);
+
+    // Subscribe + CSRF enforcement
+    const badCsrf = await worker.fetch(
+      req('/api/v1/me/push/subscriptions', {
+        method: 'POST',
+        headers: { ...authHeaders, Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: 'https://fcm.googleapis.com/fcm/send/x', keys: { p256dh: subPub, auth: subAuth } }),
+      }),
+      env,
+    );
+    assert.equal(badCsrf.status, 403);
+
+    const subRes = await worker.fetch(
+      req('/api/v1/me/push/subscriptions', {
+        method: 'POST',
+        headers: { ...authHeaders, Origin: sameOrigin, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://fcm.googleapis.com/fcm/send/device-test-1',
+          keys: { p256dh: subPub, auth: subAuth },
+          timezone: 'America/Sao_Paulo',
+        }),
+      }),
+      env,
+    );
+    assert.equal(subRes.status, 201);
+    const subBody = await subRes.json();
+    assert.ok(subBody.subscription.id);
+
+    // Test push
+    const testRes = await worker.fetch(
+      req('/api/v1/me/push/test', {
+        method: 'POST',
+        headers: { ...authHeaders, Origin: sameOrigin, 'Content-Type': 'application/json' },
+        body: '{}',
+      }),
+      env,
+    );
+    assert.equal(testRes.status, 200);
+    assert.equal((await testRes.json()).sent, 1);
+
+    // LGPD full delete removes push subscriptions too
+    const wipeRes = await worker.fetch(
+      req('/api/v1/me/data', {
+        method: 'DELETE',
+        headers: { ...authHeaders, Origin: sameOrigin, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: 'EXCLUIR' }),
+      }),
+      env,
+    );
+    assert.equal(wipeRes.status, 200);
+    const stAfter = await (await worker.fetch(req('/api/v1/me/push/status', { headers: authHeaders }), env)).json();
+    assert.equal(stAfter.subscriptions.length, 0);
   } finally {
     await db.close();
   }

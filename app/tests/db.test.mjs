@@ -194,3 +194,46 @@ test('db-lib helpers: normalização Neon, masking, flags e stripOuterTransactio
   // 003 não tem BEGIN/COMMIT externos — não deve ser alterada (exceto CRLF->LF)
   assert.equal(stripOuterTransaction(sql003), sql003.replace(/\r\n/g, '\n'));
 });
+
+test('migration 005: push_subscriptions e push_deliveries com RLS estrito e idempotência', async () => {
+  const db = new PGlite();
+  const userA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const userB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  try {
+    await db.exec(stripOuterTransaction(await readFile(new URL('../db/001_foundation.sql', import.meta.url), 'utf8')));
+    await db.exec(await readFile(new URL('../db/003_satortenet_sync_and_app_role.sql', import.meta.url), 'utf8'));
+    const mig005 = await readFile(new URL('../db/005_push_notifications.sql', import.meta.url), 'utf8');
+    await db.exec(mig005);
+    await db.exec(mig005);
+
+    await db.query(
+      `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth_secret)
+       VALUES ($1, 'https://fcm.googleapis.com/fcm/send/deviceA', $3, 'authSecretA1'),
+              ($2, 'https://fcm.googleapis.com/fcm/send/deviceB', $3, 'authSecretB1')`,
+      [userA, userB, 'B'.repeat(65)],
+    );
+    await db.query(
+      `INSERT INTO push_deliveries (user_id, dedupe_key, kind)
+       VALUES ($1, 'reminder|1|2026-12-26|12:00', 'reminder'),
+              ($2, 'reminder|2|2026-12-26|12:00', 'reminder')`,
+      [userA, userB],
+    );
+
+    await db.exec('SET ROLE myfitpenpal_app');
+    assert.equal((await db.query('SELECT * FROM push_subscriptions')).rows.length, 0);
+    assert.equal((await db.query('SELECT * FROM push_deliveries')).rows.length, 0);
+
+    await db.exec(`SET app.current_user_id = '${userA}'`);
+    assert.equal((await db.query('SELECT * FROM push_subscriptions')).rows.length, 1);
+    assert.equal((await db.query('SELECT * FROM push_deliveries')).rows.length, 1);
+    await assert.rejects(
+      db.query(
+        `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth_secret)
+         VALUES ($1, 'https://fcm.googleapis.com/fcm/send/spoof', $2, 'authSecretBad')`,
+        [userB, 'B'.repeat(65)],
+      ),
+    );
+  } finally {
+    await db.close();
+  }
+});

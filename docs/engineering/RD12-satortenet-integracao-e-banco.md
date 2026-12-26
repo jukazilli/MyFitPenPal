@@ -97,6 +97,20 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **4 artigos iniciais publicados no Neon produção:** `como-organizar-alimentacao-emagrecimento-rotina`, `o-que-priorizar-alimentacao-apetite-reduzido-canetas`, `como-escolher-app-de-emagrecimento-e-rotina-no-brasil`, `treinos-de-forca-no-emagrecimento-como-manter-constancia`.
 - **Validação E2E + Auditoria live:** `LP V3 E2E PASS` na landing; auditoria Playwright + Axe em produção no `/blog` e no artigo (0 erros, 0 overflow `320px–1440px`, 0 violações WCAG 2.2 AA críticas/sérias).
 
+### Onda 6 — Fechamento de Produção do App: Biblioteca 50 Exercícios (R2 WebP), Web Push Real e Limpeza Total de Copy
+- **Acervo `C:\gifs` → Cloudflare R2 (`scripts/process-exercise-gifs.mjs`):** selecionados **50 exercícios essenciais** cobrindo 7 grupos musculares (`Pernas e Glúteos`, `Costas`, `Peito`, `Ombros`, `Braços`, `Abdômen e Core`, `Cardio e Mobilidade`) para casa e academia, preservando os 6 IDs legados (`chair`, `arms`, `mobility`, `row`, `leg`, `press`).
+  - Conversão via Sharp para **WebP animado** (`360px`, loop infinito, `quality: 66`): **70,10 MB → 3,67 MB (95% de redução)**.
+  - Enviados **100 objetos** (`50` prod + `50` test) em `satortenet-media-prod` e `satortenet-media-test` sob `myfitpenpal/exercises/<id>.webp` com cache imutável.
+  - Rota autenticada `/exercises-media/<slug>.webp` no Worker `satortenet-myfitpenpal` (servida via `MEDIA_BUCKET`, protegida por sessão + licença).
+- **UI de Exercícios (`src/training.mjs`, `src/workout-view.mjs`, `src/style.css`):** nova aba **Biblioteca** com busca instantânea e filtros por grupo muscular, seletor de exercícios com busca/filtros, modal de demonstração animada com tags e dica de execução, e 3 sugestões completas (Treino em casa A/B/C, Academia A/B, Saúde muscular A/B).
+- **Web Push real padrão Jinbbe (`db/005_push_notifications.sql`, `worker/web-push.mjs`, `worker/push-scheduler.mjs`, `scripts/precache.mjs`, `src/routine-notifications.mjs`):**
+  - Migration `005_push_notifications.sql` aplicada em Neon produção (`push_subscriptions` e `push_deliveries` com `FORCE ROW LEVEL SECURITY`, `6/6 PASS` RLS).
+  - Criptografia RFC 8291 (`aes128gcm`) e assinatura VAPID ES256 JWT sobre Web Crypto API (zero dependências), `VAPID_PUBLIC_KEY` em `wrangler.jsonc` e `VAPID_PRIVATE_KEY` em Cloudflare Secret.
+  - Cron Trigger **`*/5 * * * *`** verificando pendências por fuso horário, deduplicando via `push_deliveries`, respeitando **Modo silêncio (22:00–07:00)** e **privacidade LGPD por padrão** (nunca expõe nome de medicamento ou dose na tela bloqueada).
+  - Rotas autenticadas com CSRF/RLS: `GET /api/v1/me/push/status`, `POST /api/v1/me/push/subscriptions`, `DELETE /api/v1/me/push/subscriptions/:id`, `POST /api/v1/me/push/test` (além da limpeza automática em `DELETE /api/v1/me/data`).
+- **Remoção total de copy provisória:** zero ocorrências de `curadoria`, `discovery`, `piloto`, `demonstrativ`, `em breve`, `lote de teste`, `em teste` ou `nesta versão` em `app/src/*` e `app/worker/*`. Guias práticos adicionados em **Alimentação → Sugestões** e **Cuidados**.
+- **Validação & Deploy:** `78/78` testes PASS (`web-push`, `db` 005 RLS, `worker` R2 + push + LGPD, `training` 50 exercícios), `npm run build` OK, `audit-mfp-app.mjs` PASS (0 erros JS, 0 overflow `390px`, 0 copy proibida). Worker `satortenet-myfitpenpal` publicado (`f53bd711-4a70-4064-a15c-e30a75b21aa0`) com health `pushConfigured: true`, `dbConfigured: true`, `checkoutConfigured: true`.
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).

@@ -10,7 +10,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
  const api={};
  const now=()=>localNow();
  const dateTime=x=>dateFormat(x.date)+(x.date?.slice(0,4)!==now().date.slice(0,4)?' '+x.date.slice(0,4):'')+' · '+x.time;
- const agendaNotice='<p class="smallprint">Avisos no aplicativo. Notificações do dispositivo dependem da permissão e do app aberto; push com o app fechado ainda não está disponível.</p>';
+ const agendaNotice='<p class="smallprint">Alertas salvos na sua agenda. Com os alertas no celular ativados, você recebe notificações discretas mesmo com o aplicativo fechado (em aparelhos compatíveis).</p>';
  const noteField=x=>'<label class="field">Observação (opcional)<textarea name="note" rows="2" maxlength="1000">'+esc(x?.note||'')+'</textarea></label>';
  const optional=(label,name,type,val='',extra='')=>'<label class="field">'+esc(label)+'<input type="'+type+'" name="'+name+'" value="'+esc(val??'')+'" '+extra+'></label>';
  const dateTimeFields=(x,actual=false)=>'<div class="routine-date-grid"><label class="field">Data<input type="date" name="date" value="'+esc(x.date)+'" '+(actual?'max="'+now().date+'"':'')+' required></label>'+field('Horário','time','time',x.time)+'</div>';
@@ -135,6 +135,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
    if(k==='open'){open(v);return true}
    if(k==='notification-open'){S.notificationReturn=true;show(v);return true}
    if(k==='device-notifications'){notificationControl.toggle();return true}
+   if(k==='test-push'){notificationControl.sendTest();return true}
    if(k==='new-dose'){start('dose-add');return true}
    if(k==='new-schedule'){start('schedule-add');return true}
    if(k==='new-supplement'){start('supplement-add');return true}
@@ -155,6 +156,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
   return true;
  };
  api.change=el=>{
+  if(notificationControl.handlePrefChange(el))return true;
   if(el.name==='applications-enabled'){
    if(!commit('preferences',{...S.preferences,applicationsEnabled:el.checked},null,el.checked?'Registro de aplicações habilitado.':'Registro oculto. Histórico preservado.'))el.checked=applicationsEnabled(S);return true;
   }

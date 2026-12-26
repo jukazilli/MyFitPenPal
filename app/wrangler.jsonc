@@ -11,6 +11,15 @@
     "run_worker_first": ["/*"],
     "not_found_handling": "single-page-application"
   },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "satortenet-media-test"
+    }
+  ],
   "services": [
     {
       "binding": "ACCOUNT_SERVICE",
@@ -19,7 +28,10 @@
   ],
   "vars": {
     "ACCOUNT_URL": "https://account.satortenet.com",
-    "HUB_URL": "https://satortenet.com"
+    "HUB_URL": "https://satortenet.com",
+    "KIWIFY_CHECKOUT_URL": "https://pay.kiwify.com.br/Ebt41AG",
+    "VAPID_SUBJECT": "mailto:contato@satortenet.com",
+    "VAPID_PUBLIC_KEY": "BDUXFVtlzwXqZDAxcJptWHtdVLCbNeYcPLLG5NcIf5lusCVnXw3d_glJxi5qQH8x8SKuox-YrkxJ2u-61foNPsM"
   },
   "workers_dev": true,
   "env": {
@@ -27,10 +39,19 @@
       "name": "satortenet-myfitpenpal",
       "workers_dev": false,
       "routes": [{ "pattern": "myfitpenpal.satortenet.com", "custom_domain": true }],
+      "triggers": {
+        "crons": ["*/5 * * * *"]
+      },
       "hyperdrive": [
         {
           "binding": "HYPERDRIVE",
           "id": "3bdf4e0c016647d19598547124603cf1"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA_BUCKET",
+          "bucket_name": "satortenet-media-prod"
         }
       ],
       "services": [
@@ -41,7 +62,10 @@
       ],
       "vars": {
         "ACCOUNT_URL": "https://account.satortenet.com",
-        "HUB_URL": "https://satortenet.com"
+        "HUB_URL": "https://satortenet.com",
+        "KIWIFY_CHECKOUT_URL": "https://pay.kiwify.com.br/Ebt41AG",
+        "VAPID_SUBJECT": "mailto:contato@satortenet.com",
+        "VAPID_PUBLIC_KEY": "BDUXFVtlzwXqZDAxcJptWHtdVLCbNeYcPLLG5NcIf5lusCVnXw3d_glJxi5qQH8x8SKuox-YrkxJ2u-61foNPsM"
       }
     }
   }

@@ -351,3 +351,19 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .install-guide h2{margin:0;font-size:15px}
 #mfp-motion .install-steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;color:var(--ink)}
 #mfp-motion .install-steps li{line-height:1.45}
+
+/* Exercise library, animated WebP modal, and Web Push controls (zero :hover on touch UI) */
+#mfp-motion .ex-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#mfp-motion .ex-chips::-webkit-scrollbar{display:none}
+#mfp-motion .ex-chip{flex:none;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--field-line);background:white;color:#354258;font-size:12px;font-weight:500;white-space:nowrap}
+#mfp-motion .ex-chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white;font-weight:600}
+#mfp-motion .ex-lib-row{align-items:center;gap:11px;padding:9px 11px}
+#mfp-motion .ex-thumb{width:64px;height:44px;flex:none;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
+#mfp-motion .ex-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#mfp-motion .ex-badges{display:flex;flex-wrap:wrap;gap:6px}
+#mfp-motion .workout-gif--active{background:white;border-style:solid;border-color:var(--line);padding:8px;overflow:hidden}
+#mfp-motion .workout-gif--active img{border-radius:10px;width:100%;max-height:300px;object-fit:contain;background:white}
+#mfp-motion .ex-cue{font-size:13px;line-height:1.5;color:#354258;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+#mfp-motion .push-card{gap:10px}
+#mfp-motion .push-prefs{display:grid;gap:10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#mfp-motion .push-actions{display:flex;flex-direction:column;gap:8px}

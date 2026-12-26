@@ -26,13 +26,31 @@ const icons={home:'house',diet:'utensils',exercise:'dumbbell',recipes:'book-open
 const tabs=[['home','Home'],['diet','Alimentação'],['exercise','Exercícios'],['recipes','Receitas'],['settings','Config.']];
 const meals=['Café da manhã','Lanche da manhã','Almoço','Café da tarde','Lanche da tarde','Jantar','Ceia'];
 const contexts=[
- {title:'Dias com enjoo',icon:'coffee',desc:'Escolhas por tolerância e preparo',items:['Preparação com sabor suave','Opção de refeição nutritiva','Bebida de acordo com tolerância']},
- {title:'Pouco apetite',icon:'apple',desc:'Variedade e adequação nutricional',items:['Opção de café da manhã','Refeição nutritiva','Lanche prático']},
- {title:'Conforto intestinal',icon:'heart-pulse',desc:'Contextos distintos, sem regras universais',items:['Preparação para avaliação','Opção culinária alternativa','Bebida para avaliar']},
- {title:'Alimentação equilibrada',icon:'salad',desc:'Hábitos e variedade de alimentos',items:['Café da manhã','Refeição principal','Lanche']},
- {title:'Saúde muscular',icon:'dumbbell',desc:'Adequação alimentar e força',items:['Opção de refeição','Lanche','Refeição principal']},
- {title:'Bebidas e hidratação',icon:'droplets',desc:'Água e opções de bebidas',items:['Bebida','Outra opção de bebida','Opção complementar']}
+ {title:'Dias com enjoo',icon:'coffee',desc:'Preparos leves e de odor suave',tips:['Prefira porções menores divididas ao longo do dia em vez de grandes refeições.','Alimentos em temperatura morna ou fria costumam ter aroma mais suave.','Evite frituras e temperos muito fortes quando o estômago estiver sensível.','Mantenha pequenos goles de água ao longo do dia, longe das grandes refeições.'],items:['Iogurte natural desnatado com mamão','Torrada ou pão francês leve com queijo minas frescal','Caldo caseiro de legumes com frango desfiado']},
+ {title:'Pouco apetite',icon:'apple',desc:'Priorize qualidade em volume menor',tips:['Comece a refeição pela fonte de proteína antes de completar com carboidratos.','Use receitas práticas de porção compacta para manter regularidade alimentar.','Registre o que realmente conseguiu consumir para acompanhar sua semana com honestidade.'],items:['Crepioca de ovo com queijo minas frescal','Panqueca rápida de banana, ovo e aveia','Frango desfiado com arroz e legumes cozidos']},
+ {title:'Conforto intestinal',icon:'heart-pulse',desc:'Fibras graduais e boa hidratação',tips:['Aumente fontes de fibra aos poucos e sempre acompanhadas de ingestão regular de água.','Observe no diário de sintomas quais alimentos trazem mais conforto para você.','Inclua movimento leve diário, como caminhada, para apoiar a rotina intestinal.'],items:['Mamão com aveia em flocos','Feijão, arroz e folhas verdes cozidas ou cruas','Água distribuída em lembretes ao longo do dia']},
+ {title:'Alimentação equilibrada',icon:'salad',desc:'Comida brasileira simples no dia a dia',tips:['Baseie o prato em comida cotidiana: proteína, arroz/feijão ou raiz, legumes e frutas.','Separe o que planejou daquilo que realmente consumiu para evitar confusão na semana.','Mantenha de 2 a 3 opções fáceis em casa para dias de agenda corrida.'],items:['Café da manhã com ovos ou iogurte e fruta','Almoço com frango ou peixe, arroz, feijão e salada','Lanche prático com fruta e oleaginosas']},
+ {title:'Saúde muscular',icon:'dumbbell',desc:'Rotina de força aliada à alimentação',tips:['Combine fontes de proteína nas principais refeições com treinos de força regulares.','Use a aba Exercícios para registrar séries, cargas e evolução semana a semana.','Priorize descanso e sono consistente para sustentar disposição e recuperação.'],items:['Ovos mexidos, cuscuz ou tapioca com recheio proteico','Carne magra, frango ou peixe no almoço e jantar','Treino de força 2 a 4 vezes por semana']},
+ {title:'Bebidas e hidratação',icon:'droplets',desc:'Água e escolhas práticas',tips:['Mantenha uma garrafa à vista para facilitar o consumo constante sem precisar lembrar toda hora.','Use lembretes discretos apenas nos horários em que costuma esquecer de beber água.','Modere bebidas muito açucaradas quando o objetivo for organização alimentar.'],items:['Água natural ou com rodela de limão','Chás suaves sem açúcar conforme preferência','Leite ou iogurte para complementar lanches']}
 ];
+const careGuides={
+ 'Pele e bem-estar':{
+  subtitle:'Cuidados simples de rotina diária',
+  points:[
+   'Hidratação regular ao longo do dia e uso diário de protetor solar ajudam a cuidar da barreira da pele.',
+   'Dormir com regularidade e evitar restrições alimentares extremas favorece disposição e aspecto saudável.',
+   'Alterações persistentes na pele, queda capilar acentuada ou desconfortos novos devem ser avaliados por médico ou dermatologista.'
+  ]
+ },
+ 'Saúde muscular':{
+  subtitle:'Força, constância e preservação de autonomia',
+  points:[
+   'Movimentos de resistência (em casa ou na academia) ajudam a preservar força, postura e mobilidade durante mudanças de peso.',
+   'Comece com cargas confortáveis, priorize boa execução e registre sua evolução diretamente na aba Exercícios.',
+   'Combine o treino com ingestão regular de proteínas nas refeições conforme orientação do seu profissional de saúde.'
+  ]
+ }
+};
 const recipeData=[];
 const foodData=foods;
 const day0=new Date();const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -162,7 +180,7 @@ function tabbar(kind,labels,active){
 function diet(){
  let html=title('Alimentação')+tabbar('diet-tab',['Dieta','Sugestões'],S.dietTab);
  if(S.dietTab==='Sugestões'){
- html+='<div class="editorial-banner"><img src="/editorial/lunch.webp" alt="Tigela de salada"><div><h2>Alimentação no dia a dia</h2></div></div>'+section('Como você está hoje?')+'<div class="context-grid">'+contexts.map((c,i)=>'<button class="context cursor-interaction" data-action="context" data-value="'+i+'"><span class="tile-icon">'+ic(c.icon)+'</span><h3>'+esc(c.title)+'</h3>'+meta(c.desc)+'</button>').join('')+'</div><div class="detail-hint">Coleções em curadoria. Não são dietas prescritas nem tratamentos de sintomas.</div>';
+ html+='<div class="editorial-banner"><img src="/editorial/lunch.webp" alt="Tigela de salada"><div><h2>Alimentação no dia a dia</h2></div></div>'+section('Como você está hoje?')+'<div class="context-grid">'+contexts.map((c,i)=>'<button class="context cursor-interaction" data-action="context" data-value="'+i+'"><span class="tile-icon">'+ic(c.icon)+'</span><h3>'+esc(c.title)+'</h3>'+meta(c.desc)+'</button>').join('')+'</div><div class="detail-hint">Guias práticos de organização cotidiana. Para metas e condutas individuais, converse com seu nutricionista ou médico.</div>';
  return html;
  }
  const entries=S.consumed.filter(x=>x.date===S.date),planned=[...S.planned.filter(x=>x.date===S.date),...planUIInstance.forDate(S.date)];
@@ -190,8 +208,7 @@ function recipes(picker=false){
  html+=tabbar('recipe-tab',['Receitas','Alimentos'],S.recipeTab)+'<label class="search">'+ic('search')+'<input type="search" name="search" aria-label="Buscar no catálogo" placeholder="'+(S.recipeTab==='Receitas'?'Buscar receitas':'Buscar alimento na TACO')+'" value="'+esc(S.search)+'"></label>';
  html+='<div class="action-sticky">'+(S.selected.size?btn('review-selection','Adicionar '+S.selected.size+' item(ns) à refeição'):'')+(S.recipeTab==='Alimentos'?btn('new-recipe',ic('plus')+' Criar receita com selecionados','','secondary'):btn('recipe-foods',ic('plus')+' Nova receita','','secondary'))+'</div>';
  html+='<div class="list" id="mfp-catalog-rows">'+catalogRows()+'</div>';
- if(S.recipeTab==='Receitas'&&!picker&&!S.search)html+=section('Ficha piloto em pesquisa')+row('cooking-pot','Panqueca de banana e aveia','Rascunho · teste de preparo pendente','pilot');
- html+='<p class="smallprint">TACO 4ª ed. NEPA/UNICAMP; ovo mexido: TBCA BRC0065J. Estimativas por peso comestível. Receitas pessoais calculadas pelos ingredientes. Fichas oficiais ainda em curadoria.</p>';
+ html+='<p class="smallprint">TACO 4ª ed. NEPA/UNICAMP e referências TBCA. Estimativas por peso comestível. Receitas pessoais calculadas automaticamente pelos ingredientes.</p>';
  return html;
 }
 function settings(){
@@ -227,7 +244,6 @@ function detail(p){
  }
 
  if(p==='delete-record'){const {kind,id}=S.edit,x=findPersonal(kind,id);return back('Voltar')+title('Excluir '+recordLabels[kind],x?.name||x?.type||x?.part||'Registro')+'<div class="mfp-card">'+meta('Este registro será removido do histórico.')+btn('confirm-delete-record','Excluir','','danger')+btn('back','Cancelar','','secondary')+'</div>';}
- if(p==='pilot')return back('Receitas')+title('Panqueca de banana e aveia','Ficha piloto CM01 · não validada para publicação')+'<div class="mfp-card recipe-detail"><h2>Ingredientes do lote de teste</h2><p>80 g banana prata sem casca<br>50 g ovo sem casca<br>20 g aveia em flocos</p><h2>Preparo em teste</h2><p>Amassar a banana, misturar com ovo e aveia e cozinhar em frigideira antiaderente até o ovo estar totalmente cozido. Rendimento e necessidade de untar ainda não medidos.</p><p class="meta">Estimativa do lote: '+format(totals([182,489,7].map((id,i)=>({nutrition:calculate(getFood('a'+id),[80,50,20][i])}))).energy_kcal,1)+' kcal. Não é uma porção recomendada. Contém ovo; verificar glúten no rótulo da aveia.</p><p class="meta">Fonte de técnica: Alece, p.14. Valores do catálogo TACO. Consulta e teste documental RD04-C.</p></div>';
  if(p==='picker')return recipes(true);
  if(p==='meal-detail'){
  const items=(kind)=>S[kind].map((x,i)=>({x,i})).filter(({x})=>x.date===S.date&&x.meal===S.meal).map(({x,i})=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(x.qty?format(Number(x.qty))+' '+x.unit+' · '+format(x.nutrition.energy_kcal,0)+' kcal':'Sem quantidade')+(planUIInstance.hasRepeat(x)?'<span class="tag">Recorrente</span>':'')+'</span><button class="trash" data-action="edit-meal" data-value="'+kind+':'+i+'" aria-label="Editar quantidade">'+ic('pencil')+'</button>'+(kind==='planned'&&S.date<=today?'<button class="trash" data-action="consume-planned" data-value="'+i+'" aria-label="Registrar como consumido">'+ic('check')+'</button>':'')+'<button class="trash" data-action="delete-meal" data-value="'+kind+':'+i+'" aria-label="Remover item">'+ic('trash-2')+'</button></div>').join('')||empty('Nenhum item.');
@@ -236,7 +252,12 @@ function detail(p){
  return back('Dieta')+title(meals[S.meal],dateLabel(S.date))+section('Planejado')+recurringRows+(rec.length&&!S.planned.some(x=>x.date===S.date&&x.meal===S.meal)?'':items('planned'))+planUIInstance.skipped(S.date).filter(x=>x.meal===S.meal).map(x=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta('Removido neste dia')+'</span>'+btn('plan-occurrence-restore','Restaurar',x.id,'action-text')+'</div>').join('')+section('Consumido')+items('consumed')+btn('open-picker',ic('plus')+' Adicionar alimento ou receita')+'<p class="smallprint">Marque como consumido somente o que realmente registrou.</p>';
  }
  if(p==='context'){
- const c=contexts[S.context];return back('Sugestões')+title(c.title,'Coleção em curadoria')+'<div class="detail-hint">Ainda não há sugestões revisadas para este contexto. Não altere sua alimentação com base em um cardápio automático. Converse com sua equipe de saúde se tiver sintomas persistentes ou dificuldade em comer ou beber.</div>'+btn('nav','Consultar catálogo de alimentos','recipes','secondary');
+ const c=contexts[S.context];
+ return back('Sugestões')+title(c.title,c.desc)+
+  '<div class="mfp-card"><h2>Ideias práticas de preparo</h2><ul class="install-steps">'+c.items.map(it=>'<li>'+esc(it)+'</li>').join('')+'</ul></div>'+
+  '<div class="mfp-card"><h2>Orientações de organização</h2><ul class="install-steps">'+c.tips.map(it=>'<li>'+esc(it)+'</li>').join('')+'</ul></div>'+
+  '<div class="detail-hint">Orientações gerais de organização alimentar. Não substituem prescrição individual. Se houver dor intensa ou vômitos persistentes, procure atendimento médico.</div>'+
+  btn('nav','Consultar catálogo de alimentos','recipes','secondary');
  }
  if(p==='review-selection'){
  const picked=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));
@@ -249,8 +270,12 @@ function detail(p){
  if(p==='measure-add')return back('Peso')+title('Registrar peso')+form('measure',field('Valor (kg)','value','number','','Ex.: 80,0')+field('Data','date','date',today),'Registrar');
  if(p==='symptoms')return back('Home')+title('Diário de sintomas')+btn('home-panel',ic('plus')+' Novo registro','symptom-add')+entries(sortedPersonal(S.symptoms),'symptoms')+'<div class="detail-hint">Dor abdominal intensa e persistente: procure atendimento imediato. Sintomas persistentes: converse com sua equipe de saúde.</div>';
  if(p==='symptom-add')return back('Sintomas')+title('Como está se sentindo?')+form('symptom',select('Sintoma','type',['Enjoo','Constipação','Diarreia','Sensação de estômago cheio','Refluxo','Outro'])+select('Intensidade','level',['Leve','Moderada','Intensa'])+field('Data','date','date',today)+'<label class="field">Observação<textarea name="note" rows="2"></textarea></label>','Registrar')+'<p class="smallprint">Este registro não é uma avaliação médica.</p>';
- if(p==='care')return back('Home')+title('Cuidados','Informação e anotações pessoais')+row('utensils','Alimentação','Coleções e sugestões','go-suggestions')+row('heart-pulse','Pele e bem-estar','Conteúdo em curadoria','care-content','Pele e bem-estar')+row('dumbbell','Saúde muscular','Conteúdo em curadoria','care-content','Saúde muscular')+section('Minhas anotações')+form('note','<label class="field">Nova anotação<textarea name="note" required rows="3" placeholder="Escreva sua anotação..."></textarea></label>','Salvar anotação')+entries(sortedPersonal(S.notes),'notes');
- if(p==='care-content')return back('Cuidados')+title(S.careTopic||'Cuidados')+'<div class="mfp-card"><h2>Em curadoria</h2><p class="meta">As orientações, referências e revisão profissional serão adicionadas após o discovery.</p></div>';
+ if(p==='care')return back('Home')+title('Cuidados','Informação e anotações pessoais')+row('utensils','Alimentação','Organização e sugestões práticas','go-suggestions')+row('heart-pulse','Pele e bem-estar','Cuidados simples do dia a dia','care-content','Pele e bem-estar')+row('dumbbell','Saúde muscular','Força, constância e autonomia','care-content','Saúde muscular')+section('Minhas anotações')+form('note','<label class="field">Nova anotação<textarea name="note" required rows="3" placeholder="Escreva sua anotação..."></textarea></label>','Salvar anotação')+entries(sortedPersonal(S.notes),'notes');
+ if(p==='care-content'){
+  const topic=S.careTopic||'Pele e bem-estar';
+  const guide=careGuides[topic]||careGuides['Pele e bem-estar'];
+  return back('Cuidados')+title(topic,guide.subtitle)+'<div class="mfp-card"><ul class="install-steps">'+guide.points.map(pt=>'<li>'+esc(pt)+'</li>').join('')+'</ul></div><div class="detail-hint">Conteúdo educativo de rotina pessoal. Não substitui avaliação de profissionais de saúde.</div>';
+ }
  if(p==='privacy'){
   if(cloudSnap.authenticated&&cloudSnap.syncEnabled){
    return back('Configurações')+title('Privacidade e dados')+
@@ -261,7 +286,7 @@ function detail(p){
     btn('clear-local-copy','Limpar cópia deste aparelho','','secondary')+
     btn('open-delete-cloud','Excluir todos os meus dados (LGPD)','','danger')+'</div>';
   }
-  return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Seus registros ficam neste navegador. Não há conta, sincronização, envio de dados de saúde ou anúncios nesta versão. Quem tem acesso ao aparelho pode consultar registros. Limpar dados do navegador pode apagá-los.</p>'+btn('export','Exportar meus registros','','secondary')+btn('clear-demo','Apagar todos os registros','','secondary')+'</div>';
+  return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Seus registros ficam salvos neste navegador até você conectar sua conta para sincronização em nuvem. Não há anúncios nem rastreadores de publicidade. Quem tem acesso ao aparelho pode consultar os registros.</p>'+btn('export','Exportar meus registros','','secondary')+btn('clear-demo','Apagar todos os registros','','secondary')+'</div>';
  }
  if(p==='delete-cloud-data')return back('Privacidade')+title('Excluir todos os dados','Ação permanente (LGPD)')+'<div class="mfp-card"><p class="note-text">Isso apaga permanentemente todos os seus registros salvos na nuvem e neste aparelho. Sua conta e sua licença continuam ativas.</p>'+form('delete-cloud-data','<label class="field">Digite EXCLUIR para confirmar<input name="confirm" type="text" autocomplete="off" placeholder="EXCLUIR" required></label>','Excluir permanentemente')+'</div>';
 function installPlatformInfo(){
@@ -282,7 +307,7 @@ if(p==='install'){
    '<div class="mfp-card install-guide"><div class="section-head"><h2>Android (Chrome)</h2>'+androidBadge+'</div><ol class="install-steps"><li>Abra <strong>myfitpenpal.satortenet.com</strong> no Google Chrome.</li><li>Toque no menu <strong>três pontos</strong> no canto superior direito.</li><li>Selecione <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li><li>Confirme para criar o atalho no aparelho.</li></ol></div>'+
    '<p class="smallprint">Sem loja de aplicativos. Após instalado, o MyFitPenPal abre em tela cheia e mantém sua cópia local para consultas offline.</p>';
  }
- if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · V1.0</h2><p class="meta">Companheiro de rotina, não substitui atendimento profissional. Não orienta doses, esquemas ou interrupções. Recursos de curadoria ainda não disponíveis.</p><h2>Créditos e fontes</h2><p class="meta">NEPA/UNICAMP, TACO 4ª edição; catálogo derivado do The Bulbulks / brolesi/taco e TBCA BRC0065J.</p><p><a href="/licenses/taco.txt">Licença do catálogo</a> · <a href="/licenses/poppins.txt">Poppins</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/react-muscle-highlighter.txt">Mapa corporal</a> · <a href="/licenses/react.txt">React</a> · <a href="/editorial/credits.txt">Fotografias</a></p></div>';
+ if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · V1.0</h2><p class="meta">Aplicativo privado de organização de rotina, alimentação, medidas e treinos. Não substitui acompanhamento médico, nutricional ou de educador físico e não orienta doses, esquemas ou interrupções de tratamento.</p><h2>Créditos e fontes</h2><p class="meta">NEPA/UNICAMP, TACO 4ª edição e referências TBCA (alimentos brasileiros).</p><p><a href="/licenses/taco.txt">Licença do catálogo</a> · <a href="/licenses/poppins.txt">Poppins</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/react-muscle-highlighter.txt">Mapa corporal</a> · <a href="/licenses/react.txt">React</a> · <a href="/editorial/credits.txt">Fotografias</a></p></div>';
  return back()+title('Minha rotina');
 }
 function resetSelection(){S.selected.clear();S.search='';}
@@ -290,7 +315,6 @@ function returnBack(){
  const p=S.page;
  if(routine.back(p)||planUIInstance.back(p)||bodyUI.back(p)||recipeView.back(p)||workoutView.back(p))return;
  if(p==='edit-record'||p==='delete-record')show(S.edit.returnPage);
- else if(p==='pilot')go('recipes');
  else if(p==='picker'){resetSelection();if(S.quickMeal){S.quickMeal=false;go('home')}else show('meal-detail');}
  else if(p==='meal-detail'){go('diet');}
  else if(p==='apply-context'){show('context');}
@@ -318,7 +342,6 @@ root.addEventListener('click',ev=>{
   const old=S.consumed;S.consumed=[...old,{...x,id:crypto.randomUUID()}];if(!persist()){S.consumed=old;return}render();toast('Consumo registrado.');return
  }
  if(a==='nav'){S.quickMeal=false;resetSelection();go(v);}
- else if(a==='pilot'){show('pilot');}
  else if(a==='home-panel'){if(['dose','reminders','supplements','notifications'].includes(v)){routine.action('routine-open',v);return}S.tab='home';show(v);}
  else if(a==='back')returnBack();
  else if(a==='diet-tab'){S.dietTab=v;go('diet');}
@@ -434,7 +457,10 @@ function openNotifications(){routine.action('routine-open','notifications')}
 if(new URL(location.href).searchParams.get('agenda')==='1')openNotifications();
 if(import.meta.env.PROD&&'serviceWorker' in navigator){
  navigator.serviceWorker.register('/sw.js').then(()=>notificationControl.tick()).catch(()=>toast('Modo offline indisponível neste navegador.'));
- navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='mfp-notifications')openNotifications()});
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data?.type==='mfp-notifications')openNotifications();
+  if(e.data?.type==='mfp-push-subscription-changed'){notificationControl.ensureRemoteSubscription().catch(()=>{});}
+ });
 }
 // Refresh only the badge when there is an active form; never erase unsaved inputs.
 let lastAgendaSignature=JSON.stringify(routine.agenda());

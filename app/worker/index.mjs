@@ -1,6 +1,11 @@
 import { foodCatalog } from '../src/diet-food-catalog.mjs';
 import { sanitizePersistedState } from '../src/model.mjs';
 import { hasDatabase, withCatalogRead, withUserTransaction } from './db.mjs';
+import { runPushScheduler } from './push-scheduler.mjs';
+import { isVapidConfigured, sendWebPushNotification } from './web-push.mjs';
+
+const EXERCISE_SLUG_RE = /^[a-z0-9-]+$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const PRODUCT_ID = 'myfitpenpal';
 const SESSION_COOKIE = '__Host-satortenet_session';
@@ -157,7 +162,7 @@ async function readJsonWithLimit(request, maxBytes) {
 function renderGatePage({ accountUrl, hubUrl, checkoutUrl, errorMessage }) {
   const checkoutHtml = checkoutUrl
     ? `<a class="btn btn-secondary" href="${escapeHtml(checkoutUrl)}" rel="noopener noreferrer">Adquirir acesso na Kiwify</a>`
-    : `<p class="note">Vendas abertas em breve pela Kiwify. Se você já adquiriu seu acesso, entre com o e-mail da compra.</p>`;
+    : `<p class="note">Se você já adquiriu seu acesso, entre com o e-mail da compra.</p>`;
   const errorHtml = errorMessage
     ? `<p class="alert" role="alert">${escapeHtml(errorMessage)}</p>`
     : '';
@@ -299,11 +304,15 @@ export default {
       return json({
         status: 'ok',
         service: 'satortenet-myfitpenpal',
-        version: '1.0.0',
+        version: '1.1.0',
         sync: syncAvailable,
         dbConfigured: Boolean(env.HYPERDRIVE?.connectionString),
         authMode: authEnforced ? 'satortenet_sso' : 'local_dev',
         checkoutConfigured: Boolean(checkoutUrl),
+        pushConfigured: isVapidConfigured({
+          publicKey: env.VAPID_PUBLIC_KEY,
+          privateKey: env.VAPID_PRIVATE_KEY,
+        }),
       });
     }
 
@@ -685,6 +694,194 @@ export default {
         }
       }
 
+      if (pathname === '/api/v1/me/push/status') {
+        if (method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
+        const configured = isVapidConfigured({
+          publicKey: env.VAPID_PUBLIC_KEY,
+          privateKey: env.VAPID_PRIVATE_KEY,
+        });
+        let subscriptions = [];
+        if (syncAvailable) {
+          try {
+            subscriptions = await withUserTransaction(env, session.user.id, async (client) => {
+              const res = await client.query(
+                `SELECT id, endpoint, timezone, active, last_accepted_at, created_at
+                   FROM push_subscriptions
+                  WHERE user_id = $1 AND active = true AND revoked_at IS NULL
+                  ORDER BY updated_at DESC`,
+                [session.user.id],
+              );
+              return res.rows.map((r) => ({
+                id: r.id,
+                endpoint: r.endpoint,
+                timezone: r.timezone,
+                active: Boolean(r.active),
+                lastAcceptedAt: r.last_accepted_at ? new Date(r.last_accepted_at).toISOString() : null,
+                createdAt: r.created_at ? new Date(r.created_at).toISOString() : null,
+              }));
+            });
+          } catch {
+            subscriptions = [];
+          }
+        }
+        return json({
+          configured,
+          vapidPublicKey: configured ? env.VAPID_PUBLIC_KEY.trim() : null,
+          subscriptions,
+        });
+      }
+
+      if (pathname === '/api/v1/me/push/subscriptions' && method === 'POST') {
+        const csrfError = assertSameOrigin(request, url);
+        if (csrfError) return csrfError;
+        if (!syncAvailable) return json({ error: 'sync_unavailable' }, 503);
+        const parsed = await readJsonWithLimit(request, MAX_CONTROL_BYTES);
+        if (parsed.error) return parsed.error;
+        const endpoint = typeof parsed.data.endpoint === 'string' ? parsed.data.endpoint.trim() : '';
+        const p256dh = typeof parsed.data.keys?.p256dh === 'string' ? parsed.data.keys.p256dh.trim() : '';
+        const authSecret = typeof parsed.data.keys?.auth === 'string' ? parsed.data.keys.auth.trim() : '';
+        const timezone =
+          typeof parsed.data.timezone === 'string' && parsed.data.timezone.trim().length >= 3
+            ? parsed.data.timezone.trim().slice(0, 64)
+            : 'America/Sao_Paulo';
+        let parsedEndpoint;
+        try {
+          parsedEndpoint = new URL(endpoint);
+        } catch {
+          return json({ error: 'invalid_endpoint' }, 400);
+        }
+        if (
+          parsedEndpoint.protocol !== 'https:' ||
+          endpoint.length < 16 ||
+          endpoint.length > 2048 ||
+          p256dh.length < 40 ||
+          authSecret.length < 8
+        ) {
+          return json({ error: 'invalid_subscription' }, 400);
+        }
+        try {
+          const userAgent = (request.headers.get('User-Agent') || '').slice(0, 512) || null;
+          const row = await withUserTransaction(env, session.user.id, async (client) => {
+            const res = await client.query(
+              `INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth_secret, user_agent, timezone, active, revoked_at, last_error_code)
+               VALUES ($1, $2, $3, $4, $5, $6, true, NULL, NULL)
+               ON CONFLICT (user_id, endpoint)
+               DO UPDATE SET p256dh = EXCLUDED.p256dh,
+                             auth_secret = EXCLUDED.auth_secret,
+                             user_agent = EXCLUDED.user_agent,
+                             timezone = EXCLUDED.timezone,
+                             active = true,
+                             revoked_at = NULL,
+                             last_error_code = NULL
+               RETURNING id, endpoint, timezone, active`,
+              [session.user.id, endpoint, p256dh, authSecret, userAgent, timezone],
+            );
+            return res.rows[0];
+          });
+          return json({ ok: true, subscription: row }, 201);
+        } catch {
+          return json({ error: 'push_subscribe_failed' }, 503);
+        }
+      }
+
+      const pushDelMatch = /^\/api\/v1\/me\/push\/subscriptions\/([^/]+)$/.exec(pathname);
+      if (pushDelMatch && method === 'DELETE') {
+        const csrfError = assertSameOrigin(request, url);
+        if (csrfError) return csrfError;
+        if (!syncAvailable) return json({ error: 'sync_unavailable' }, 503);
+        const subId = pushDelMatch[1];
+        if (!UUID_RE.test(subId)) return json({ error: 'invalid_id' }, 400);
+        try {
+          await withUserTransaction(env, session.user.id, async (client) => {
+            await client.query(
+              `UPDATE push_subscriptions
+                  SET active = false, revoked_at = now()
+                WHERE id = $1 AND user_id = $2`,
+              [subId, session.user.id],
+            );
+          });
+          return json({ ok: true, revoked: true });
+        } catch {
+          return json({ error: 'push_revoke_failed' }, 503);
+        }
+      }
+
+      if (pathname === '/api/v1/me/push/test' && method === 'POST') {
+        const csrfError = assertSameOrigin(request, url);
+        if (csrfError) return csrfError;
+        if (!syncAvailable) return json({ error: 'sync_unavailable' }, 503);
+        const vapid = {
+          publicKey: env.VAPID_PUBLIC_KEY,
+          privateKey: env.VAPID_PRIVATE_KEY,
+          subject: env.VAPID_SUBJECT || 'mailto:contato@satortenet.com',
+        };
+        if (!isVapidConfigured(vapid)) {
+          return json({ error: 'push_unconfigured' }, 503);
+        }
+        try {
+          const subs = await withUserTransaction(env, session.user.id, async (client) => {
+            const res = await client.query(
+              `SELECT id, endpoint, p256dh, auth_secret
+                 FROM push_subscriptions
+                WHERE user_id = $1 AND active = true AND revoked_at IS NULL`,
+              [session.user.id],
+            );
+            return res.rows;
+          });
+          let sent = 0;
+          const revokedIds = [];
+          for (const sub of subs) {
+            const outcome = await sendWebPushNotification({
+              endpoint: sub.endpoint,
+              vapid,
+              keys: { p256dh: sub.p256dh, auth: sub.auth_secret },
+              payload: {
+                title: 'MyFitPenPal',
+                body: 'Alertas em segundo plano funcionando perfeitamente neste aparelho!',
+                tag: 'mfp-push-test',
+                url: '/?agenda=1',
+              },
+              fetchImpl: env.__pushFetch,
+            });
+            if (outcome.status === 'accepted') sent += 1;
+            else if (outcome.status === 'revoked_gone') revokedIds.push(sub.id);
+          }
+          if (revokedIds.length > 0) {
+            await withUserTransaction(env, session.user.id, async (client) => {
+              await client.query(
+                `UPDATE push_subscriptions
+                    SET active = false, revoked_at = now(), last_error_code = 'HTTP_410'
+                  WHERE id = ANY($1::uuid[]) AND user_id = $2`,
+                [revokedIds, session.user.id],
+              );
+            }).catch(() => {});
+          }
+          return json({ ok: true, sent, total: subs.length });
+        } catch {
+          return json({ error: 'push_test_failed' }, 503);
+        }
+      }
+
+      if (pathname.startsWith('/exercises-media/') && (method === 'GET' || method === 'HEAD')) {
+        const file = pathname.slice('/exercises-media/'.length);
+        const slug = file.endsWith('.webp') ? file.slice(0, -5) : '';
+        if (!slug || !EXERCISE_SLUG_RE.test(slug) || !env.MEDIA_BUCKET) {
+          return new Response('Not Found', { status: 404, headers: BASE_SECURITY_HEADERS });
+        }
+        const obj = await env.MEDIA_BUCKET.get(`myfitpenpal/exercises/${slug}.webp`);
+        if (!obj) {
+          return new Response('Not Found', { status: 404, headers: BASE_SECURITY_HEADERS });
+        }
+        return new Response(method === 'HEAD' ? null : obj.body, {
+          status: 200,
+          headers: {
+            ...BASE_SECURITY_HEADERS,
+            'Content-Type': 'image/webp',
+            'Cache-Control': 'public, max-age=31536000, immutable',
+          },
+        });
+      }
+
       if (pathname === '/api/v1/me/data') {
         if (method !== 'DELETE') return json({ error: 'method_not_allowed' }, 405);
         const csrfError = assertSameOrigin(request, url);
@@ -699,6 +896,8 @@ export default {
         }
         try {
           await withUserTransaction(env, session.user.id, async (client) => {
+            await client.query(`DELETE FROM push_deliveries WHERE user_id = $1`, [session.user.id]);
+            await client.query(`DELETE FROM push_subscriptions WHERE user_id = $1`, [session.user.id]);
             await client.query(`DELETE FROM user_app_states WHERE user_id = $1`, [session.user.id]);
           });
           return json({
@@ -742,9 +941,15 @@ export default {
       headers.set(k, v);
     }
     const contentType = headers.get('Content-Type') || '';
-    if (contentType.includes('text/html')) {
+    if (pathname === '/sw.js') {
+      headers.set('Cache-Control', 'no-cache');
+    } else if (contentType.includes('text/html')) {
       headers.set('Cache-Control', 'private, no-store');
     }
     return new Response(asset.body, { status: asset.status, headers });
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runPushScheduler(env, event?.scheduledTime || Date.now(), env.__pushFetch));
   },
 };
