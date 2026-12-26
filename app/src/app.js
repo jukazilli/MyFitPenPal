@@ -166,7 +166,7 @@ function diet(){
  return html;
  }
  const entries=S.consumed.filter(x=>x.date===S.date),planned=[...S.planned.filter(x=>x.date===S.date),...planUIInstance.forDate(S.date)];
- html+='<div class="date-line">'+btn('date',ic('chevron-left'),'-1','secondary')+'<strong>'+esc(dateLabel(S.date))+'</strong>'+btn('date',ic('chevron-right'),'1','secondary')+'</div>';
+ html+='<div class="date-line"><button type="button" class="secondary cursor-interaction" data-action="date" data-value="-1" aria-label="Dia anterior">'+ic('chevron-left')+'</button><strong>'+esc(dateLabel(S.date))+'</strong><button type="button" class="secondary cursor-interaction" data-action="date" data-value="1" aria-label="Próximo dia">'+ic('chevron-right')+'</button></div>';
  const n=totals(entries);
  html+='<div class="mfp-card"><div class="section-head"><h2>Resumo nutricional</h2><span class="tag">Consumido</span></div><span class="large-number">'+format(n.energy_kcal,0)+' kcal</span><span class="meta">Estimativa dos alimentos registrados, sem meta automática.</span><div class="macro-grid">'+[['Proteínas','protein_g'],['Carboidratos','carbs_g'],['Gorduras','fat_g']].map(([k,p])=>'<div class="macro"><span>'+k+'</span><strong>'+format(n[p])+' g</strong></div>').join('')+'</div></div>';
 
@@ -264,7 +264,24 @@ function detail(p){
   return back('Configurações')+title('Privacidade')+'<div class="mfp-card"><p class="note-text">Seus registros ficam neste navegador. Não há conta, sincronização, envio de dados de saúde ou anúncios nesta versão. Quem tem acesso ao aparelho pode consultar registros. Limpar dados do navegador pode apagá-los.</p>'+btn('export','Exportar meus registros','','secondary')+btn('clear-demo','Apagar todos os registros','','secondary')+'</div>';
  }
  if(p==='delete-cloud-data')return back('Privacidade')+title('Excluir todos os dados','Ação permanente (LGPD)')+'<div class="mfp-card"><p class="note-text">Isso apaga permanentemente todos os seus registros salvos na nuvem e neste aparelho. Sua conta e sua licença continuam ativas.</p>'+form('delete-cloud-data','<label class="field">Digite EXCLUIR para confirmar<input name="confirm" type="text" autocomplete="off" placeholder="EXCLUIR" required></label>','Excluir permanentemente')+'</div>';
- if(p==='install')return back('Configurações')+title('Instalar aplicativo')+'<div class="mfp-card"><h2>iPhone</h2><p>Abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.</p><h2>Android</h2><p>No Chrome, abra o menu e selecione Instalar aplicativo ou Adicionar à tela inicial.</p><p class="meta">Sem loja de aplicativos. A PWA utiliza uma pequena quantidade de armazenamento local.</p>'+(installPrompt?btn('install-native','Instalar aplicativo'):'')+'</div>';
+function installPlatformInfo(){
+ const ua=(navigator.userAgent||'').toLowerCase();
+ const isStandalone=(typeof window.matchMedia==='function'&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+ const isIos=/iphone|ipad|ipod/.test(ua);
+ const isAndroid=/android/.test(ua);
+ return {isStandalone,isIos,isAndroid};
+}
+if(p==='install'){
+  const {isStandalone,isIos,isAndroid}=installPlatformInfo();
+  const statusBanner=isStandalone?'<div class="mfp-card install-status"><strong>Aplicativo instalado</strong><p class="meta">Você já está abrindo o MyFitPenPal pela tela inicial deste aparelho.</p></div>':'';
+  const nativeBtn=installPrompt&&!isStandalone?'<div class="mfp-card install-native-card"><strong>Instalação rápida disponível</strong><p class="meta">Toque no botão abaixo para adicionar o ícone à tela inicial em segundos.</p>'+btn('install-native','Instalar aplicativo agora')+'</div>':'';
+  const iosBadge=isIos&&!isStandalone?'<span class="tag">Seu aparelho</span>':'';
+  const androidBadge=isAndroid&&!isStandalone?'<span class="tag">Seu aparelho</span>':'';
+  return back('Configurações')+title('Instalar aplicativo','Acesso rápido pela tela inicial')+statusBanner+nativeBtn+
+   '<div class="mfp-card install-guide"><div class="section-head"><h2>iPhone (Safari)</h2>'+iosBadge+'</div><ol class="install-steps"><li>Abra <strong>myfitpenpal.satortenet.com</strong> no Safari.</li><li>Toque no ícone <strong>Compartilhar</strong> na barra inferior.</li><li>Role e toque em <strong>Adicionar à Tela de Início</strong>.</li><li>Confirme em <strong>Adicionar</strong> no canto superior direito.</li></ol></div>'+
+   '<div class="mfp-card install-guide"><div class="section-head"><h2>Android (Chrome)</h2>'+androidBadge+'</div><ol class="install-steps"><li>Abra <strong>myfitpenpal.satortenet.com</strong> no Google Chrome.</li><li>Toque no menu <strong>três pontos</strong> no canto superior direito.</li><li>Selecione <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li><li>Confirme para criar o atalho no aparelho.</li></ol></div>'+
+   '<p class="smallprint">Sem loja de aplicativos. Após instalado, o MyFitPenPal abre em tela cheia e mantém sua cópia local para consultas offline.</p>';
+ }
  if(p==='about')return back('Configurações')+title('Sobre')+'<div class="mfp-card"><h2>MyFitPenPal · V1.0</h2><p class="meta">Companheiro de rotina, não substitui atendimento profissional. Não orienta doses, esquemas ou interrupções. Recursos de curadoria ainda não disponíveis.</p><h2>Créditos e fontes</h2><p class="meta">NEPA/UNICAMP, TACO 4ª edição; catálogo derivado do The Bulbulks / brolesi/taco e TBCA BRC0065J.</p><p><a href="/licenses/taco.txt">Licença do catálogo</a> · <a href="/licenses/poppins.txt">Poppins</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/react-muscle-highlighter.txt">Mapa corporal</a> · <a href="/licenses/react.txt">React</a> · <a href="/editorial/credits.txt">Fotografias</a></p></div>';
  return back()+title('Minha rotina');
 }
