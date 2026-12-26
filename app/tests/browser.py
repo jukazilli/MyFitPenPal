@@ -119,8 +119,7 @@ with sync_playwright() as p:
  assert not page.get_by_role('switch',name='Alterar também as próximas repetições').is_checked()
  page.get_by_role('button',name='Salvar alterações').click()
  assert '75 g' in rice.inner_text()
- rice.get_by_role('button',name='Registrar recorrente como consumido').click()
- assert 'Registre apenas consumo já realizado' in page.locator('.mfp-toast').inner_text()
+ assert rice.get_by_role('button',name='Registrar recorrente como consumido').count()==0
  rice.get_by_role('button',name='Remover alimento repetido').click()
  page.get_by_role('button',name='Remover',exact=True).click()
  page.get_by_role('button',name='Restaurar').click()

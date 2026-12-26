@@ -14,12 +14,14 @@ export function calculate(item, amount){
  return Object.fromEntries(nutrients.map(k=>[k,Number(source[k])*amount/basis]));
 }
 export function makeRecipe(name,ingredients,yieldCount,method=''){
- if(!name.trim()||!positive(yieldCount)||!ingredients.length)throw new Error('Informe ingredientes, nome e rendimento.');
- const entries=ingredients.map(i=>{let f=getFood(i.id);if(!f||!positive(i.grams))throw new Error('Ingrediente inválido');return {nutrition:calculate(f,i.grams)}});
- return {id:'r-'+crypto.randomUUID(),name:name.trim(),kind:'Receita pessoal',icon:'cooking-pot',ingredients,yield:Number(yieldCount),method,nutrition:totals(entries)};
+ const title=String(name??'').trim(),yieldValue=positive(yieldCount);
+ if(!title||!yieldValue||!Array.isArray(ingredients)||!ingredients.length)throw new Error('Informe ingredientes, nome e rendimento.');
+ const seen=new Set(),normalized=ingredients.map(i=>{const f=getFood(i.id),grams=positive(i.grams);if(!f||!grams||seen.has(i.id))throw new Error('Confira os ingredientes e as quantidades.');seen.add(i.id);return {id:i.id,grams}});
+ const entries=normalized.map(i=>({nutrition:calculate(getFood(i.id),i.grams)}));
+ return {id:'r-'+crypto.randomUUID(),name:title.slice(0,160),kind:'Receita pessoal',icon:'cooking-pot',ingredients:normalized,yield:yieldValue,method:String(method??'').trim().slice(0,4000),nutrition:totals(entries)};
 }
 export const format=(n,digits=1)=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:digits}).format(n);
 export const storageKey='myfitpenpal:v1';
-export const persisted=['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom','workouts','bodyMeasurements','mealPlanVersions','mealRepeatVersions','mealPlanExceptions','applicationSchedules','supplements','preferences'];
-export function loadState(storage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return Object.fromEntries(persisted.filter(k=>k==='preferences'?data[k]&&typeof data[k]==='object'&&!Array.isArray(data[k]):Array.isArray(data[k])).map(k=>[k,data[k]]))}catch{return{}}}
+export const persisted=['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom','workouts','bodyMeasurements','mealPlanVersions','mealRepeatVersions','mealPlanExceptions','applicationSchedules','supplements','preferences','workoutDraft'];
+export function loadState(storage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return Object.fromEntries(persisted.filter(k=>k==='preferences'?data[k]&&typeof data[k]==='object'&&!Array.isArray(data[k]):k==='workoutDraft'?data[k]===null||(data[k]&&typeof data[k]==='object'&&!Array.isArray(data[k])&&Array.isArray(data[k].series)&&Array.isArray(data[k].exercises)):Array.isArray(data[k])).map(k=>[k,data[k]]))}catch{return{}}}
 export function saveState(storage,state){storage.setItem(storageKey,JSON.stringify(Object.fromEntries(persisted.map(k=>[k,state[k]]))))}

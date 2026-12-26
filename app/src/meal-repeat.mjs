@@ -168,3 +168,38 @@ export function restoreMealOccurrence(state,item){
  if(state.planned.some(x=>x.date===item.date&&identity(x)===identity(occurrence)))throw Error('Já existe este alimento planejado neste dia. Edite ou remova o registro antes de restaurar.');
  return skipped.restoreQty?upsertException(exceptions,occurrence,'resize',skipped.restoreQty):exceptions;
 }
+
+// Reclassification is not deletion. Return only the selected consumption to
+// planning and never mutate future rules or create a second planned identity.
+export function undoMealConsumption(state,item){
+ const current=state.consumed.find(x=>x.id===item.id&&x.date===item.date&&x.meal===item.meal&&identity(x)===identity(item));
+ if(!current)throw Error('O consumo já foi alterado.');
+ const actual=state.consumed.filter(x=>x.id!==current.id);
+ let exceptions=state.mealPlanExceptions,planned=state.planned;
+ if(planned.some(x=>x.date===current.date&&identity(x)===identity(current)))throw Error('Já existe este alimento planejado. Ajuste ou remova o registro planejado antes de desfazer.');
+ if(current.planRef){
+  if(actual.some(x=>x.planRef?.occurrenceId===current.planRef.occurrenceId))throw Error('Outro consumo está vinculado a esta ocorrência.');
+  const candidate=projectMeals(state.mealPlanVersions,state.mealRepeatVersions,exceptions.filter(e=>e.kind!=='skip'),actual,current.date).find(x=>x.planRef.occurrenceId===current.planRef.occurrenceId);
+  if(candidate){
+   exceptions=upsertException(exceptions,candidate,'resize',current.qty);
+   return {planned,consumed:actual,mealPlanExceptions:exceptions};
+  }
+ }
+ if(projectMeals(state.mealPlanVersions,state.mealRepeatVersions,exceptions,actual,current.date).some(x=>identity(x)===identity(current)))throw Error('Já existe uma repetição deste alimento neste dia. Edite a ocorrência antes de desfazer.');
+ const {planRef,...manual}=current;
+ return {planned:[...planned,manual],consumed:actual,mealPlanExceptions:exceptions};
+}
+
+// Date/meal correction is limited to individual, unlinked entries. Recurring
+// occurrences are anchored to their day; moving them would lose their audit trail.
+export function moveMealItem(state,{kind,item,date,meal,today}){
+ if(!['planned','consumed'].includes(kind)||!validDate(date)||!validDate(today)||!validMeal(meal))throw Error('Data ou refeição inválida.');
+ if(kind==='consumed'&&date>today)throw Error('Registre consumo somente em datas já ocorridas.');
+ const current=state[kind].find(x=>x.id===item.id&&x.date===item.date&&x.meal===item.meal&&identity(x)===identity(item));
+ if(!current||current.planRef)throw Error('Corrija somente registros avulsos; ocorrências vinculadas mantêm seu dia original.');
+ if(current.date===date&&current.meal===meal)return state[kind];
+ const moved={...current,date,meal};
+ const matching=x=>x.id!==current.id&&x.date===date&&identity(x)===identity(moved);
+ if(state[kind].some(matching)||state.planned.some(matching)||projectMeals(state.mealPlanVersions,state.mealRepeatVersions,state.mealPlanExceptions,state.consumed,date).some(matching))throw Error('Já existe este alimento no destino. Revise a refeição antes de mover.');
+ return state[kind].map(x=>x.id===current.id?moved:x);
+}

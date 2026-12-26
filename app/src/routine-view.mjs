@@ -23,8 +23,10 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
   if(returnPage)show(returnPage);else render();
   if(message)toast(message);return true;
  }
- const returnLabel=()=>S.routineReturn==='settings'?'Configurações':'Home';
- function open(page){S.routineReturn=S.tab;show(page)}
+ const routinePages=new Set([...Object.keys(dashboard),...Object.keys(parent),'routine-delete']);
+ const rememberReturn=()=>{if(!routinePages.has(S.page))S.routineReturn={tab:S.tab,page:S.page};};
+ const returnLabel=()=>S.routineReturn?.page?'Voltar':({settings:'Configurações',home:'Home',diet:'Alimentação',recipes:'Receitas',exercise:'Exercícios'}[S.routineReturn?.tab]||'Home');
+ function open(page){rememberReturn();show(page)}
  function start(page,data={}){S.routineDraft=data;show(page)}
  function decode(v){const [key,...rest]=v.split(':');const recordId=rest.join(':');return {key,recordId,item:S[key]?.find(x=>x.id===recordId)}}
  function currentSchedule(id){const x=S.applicationSchedules.find(x=>x.id===id);return x&&nextOccurrence(x,S.dose)}
@@ -84,7 +86,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
   try{
    const k=a.slice(8);
    if(k==='open'){open(v);return true}
-   if(k==='quick-dose'){S.routineReturn=S.tab;start('dose-add');return true}
+   if(k==='quick-dose'){rememberReturn();start('dose-add');return true}
    if(k==='new-dose'){start('dose-add');return true}
    if(k==='new-schedule'){start('schedule-add');return true}
    if(k==='new-supplement'){start('supplement-add');return true}
@@ -130,7 +132,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
  api.back=p=>{
   if(p==='routine-delete'){show(keyPage[formData().key]);return true}
   if(parent[p]){show(parent[p]);return true}
-  if(dashboard[p]){go(S.routineReturn==='settings'?'settings':'home');return true}
+  if(dashboard[p]){const destination=S.routineReturn||{tab:'home',page:null};go(destination.tab,destination.page);return true}
   return false;
  };
  return api;

@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {migratePersonal,savePersonal,saveBodyMeasurements,removeById} from '../src/personal-records.mjs';
+import {makeWorkoutDraft,addDraftSeries,updateDraftSeries,toggleDraftSeries,finishDraft,saveWorkoutHistory} from '../src/workout-records.mjs';
+import {makeRecipe,loadState,saveState} from '../src/model.mjs';
+import {registerMeal,projectMeals,undoMealConsumption,moveMealItem} from '../src/meal-repeat.mjs';
+const today='2026-12-26';
+const blank=()=>({appointments:[],measurements:[],symptoms:[],notes:[],workouts:[],bodyMeasurements:[],planned:[],consumed:[],mealPlanVersions:[],mealRepeatVersions:[],mealPlanExceptions:[]});
+test('Migração de IDs mantém os registros legados e é idempotente',()=>{
+ const s=blank();s.appointments=[{name:'Teste',date:today,time:'10:00'}];s.notes=[{note:'Teste',date:today}];s.workouts=[{name:'Sessão',date:today,series:[]}];
+ const m=migratePersonal(s);
+ assert(m.appointments[0].id);assert(m.notes[0].id);assert(m.workouts[0].id);
+ assert.equal(m.appointments[0].name,'Teste');assert.deepEqual(migratePersonal(m),m);
+});
+test('Compromissos, sintomas e notas: CRUD sem vazio, futuro inventado, duplicidade ou perda de nota',()=>{
+ const s=blank(),f={name:'Consulta fictícia',date:today,time:'10:00'};
+ s.appointments=savePersonal(s,'appointments',f,{today});
+ assert.throws(()=>savePersonal(s,'appointments',f,{today}),/Já existe/);
+ assert.throws(()=>savePersonal(s,'appointments',{...f,name:' '},{today}),/título/);
+ assert.throws(()=>savePersonal(s,'appointments',{...f,time:'25:00'},{today}),/válidos/);
+ s.appointments=savePersonal(s,'appointments',{...f,name:'Consulta alterada'},{recordId:s.appointments[0].id,today});
+ assert.equal(s.appointments.length,1);assert.equal(s.appointments[0].name,'Consulta alterada');
+ s.appointments=removeById(s.appointments,s.appointments[0].id);assert.equal(s.appointments.length,0);
+ const symptom={type:'0',level:'1',date:today,note:'Teste'};
+ assert.throws(()=>savePersonal(s,'symptoms',{...symptom,date:'2026-12-27'},{today}),/já ocorrida/);
+ s.symptoms=savePersonal(s,'symptoms',symptom,{today});
+ assert.throws(()=>savePersonal(s,'symptoms',symptom,{today}),/igual/);
+ assert.throws(()=>savePersonal(s,'symptoms',{...symptom,type:'99'},{recordId:s.symptoms[0].id,today}),/opção/);
+ s.symptoms=savePersonal(s,'symptoms',{...symptom,level:'2'},{recordId:s.symptoms[0].id,today});
+ assert.equal(s.symptoms[0].level,'Intensa');
+ s.notes=savePersonal(s,'notes',{note:'Primeira'},{today});
+ assert.throws(()=>savePersonal(s,'notes',{note:'  '},{recordId:s.notes[0].id,today}),/anotação/);
+ assert.equal(s.notes[0].note,'Primeira');
+ s.notes=savePersonal(s,'notes',{note:'Alterada'},{recordId:s.notes[0].id,today});assert.equal(s.notes[0].note,'Alterada');
+});
+test('Peso: correção no mesmo registro, datas válidas, evita duplicação por dia',()=>{
+ const s=blank();s.measurements=savePersonal(s,'measurements',{value:'80,5',date:today},{today});
+ assert.equal(s.measurements[0].value,'80,5');
+ assert.throws(()=>savePersonal(s,'measurements',{value:80,date:today},{today}),/Já existe/);
+ assert.throws(()=>savePersonal(s,'measurements',{value:-1,date:today},{today}),/válida/);
+ s.measurements=savePersonal(s,'measurements',{value:81,date:today},{today,recordId:s.measurements[0].id});
+ assert.equal(s.measurements.length,1);assert.equal(s.measurements[0].value,'81');
+});
+test('Medidas bilaterais mantêm identidades ao editar e proíbem duplicidade e data futura',()=>{
+ const f={measured_at:'2026-12-25T12:00', 'arm-left':'30,5','arm-right':'31',note:'Teste'},now=Date.parse('2026-12-26T23:00Z');
+ let rows=saveBodyMeasurements([],f,{now});assert.equal(rows.length,2);
+ assert.throws(()=>saveBodyMeasurements(rows,f,{now}),/Já existe/);
+ assert.throws(()=>saveBodyMeasurements(rows,{...f,measured_at:'2027-01-01T00:00'},{now}),/ocorridas/);
+ const left=rows.find(x=>x.side==='left'),right=rows.find(x=>x.side==='right');
+ rows=saveBodyMeasurements(rows,{...f,'arm-left':'32','arm-right':'50'},{recordId:left.id,now});
+ assert.equal(rows.find(x=>x.id===left.id).value_mm,320);assert.equal(rows.find(x=>x.id===right.id).value_mm,310);assert.equal(rows.length,2);
+ rows=removeById(rows,left.id);assert.equal(rows.length,1);
+});
+test('Ficha recalcula nutrientes, rejeita ingredientes duplicados e devolve quantidade numérica',()=>{
+ const r=makeRecipe('Receita teste',[{id:'a3',grams:'100,5'}],'2');assert.equal(r.ingredients[0].grams,100.5);
+ assert.throws(()=>makeRecipe('Teste',[{id:'a3',grams:50},{id:'a3',grams:60}],1),/ingredientes/);
+ const updated={...makeRecipe('Receita alterada',[{id:'a3',grams:200}],2),id:r.id};
+ assert.equal(updated.id,r.id);assert.notEqual(updated.nutrition.energy_kcal,r.nutrition.energy_kcal);
+});
+test('Rascunho de treino isolado, séries confirmadas e edição do histórico',()=>{
+ const plan={name:'Plano fictício',ex:['Exercício A','Exercício B']};
+ let d=makeWorkoutDraft(plan,0,0);
+ assert.throws(()=>finishDraft(d,today),/pelo menos/);
+ const id=d.series[0].id;d=updateDraftSeries(d,id,'reps','2.5');
+ assert.throws(()=>toggleDraftSeries(d,id),/inteiro/);
+ d=updateDraftSeries(d,id,'reps','5');d=updateDraftSeries(d,id,'load','0');d=toggleDraftSeries(d,id);
+ d=addDraftSeries(d);assert.equal(d.series.length,3);
+ const session=finishDraft(d,today);assert.equal(session.series.length,1);assert.equal(session.series[0].exercise,'Exercício A');assert.equal(session.series[0].load,'0');
+ const changed=updateDraftSeries(d,id,'reps','6');assert.equal(changed.series[0].done,false);
+ const rows=saveWorkoutHistory([session],session.id,{date:today},[{...session.series[0],reps:'8'}],today);
+ assert.equal(rows[0].series[0].reps,'8');assert.equal(rows[0].id,session.id);
+ assert.throws(()=>saveWorkoutHistory(rows,session.id,{date:today},[],today),/pelo menos/);
+ assert.throws(()=>saveWorkoutHistory(rows,session.id,{date:'2026-12-29'},rows[0].series,today),/ocorrida/);
+ const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};saveState(storage,{workoutDraft:d});assert.deepEqual(loadState(storage).workoutDraft,d);
+});
+const item={id:'food',sourceId:'a3',name:'Arroz',meal:2,qty:100,unit:'g',nutrition:{energy_kcal:128,protein_g:2.5,carbs_g:28.1,fat_g:.2}};
+test('Desfazer consumo avulso e recorrente não duplica planejado ou altera versões',()=>{
+ let s={...blank(),...registerMeal(blank(),{date:today,today,meal:2,items:[item],consumed:true,repeat:true,days:[1]})};
+ const c=s.consumed[0];const undo=undoMealConsumption(s,c);assert.equal(undo.planned.length,1);assert.equal(undo.consumed.length,0);
+ assert.throws(()=>undoMealConsumption({...s,planned:[{...item,date:today,id:'duplicate'}]},c),/Já existe/);
+ const monday='2026-12-28',occ=projectMeals(s.mealPlanVersions,s.mealRepeatVersions,s.mealPlanExceptions,s.consumed,monday)[0];
+ s.consumed=[...s.consumed,{...occ,id:'linked'}];
+ const restored=undoMealConsumption(s,s.consumed[1]);assert.equal(restored.consumed.length,1);assert.equal(restored.planned.length,0);
+ assert.equal(projectMeals(s.mealPlanVersions,s.mealRepeatVersions,restored.mealPlanExceptions,restored.consumed,monday).length,1);
+});
+test('Mover refeição avulsa preserva snapshot e evita data futura ou duplicidade',()=>{
+ let s={...blank(),...registerMeal(blank(),{date:today,today,meal:2,items:[item],consumed:true,repeat:false})};
+ const c=s.consumed[0],moved=moveMealItem(s,{kind:'consumed',item:c,date:'2026-12-25',meal:3,today});
+ assert.equal(moved[0].meal,3);assert.equal(moved[0].id,c.id);assert.deepEqual(moved[0].nutrition,c.nutrition);
+ assert.throws(()=>moveMealItem(s,{kind:'consumed',item:c,date:'2026-12-27',meal:3,today}),/ocorridas/);
+ assert.throws(()=>moveMealItem({...s,planned:[{...c,id:'p',date:'2026-12-25',meal:3}]},{kind:'consumed',item:c,date:'2026-12-25',meal:3,today}),/destino/);
+});

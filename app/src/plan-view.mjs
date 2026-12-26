@@ -1,4 +1,4 @@
-import {projectMeals,daysForItem,mealEffective,updateMealItem,WEEKDAYS,WEEKDAY_NAMES,weekdays} from './meal-repeat.mjs';
+import {projectMeals,daysForItem,mealEffective,updateMealItem,undoMealConsumption,moveMealItem,WEEKDAYS,WEEKDAY_NAMES,weekdays} from './meal-repeat.mjs';
 import {format} from './model.mjs';
 
 // Native switches/checkboxes preserve form values during disclosure; no rerender.
@@ -13,7 +13,7 @@ export function setDisclosure(form,id,enabled){
 }
 export function selectedDays(form){return new FormData(form).getAll('repeat-day').map(Number)}
 
-export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateFormat,show,go,toast,persist}){
+export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateFormat,show,go,toast,persist,btn,select,commitPatch}){
  const api={};
  const forDate=(date,exceptions=S.mealPlanExceptions)=>projectMeals(S.mealPlanVersions,S.mealRepeatVersions,exceptions,S.consumed,date);
  api.forDate=forDate;
@@ -26,6 +26,10 @@ export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateF
    const legacy=S.mealPlanVersions.slice().reverse().map(v=>'<div class="mfp-card"><div class="section-head"><h2>Rotina anterior · '+v.revision+'</h2><span class="tag">'+esc(dateFormat(v.effective))+'</span></div>'+meta(labelDays(v.days))+'<details><summary>'+v.items.length+' item(ns) · Ver composição</summary>'+v.items.map(x=>'<div class="diff-item">'+esc(x.name)+'<span class="meta">'+itemLabel(x)+' · '+esc(meals[x.meal])+'</span></div>').join('')+'</details></div>').join('');
    return back(S.planHistoryReturn==='settings'?'Configurações':'Dieta')+title('Histórico das repetições')+(versions||legacy?versions+legacy:empty('Nenhuma repetição.'));
   }
+  if(p==='meal-move'){
+   const {item:x,kind}=S.mealEdit;
+   return back('Editar alimento')+title('Corrigir data ou refeição',x.name)+form('meal-move',field('Data','date','date',x.date)+select('Refeição','meal',meals,x.meal)+meta('Somente este registro será movido. A rotina de repetição permanece como está.'),'Salvar correção');
+  }
   if(p==='edit-meal'||p==='remove-meal'){
    const {item:x,hasRepeat}=S.mealEdit,remove=p==='remove-meal';
    const chosen=daysForItem(S,x,today),effective=mealEffective(S,{meal:x.meal,sourceDate:x.date,today});
@@ -37,12 +41,17 @@ export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateF
    if(hasRepeat)content+=toggleField('also-future',remove?'Remover também as próximas repetições':'Alterar também as próximas repetições','occurrence-future')
     +'<div id="occurrence-future" class="meal-disclosure" hidden>'+(remove?when:repeatControl(true,true))+'</div>';
    else if(!remove)content+=repeatControl(false,false);
-   return back('Refeição')+title(remove?'Remover alimento':x.name,meals[x.meal]+' · '+dateFormat(x.date))+form(remove?'remove-meal':'edit-meal',content,remove?'Remover':'Salvar alterações');
+   return back('Refeição')+title(remove?'Remover alimento':x.name,meals[x.meal]+' · '+dateFormat(x.date))+form(remove?'remove-meal':'edit-meal',content,remove?'Remover':'Salvar alterações')+(!remove&&S.mealEdit.kind==='consumed'?btn('undo-consume','Voltar para planejado','','secondary'):'')+(!remove&&S.mealEdit.kind!=='occurrence'&&!x.planRef?btn('meal-move','Corrigir data ou refeição','','secondary'):'');
   }
   return null;
  };
  api.action=(action)=>{
   if(action==='plan-history'){S.planHistoryReturn=S.tab;show('plan-history');return true}
+  if(action==='meal-move'){show('meal-move');return true}
+  if(action==='undo-consume'){
+   if(!confirm('Voltar este registro para planejado? Alterações ainda não salvas serão descartadas.'))return true;
+   try{if(commitPatch(undoMealConsumption(S,S.mealEdit.item))){show('meal-detail');toast('Consumo desfeito. Alimento voltou para planejado.')}}catch(e){toast(e.message)}return true;
+  }
   return false;
  };
  api.hasRepeat=x=>daysForItem(S,x,today).length>0;
@@ -51,6 +60,9 @@ export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateF
   show(remove?'remove-meal':'edit-meal');
  };
  api.submit=(kind,F,f)=>{
+  if(kind==='meal-move'){
+   try{const edit=S.mealEdit,meal=Number(F.meal);const items=moveMealItem(S,{kind:edit.kind,item:edit.item,date:F.date,meal,today});if(commitPatch({[edit.kind]:items})){S.date=F.date;S.meal=meal;show('meal-detail');toast('Registro corrigido.')}}catch(e){toast(e.message)}return true;
+  }
   if(kind!=='edit-meal'&&kind!=='remove-meal')return false;
   try{
    const remove=kind==='remove-meal',edit=S.mealEdit,repeat=F['repeat-enabled']==='on';
@@ -81,6 +93,11 @@ export function planUI({S,today,meals,esc,back,title,meta,field,form,empty,dateF
  };
  api.back=p=>{
   if(p==='plan-history'){go(S.planHistoryReturn==='settings'?'settings':'diet');return true}
+  if(p==='meal-move'){show('edit-meal');return true}
+  if(p==='meal-move'){
+   const {item:x,kind}=S.mealEdit;
+   return back('Editar alimento')+title('Corrigir data ou refeição',x.name)+form('meal-move',field('Data','date','date',x.date)+select('Refeição','meal',meals,x.meal)+meta('Somente este registro será movido. A rotina de repetição permanece como está.'),'Salvar correção');
+  }
   if(p==='edit-meal'||p==='remove-meal'){show('meal-detail');return true}
   return false;
  };

@@ -254,3 +254,12 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .routine-settings .meal-switch{border-top:0;padding-top:0}
 #mfp-motion .routine-settings p{margin:0}
 #mfp-motion .danger{background:#B42318;color:white;border-radius:12px;padding:13px;font-weight:600;min-height:44px}
+
+/* CRUD audit: one catalog row per recipe, with a separate accessible detail action. */
+#mfp-motion .catalog-managed-row{display:flex;gap:4px;align-items:center;border:1px solid var(--line);background:white;border-radius:15px;padding-right:6px}
+#mfp-motion .catalog-managed-row>.list-row{border:none;min-width:0;flex:1;width:auto}
+#mfp-motion .catalog-managed-row>.trash{flex:none}
+#mfp-motion .catalog-managed-row:has([aria-pressed="true"]){border-color:var(--blue);background:#F2F6FF}
+#mfp-motion .recipe-ingredient{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
+#mfp-motion .recipe-ingredient .section-head{align-items:center;margin:0}
+#mfp-motion .recipe-ingredient .section-head strong{overflow-wrap:anywhere;min-width:0;font-size:13px}

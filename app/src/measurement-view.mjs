@@ -1,10 +1,11 @@
+import {saveBodyMeasurements,removeById,sortedPersonal} from './personal-records.mjs';
 import {BODY_PARTS,BODY_CALLOUTS,PART_BY_KEY,parseCm,formatCm,formatDeltaCm,summarizeParts,sortedMeasurements} from './measurements.mjs';
 const sideLabel={left:'Esquerdo',right:'Direito',center:'Medida'};
 const sides=p=>p.bilateral?['left','right']:['center'];
 const timestamp=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 const localTimestamp=v=>{const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 const prettyTime=v=>new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'}).format(new Date(v));
-export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,section,empty,show,toast,entries}){
+export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,section,empty,show,toast,commitPatch}){
  let dispose=null;
  S.bodySide='front';S.bodyGender='male';S.bodyPeriod=30;
  const summary=()=>summarizeParts(S.bodyMeasurements,S.bodyPeriod);
@@ -36,15 +37,17 @@ export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,se
    }
    if(p==='weight'||p==='measure-legacy'){
     // Keep original indices for edit/delete; never infer missing laterality.
-    const r=S.measurements.map((x,i)=>({x,i})).filter(({x})=>p==='weight'?x.part==='Peso':x.part!=='Peso');
-    return back('Medidas')+title(p==='weight'?'Peso':'Registros anteriores')+(p==='weight'?btn('home-panel',ic('plus')+' Registrar peso','measure-add'):'<p class="smallprint">Registros anteriores ao mapa corporal, preservados sem presumir esquerda ou direita.</p>')+r.map(({x,i})=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.part)+' · '+esc(x.value)+' '+esc(x.unit)+'</strong>'+meta(x.date)+'</span>'+btn('edit',ic('pencil'),'measurements:'+i,'trash')+btn('delete',ic('trash-2'),'measurements:'+i,'trash')+'</div>').join('')+(r.length?'':empty('Nenhum registro.'));
+    const r=sortedPersonal(S.measurements).filter(x=>p==='weight'?x.part==='Peso':x.part!=='Peso');
+    return back('Medidas')+title(p==='weight'?'Peso':'Registros anteriores')+(p==='weight'?btn('home-panel',ic('plus')+' Registrar peso','measure-add'):'<p class="smallprint">Registros anteriores ao mapa corporal, preservados sem presumir esquerda ou direita.</p>')+r.map(x=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.part)+' · '+esc(x.value)+' '+esc(x.unit)+'</strong>'+meta(x.date)+'</span>'+btn('edit',ic('pencil'),'measurements:'+x.id,'trash')+btn('delete',ic('trash-2'),'measurements:'+x.id,'trash')+'</div>').join('')+(r.length?'':empty('Nenhum registro.'));
    }
    if(p==='body-part'){
     const s=summary()[S.bodyPart],part=s.part;
     return back('Medidas')+title(part.label)+ '<div class="mfp-card"><div class="macro-grid measures-latest">'+sides(part).map(side=>{const v=value(s,side),delta=part.bilateral?s[side].deltaMm:s.deltaMm;return '<div class="macro"><span>'+sideLabel[side]+'</span><strong>'+(v?formatCm(v.value_mm)+' cm':'—')+'</strong>'+meta(delta!==null?'Variação: '+formatDeltaCm(delta):'Sem comparação')+'</div>'}).join('')+'</div>'+btn('body-record',ic('plus')+' Registrar região')+'</div>'+section('Evolução')+'<div class="mfp-card"><div class="body-controls">'+[[30,'30d'],[90,'90d'],[365,'1 ano'],[0,'Tudo']].map(([d,l])=>btn('body-period',l,d,S.bodyPeriod===d?'secondary selected-control':'secondary')).join('')+'</div>'+chart(s)+'</div>'+section('Histórico')+history(s.entries);
    }
+   if(p==='body-delete-confirm'){const x=S.bodyMeasurements.find(x=>x.id===S.bodyDelete);return back('Região')+title('Excluir medida',x?PART_BY_KEY[x.part]?.label+' · '+formatCm(x.value_mm)+' cm':'Registro')+'<div class="mfp-card">'+meta('O valor será removido do histórico e do gráfico.')+btn('body-delete-confirm','Excluir','','danger')+btn('back','Cancelar','','secondary')+'</div>';}
    if(p==='body-record'||p==='body-batch'||p==='body-edit'){
     const edit=p==='body-edit'?S.bodyMeasurements.find(x=>x.id===S.bodyEdit):null;
+    if(p==='body-edit'&&!edit)return back('Região')+title('Registro indisponível');
     const parts=p==='body-batch'?BODY_PARTS:[PART_BY_KEY[edit?.part||S.bodyPart]];
     return back(p==='body-batch'?'Medidas':'Região')+title(p==='body-batch'?'Registrar medidas':edit?'Editar medida':parts[0].label,'Preencha somente o que você mediu.')+form('body-record',field('Data e hora','measured_at','datetime-local',edit?localTimestamp(edit.measured_at):timestamp())+parts.map(part=>'<div class="measure-entry"><h3>'+esc(part.label)+'</h3><div class="'+(part.bilateral&&!edit?'field-pair':'')+'">'+(edit?[edit.side]:sides(part)).map(side=>input(part,side,edit)).join('')+'</div></div>').join('')+'<label class="field">Observação (opcional)<textarea name="note" rows="2">'+esc(edit?.note||'')+'</textarea></label>',edit?'Salvar alteração':'Registrar');
    }
@@ -56,27 +59,23 @@ export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,se
    if(a==='body-part'){S.bodyPart=v;show('body-part');return true}
    if(a==='body-period'){S.bodyPeriod=Number(v);show('body-part');return true}
    if(a==='body-batch'||a==='body-record'||a==='weight'||a==='measure-legacy'){show(a);return true}
-   if(a==='body-edit'){S.bodyEdit=v;show('body-edit');return true}
-   if(a==='body-delete'){if(confirm('Excluir esta medida?')){S.bodyMeasurements=S.bodyMeasurements.filter(x=>x.id!==v);show('body-part')}return true}
+   if(a==='body-edit'){if(!S.bodyMeasurements.some(x=>x.id===v)){toast('Registro não encontrado.');return true}S.bodyEdit=v;show('body-edit');return true}
+   if(a==='body-delete'){const row=S.bodyMeasurements.find(x=>x.id===v);if(row){S.bodyDelete=v;show('body-delete-confirm')}return true}
+   if(a==='body-delete-confirm'){try{if(commitPatch({bodyMeasurements:removeById(S.bodyMeasurements,S.bodyDelete)})){show('body-part');toast('Medida excluída.')}}catch(e){toast(e.message)}return true}
    return false;
   },
   submit(kind,F){
    if(kind!=='body-record')return false;
-   const when=new Date(F.measured_at);if(!Number.isFinite(when.getTime())||when.getTime()>Date.now()+60000){toast('Informe uma data e hora já ocorridas.');return true}
-   const edit=S.page==='body-edit'?S.bodyMeasurements.find(x=>x.id===S.bodyEdit):null;
-   const added=[];
-   for(const p of BODY_PARTS)for(const side of sides(p)){
-    const raw=F[p.key+'-'+side];if(raw===undefined||!raw.trim())continue;
-    const value_mm=parseCm(raw);if(value_mm===null){toast('Confira o valor de '+p.label+' em centímetros.');return true}
-    added.push({id:edit?.id||crypto.randomUUID(),part:p.key,side,value_mm,measured_at:when.toISOString(),note:F.note||''});
-   }
-   if(!added.length){toast('Preencha pelo menos uma medida.');return true}
-   if(edit)S.bodyMeasurements=S.bodyMeasurements.filter(x=>x.id!==edit.id);
-   S.bodyMeasurements.push(...added);show(S.page==='body-batch'?'measurements':'body-part');toast('Medidas salvas.');return true;
+   try{
+    const recordId=S.page==='body-edit'?S.bodyEdit:null,partKey=S.page==='body-record'?S.bodyPart:null;
+    const bodyMeasurements=saveBodyMeasurements(S.bodyMeasurements,F,{recordId,partKey});
+    if(commitPatch({bodyMeasurements})){show(S.page==='body-batch'?'measurements':'body-part');toast('Medidas salvas.')}
+   }catch(e){toast(e.message)}
+   return true;
   },
   back(p){
    if(['weight','measure-legacy','body-batch','body-part'].includes(p)){show('measurements');return true}
-   if(['body-record','body-edit'].includes(p)){show('body-part');return true}
+   if(['body-record','body-edit','body-delete-confirm'].includes(p)){show('body-part');return true}
    return false;
   }
  };
