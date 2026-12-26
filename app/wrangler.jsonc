@@ -1,12 +1,41 @@
 {
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "account_id": "6ca2864905349d134e36feff229ca022",
   "name": "myfitpenpal-dev",
   "compatibility_date": "2026-12-25",
   "main": "worker/index.mjs",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/*"],
     "not_found_handling": "single-page-application"
   },
-  "workers_dev": true
+  "services": [
+    {
+      "binding": "ACCOUNT_SERVICE",
+      "service": "satortenet-account-test"
+    }
+  ],
+  "vars": {
+    "ACCOUNT_URL": "https://account.satortenet.com",
+    "HUB_URL": "https://satortenet.com"
+  },
+  "workers_dev": true,
+  "env": {
+    "production": {
+      "name": "satortenet-myfitpenpal",
+      "workers_dev": false,
+      "routes": [{ "pattern": "myfitpenpal.satortenet.com", "custom_domain": true }],
+      "services": [
+        {
+          "binding": "ACCOUNT_SERVICE",
+          "service": "satortenet-account"
+        }
+      ],
+      "vars": {
+        "ACCOUNT_URL": "https://account.satortenet.com",
+        "HUB_URL": "https://satortenet.com"
+      }
+    }
+  }
 }
