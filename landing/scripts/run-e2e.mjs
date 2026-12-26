@@ -127,7 +127,15 @@ async function run() {
     assert.equal(schemas[0]['@type'], 'SoftwareApplication');
     assert.equal(schemas[1]['@type'], 'FAQPage');
 
-    // 7. Compliance check
+    // 7. Compliance + no technical jargon above footer
+    const mainText = (await page.evaluate(() => document.querySelector('main')?.innerText || '')).toLowerCase();
+    for (const jargon of ['taco', 'tbca', 'rls', 'pwa', 'json', 'nepa', 'unicamp', 'forc']) {
+      assert.equal(
+        new RegExp(`\\b${jargon}\\b`).test(mainText),
+        false,
+        `Jargão técnico visível ao usuário em <main>: ${jargon}`,
+      );
+    }
     const text = (await page.evaluate(() => document.body.innerText)).toLowerCase();
     for (const forbidden of [
       'ozempic',

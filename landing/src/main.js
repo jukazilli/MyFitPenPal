@@ -140,7 +140,7 @@ function renderSimulator() {
     const title = document.createElement('strong');
     title.textContent = food.name;
     const sub = document.createElement('span');
-    sub.textContent = `${food.src} · ${Math.round(kcal)} kcal · ${fmt(p)} g prot.`;
+    sub.textContent = `${Math.round(kcal)} kcal · ${fmt(p)} g de proteína`;
     meta.append(title, sub);
 
     const stepper = document.createElement('div');
@@ -202,7 +202,9 @@ function renderSimulator() {
   setText('sim-protein-pct', `${proteinPct}%`);
   setText(
     'sim-sources',
-    usedSources.length ? `Fontes: ${[...new Set(usedSources)].join(' · ')}` : 'Selecione um alimento para calcular',
+    usedSources.length
+      ? 'Cálculo baseado em tabelas oficiais de alimentos brasileiros.'
+      : 'Selecione um alimento para calcular.',
   );
   const bar = document.getElementById('sim-protein-bar');
   if (bar) bar.style.width = `${proteinPct}%`;
