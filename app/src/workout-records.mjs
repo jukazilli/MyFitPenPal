@@ -36,6 +36,6 @@ export function saveWorkoutHistory(workouts,id,F,series,today){
  if(!validDate(F.date)||F.date>today)throw Error('Informe uma data já ocorrida.');
  if(!series.length)throw Error('Mantenha pelo menos uma série ou exclua a sessão.');
  if(series.length>100)throw Error('Limite de registros desta sessão.');
- const saved=series.map(x=>{const exercise=str(x.exercise).slice(0,160);if(!exercise)throw Error('Informe o exercício realizado.');return {id:x.id||uuid(),exercise,...validSeries(x)}});
+ const saved=series.map(x=>{const exercise=str(x.exercise).slice(0,160);if(!exercise)throw Error('Informe o exercício realizado.');const before=old.series.find(s=>s.id===x.id);const unchanged=before?.exercise===exercise;return {...(unchanged?before:{}),id:x.id||uuid(),exercise,...validSeries(x)}});
  return replaceById(workouts,{...old,date:F.date,series:saved});
 }

@@ -12,6 +12,7 @@ import {routineUI} from './routine-view.mjs';
 import {migrateRoutine,upcomingReminders} from './routine-records.mjs';
 import {notificationController,notificationStorageKey} from './routine-notifications.mjs';
 import {recipeUI} from './recipe-views.mjs';
+import {migrateTrainingDraft} from './training.mjs';
 import {workoutUI} from './workout-view.mjs';
 import {migratePersonal,savePersonal,removeById,sortedPersonal,personalKeys,symptomNames,severityNames} from './personal-records.mjs';
 import {foods,searchFoods,getFood,calculate,totals,makeRecipe,format,positive,loadState,saveState,storageKey,persisted} from './model.mjs';
@@ -33,18 +34,13 @@ const contexts=[
 ];
 const recipeData=[];
 const foodData=foods;
-const plans=[
- {name:'Treino em casa',desc:'Exercícios sem equipamentos',icon:'house',style:'',ex:['Sentar e levantar','Elevação de braços','Mobilidade de ombros']},
- {name:'Treino na academia',desc:'Exercícios de fortalecimento',icon:'dumbbell',style:'dark',ex:['Remada na máquina','Leg press','Supino na máquina']},
- {name:'Saúde muscular',desc:'Movimento e força',icon:'activity',style:'',ex:['Sentar e levantar','Remada na máquina','Mobilidade de ombros']}
-];
 const day0=new Date();const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const today=localDate(day0);
-const S={tab:'home',page:null,dietTab:'Dieta',recipeTab:'Receitas',date:today,meal:0,selected:new Set(),search:'',context:0,chosenContexts:new Set(),source:'recipes',quickMeal:false,plan:0,exercise:0,dose:[],applicationSchedules:[],supplements:[],reminders:[],appointments:[],measurements:[],bodyMeasurements:[],mealPlanVersions:[],mealRepeatVersions:[],mealPlanExceptions:[],symptoms:[],notes:[],planned:[],consumed:[],custom:[],preferences:{},workouts:[],workoutDraft:null,returnPage:null};
+const S={tab:'home',page:null,dietTab:'Dieta',recipeTab:'Receitas',date:today,meal:0,selected:new Set(),search:'',context:0,chosenContexts:new Set(),source:'recipes',quickMeal:false,plan:0,exercise:0,dose:[],applicationSchedules:[],supplements:[],reminders:[],appointments:[],measurements:[],bodyMeasurements:[],mealPlanVersions:[],mealRepeatVersions:[],mealPlanExceptions:[],symptoms:[],notes:[],planned:[],consumed:[],custom:[],preferences:{},workouts:[],trainingRoutines:[],workoutDraft:null,returnPage:null};
 Object.assign(S,loadState(localStorage));
 const stateJSON=()=>JSON.stringify(Object.fromEntries(persisted.map(k=>[k,S[k]])));
 let baseline=stateJSON(), storedBaseline=localStorage.getItem(storageKey);
-Object.assign(S,migrateRoutine(S),migratePersonal(S));
+Object.assign(S,migrateRoutine(S),migratePersonal(S),{workoutDraft:migrateTrainingDraft(S.workoutDraft)});
 function persist(){try{
  const next=stateJSON();if(next===baseline)return true;
  if(localStorage.getItem(storageKey)!==storedBaseline)throw Error('Há mudanças em outra aba.');
@@ -77,7 +73,7 @@ const notificationControl=notificationController({state:S,agenda:()=>routine.age
 const routine=routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty,dateFormat,show,go,render,toast,persist,notificationControl});
 function refreshBell(){const button=root.querySelector('.mfp-top [data-value=notifications]'),count=routine.agenda().due.length;if(button){button.querySelector('.notice-count').textContent=count>99?'99+':String(count);button.querySelector('.notice-count').hidden=!count;button.setAttribute('aria-label',count?'Notificações, '+count+' pendente(s)':'Notificações');}}
 const recipeView=recipeUI({S,esc,ic,btn,back,title,meta,field,form,section,empty,show,go,toast,commitPatch,resetSelection});
-const workoutView=workoutUI({S,plans,today,esc,ic,btn,back,title,meta,row,field,form,section,empty,show,go,toast,commitPatch});
+const workoutView=workoutUI({S,today,root,render,esc,ic,btn,back,title,meta,row,field,form,section,empty,show,go,toast,commitPatch});
 const bodyUI=measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,section,empty,show,toast,commitPatch});
 function render(){
  bodyUI.dispose();
@@ -92,7 +88,7 @@ function render(){
  main.innerHTML='<section class="screen">'+html+'</section>';
  persist();
  refreshIcons();
- bodyUI.mount();
+ bodyUI.mount();workoutView.mount();
  refreshBell();notificationControl.tick();
 }
 function home(){
@@ -326,5 +322,6 @@ function refreshAgenda(){
  notificationControl.tick();
 }
 window.setInterval(refreshAgenda,15000);
+window.setInterval(()=>workoutView.tick(),1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAgenda()});
 })();

@@ -130,25 +130,30 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Excluir',exact=True).click()
  assert not state()['notes']
  print('appointment, symptoms, notes CRUD, validation and history')
- nav('exercise');page.locator('[data-action=plan][data-value="0"]').click()
- page.get_by_role('button',name='Registrar minha sessão').click()
- page.get_by_role('button',name='Finalizar',exact=True).click()
- assert 'Conclua pelo menos' in page.locator('.mfp-toast').inner_text()
- page.get_by_role('textbox',name='Repetições da série 1').fill('5')
- page.get_by_role('button',name='Concluir série 1').click()
- page.get_by_role('button',name='Adicionar série').click()
- assert page.get_by_role('textbox',name='Repetições da série 2').count()==1
- page.wait_for_timeout(350)
+ nav('exercise');page.locator('[data-action=workout-group][data-value=home]').click()
+ page.locator('[data-action=workout-training]').first.click()
+ page.get_by_role('button',name='Iniciar treino').click()
+ page.get_by_role('button',name='Ações',exact=True).click()
+ page.get_by_role('button',name='Finalizar treino').click()
+ assert 'Conclua pelo menos' in page.locator('.workout-error').inner_text()
+ page.locator('.workout-dialog [data-action=workout-close]').click()
+ page.get_by_role('textbox',name='Repetições da série 1').first.fill('5')
+ page.locator('[data-action=workout-check]').first.click()
+ page.get_by_role('button',name='Adicionar série').first.click()
+ assert page.get_by_role('textbox',name='Repetições da série 3').count()==1
  page.screenshot(path='mfp-crud-workout.png',full_page=True)
- nav('home');nav('exercise');page.locator('[data-action=plan][data-value="1"]').click()
- assert page.get_by_role('button',name='Registrar minha sessão').count()==0
+ nav('home');nav('exercise');page.locator('[data-action=workout-group][data-value=gym]').click()
+ page.locator('[data-action=workout-training]').first.click()
+ assert page.get_by_role('button',name='Iniciar treino').count()==0
  page.get_by_role('button',name='Retomar treino',exact=False).click()
- assert 'Treino em casa' in page.locator('.subheading').inner_text()
+ assert 'Sentar e levantar' in page.locator('main').inner_text()
  page.reload(wait_until='networkidle');nav('exercise')
  page.get_by_role('button',name='Retomar treino',exact=False).click()
- assert page.get_by_role('textbox',name='Repetições da série 1').input_value()=='5'
- page.get_by_role('button',name='Finalizar',exact=True).click()
- assert state()['workouts'][0]['name']=='Treino em casa'
+ assert page.get_by_role('textbox',name='Repetições da série 1').first.input_value()=='5'
+ page.get_by_role('button',name='Ações',exact=True).click()
+ page.get_by_role('button',name='Finalizar treino').click()
+ page.get_by_role('button',name='Salvar sessão').click()
+ assert state()['workouts'][0]['name']=='Treino A'
  assert state()['workouts'][0]['series'][0]['reps']=='5'
  assert state()['workoutDraft'] is None
  page.get_by_role('button',name='Editar sessão').click()
@@ -164,10 +169,12 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Excluir sessão').click()
  page.get_by_role('button',name='Excluir',exact=True).click()
  assert not state()['workouts']
- page.locator('[data-action=plan][data-value="1"]').click()
- page.get_by_role('button',name='Registrar minha sessão').click()
+ nav('exercise');page.locator('[data-action=workout-group][data-value=gym]').click()
+ page.locator('[data-action=workout-training]').first.click()
+ page.get_by_role('button',name='Iniciar treino').click()
+ page.get_by_role('button',name='Ações',exact=True).click()
+ page.get_by_role('button',name='Cancelar treino').click()
  page.get_by_role('button',name='Descartar sessão').click()
- page.get_by_role('button',name='Descartar',exact=True).click()
  assert state()['workoutDraft'] is None
  print('workout draft persistence, no cross-plan mixing, history editing and intentional discard')
  # Concurrent localStorage change must block write and preserve editor, not silently overwrite.
