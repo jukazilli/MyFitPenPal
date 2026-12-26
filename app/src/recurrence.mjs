@@ -78,7 +78,10 @@ export function recurringForDate(versions,exceptions,consumed,date){
 export function upsertException(exceptions,item,kind,qty){
  if(!item.planRef||!['skip','resize'].includes(kind))throw Error('Alteração inválida.');
  if(kind==='resize'&&!positive(qty))throw Error('Quantidade inválida.');
- return [...exceptions.filter(e=>e.occurrenceId!==item.planRef.occurrenceId),{...item.planRef,kind,...(kind==='resize'?{qty:positive(qty)}:{})}]
+ const prior=exceptions.find(e=>e.occurrenceId===item.planRef.occurrenceId);
+ // A temporary removal must not erase a previous one-day quantity adjustment.
+ const restoreQty=prior?.kind==='resize'?prior.qty:prior?.restoreQty;
+ return [...exceptions.filter(e=>e.occurrenceId!==item.planRef.occurrenceId),{...item.planRef,kind,...(kind==='resize'?{qty:positive(qty)}:positive(restoreQty)?{restoreQty:positive(restoreQty)}:{})}]
 }
 
 // Repeat the selected day's meals as a plan, never as future consumption.

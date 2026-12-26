@@ -50,7 +50,7 @@ export function mealEffective(state,{meal,today,sourceDate}){
 function sameSlots(a,b){
  return weekdays.every(d=>{const x=diffVersions({items:a[d],days:[]},{items:b[d],days:[]});return !x.added.length&&!x.removed.length&&!x.modified.length&&!x.moved.length});
 }
-export function reviseMeal(state,{meal,today,sourceDate,items,days,mode='add'}){
+export function reviseMeal(state,{meal,today,sourceDate,items,days,mode='add',preserveRetained=false}){
  if(!validMeal(meal)||!['add','replace','remove'].includes(mode))throw Error('Refeição inválida.');
  const selected=[...new Set(days.map(Number))].sort((a,b)=>a-b);
  if(selected.some(d=>!weekdays.includes(d)))throw Error('Dias de repetição inválidos.');
@@ -65,7 +65,10 @@ export function reviseMeal(state,{meal,today,sourceDate,items,days,mode='add'}){
   if(keep)continue;
   // Only matching foods in this meal/weekday change. Other meals and foods survive.
   after[d]=after[d].filter(x=>!keys.has(identity(x)));
-  if(mode!=='remove'&&selected.includes(d))after[d]=normalizeItems([...after[d],...normalized]);
+  if(mode!=='remove'&&selected.includes(d)){
+   const replacements=normalized.map(x=>preserveRetained?(before[d].find(i=>identity(i)===identity(x))||x):x);
+   after[d]=normalizeItems([...after[d],...replacements]);
+  }
  }
  if(sameSlots(before,after))return {versions:state.mealRepeatVersions,version:null,effective,noop:true};
  const version={id:crypto.randomUUID(),meal,revision:(latest?.revision||0)+1,effective,slots:after,previousId:latest?.id||versionForDate(state.mealPlanVersions,effective)?.id||null};
@@ -86,17 +89,23 @@ export function registerMeal(state,{date,today,meal,items,consumed,repeat,days=[
  if(!selected.length||selected.some(x=>x.meal!==meal))throw Error('Selecione pelo menos um alimento.');
  let planned=[...state.planned],actual=[...state.consumed],exceptions=[...state.mealPlanExceptions],versions=state.mealRepeatVersions;
  const occurrences=projectMeals(state.mealPlanVersions,versions,exceptions,actual,date);
+ // Ignoring skips reveals the underlying occurrence identity. Re-adding a
+ // skipped food restores/consumes that occurrence, never creates a second row.
+ const all=projectMeals(state.mealPlanVersions,versions,exceptions.filter(x=>x.kind!=='skip'),actual,date);
  for(const item of selected){
   const matches=planned.filter(x=>x.date===date&&identity(x)===identity(item));
-  const recurring=occurrences.find(x=>identity(x)===identity(item));
-  if(matches.length>1||(matches.length&&recurring))throw Error('Há registros planejados duplicados. Revise a refeição antes de salvar.');
+  const active=occurrences.find(x=>identity(x)===identity(item));
+  const recurring=active||all.find(x=>identity(x)===identity(item));
+  if(matches.length>1||(matches.length&&active))throw Error('Há registros planejados duplicados. Revise a refeição antes de salvar.');
   const existing=matches[0],entry={...item,id:existing?.id||crypto.randomUUID(),date};
   if(consumed){
    if(existing)planned=planned.filter(x=>x.id!==existing.id);
+   if(recurring&&!active)exceptions=upsertException(exceptions,recurring,'resize',item.qty);
    actual.push({...entry,...(recurring?{planRef:recurring.planRef}:{})});
   }else if(recurring){
-   // One occurrence is resized rather than duplicated; future rules only change if requested.
-   exceptions=upsertException(exceptions,recurring,'resize',item.qty);
+   if(existing)planned=planned.filter(x=>x.id!==existing.id);
+   // No duplicate and no unnecessary override when quantity is unchanged.
+   if(!active||Number(active.qty)!==Number(item.qty))exceptions=upsertException(exceptions,recurring,'resize',item.qty);
   }else if(existing){
    planned=planned.map(x=>x.id===existing.id?entry:x);
   }else planned.push(entry);
@@ -109,15 +118,53 @@ export function registerMeal(state,{date,today,meal,items,consumed,repeat,days=[
  return {planned,consumed:actual,mealPlanExceptions:exceptions,mealRepeatVersions:versions,revision,effective};
 }
 
-export function editMealOccurrence(state,{item,today,qty,remove=false,alsoFuture=false,days=[]}){
- const current=projectMeals(state.mealPlanVersions,state.mealRepeatVersions,state.mealPlanExceptions,state.consumed,item.date).find(x=>x.id===item.id);
+// All entry types use the same mutation path. The current occurrence is
+// explicitly edited/deleted, and the future revision is entirely optional.
+export function updateMealItem(state,{kind,item,today,qty,remove=false,alsoFuture=false,repeat=true,days=[]}){
+ if(!validDate(today)||!validDate(item?.date)||!['planned','consumed','occurrence'].includes(kind))throw Error('Registro inválido.');
+ let planned=state.planned,actual=state.consumed,exceptions=state.mealPlanExceptions,versions=state.mealRepeatVersions;
+ const current=kind==='occurrence'
+  ?projectMeals(state.mealPlanVersions,versions,exceptions,actual,item.date).find(x=>x.id===item.id)
+  :(kind==='planned'?planned:actual).find(x=>x.id===item.id&&x.date===item.date&&x.meal===item.meal&&identity(x)===identity(item));
  if(!current)throw Error('O registro já foi alterado.');
  const next=remove?current:resizeItem(current,qty);
- const exceptions=upsertException(state.mealPlanExceptions,current,remove?'skip':'resize',qty);
- let versions=state.mealRepeatVersions,effective=null;
- if(alsoFuture){
-  const r=reviseMeal({...state,mealPlanExceptions:exceptions},{meal:current.meal,today,sourceDate:current.date,items:[snapshotItem(next)],days,mode:remove?'remove':'replace'});
-  versions=r.versions;effective=r.effective;
+ const changed=!remove&&Number(next.qty)!==Number(current.qty);
+ if(kind==='occurrence'){
+  if(remove||changed)exceptions=upsertException(exceptions,current,remove?'skip':'resize',qty);
+ }else if(kind==='planned'){
+  if(remove)planned=planned.filter(x=>x.id!==current.id);
+  else if(changed)planned=planned.map(x=>x.id===current.id?next:x);
+ }else{
+  if(remove){
+   actual=actual.filter(x=>x.id!==current.id);
+   // Deleting a linked consumed occurrence deletes the item on that date,
+   // rather than making it silently reappear in Planned. Restore is explicit.
+   if(current.planRef&&!actual.some(x=>x.planRef?.occurrenceId===current.planRef.occurrenceId)){
+    const projected=projectMeals(state.mealPlanVersions,versions,exceptions,actual,current.date).find(x=>x.planRef.occurrenceId===current.planRef.occurrenceId);
+    if(projected)exceptions=upsertException(exceptions,projected,'skip');
+   }
+  }else if(changed)actual=actual.map(x=>x.id===current.id?next:x);
  }
- return {mealPlanExceptions:exceptions,mealRepeatVersions:versions,effective};
+ let effective=null,revision=null;
+ if(alsoFuture){
+  const ending=remove||!repeat;
+  const r=reviseMeal({...state,planned,consumed:actual,mealPlanExceptions:exceptions},{meal:current.meal,today,sourceDate:current.date,items:[snapshotItem(next)],days,mode:ending?'remove':'replace',preserveRetained:!changed});
+  versions=r.versions;effective=r.effective;revision=r.version;
+ }
+ return {planned,consumed:actual,mealPlanExceptions:exceptions,mealRepeatVersions:versions,effective,revision};
+}
+
+// Compatibility for the previous domain entry point and its regression tests.
+export function editMealOccurrence(state,options){return updateMealItem(state,{...options,kind:'occurrence'})}
+
+export function restoreMealOccurrence(state,item){
+ const skipped=state.mealPlanExceptions.find(e=>e.occurrenceId===item.planRef?.occurrenceId&&e.kind==='skip');
+ if(!skipped)throw Error('O alimento não está mais removido.');
+ const exceptions=state.mealPlanExceptions.filter(e=>e.occurrenceId!==skipped.occurrenceId);
+ const occurrence=projectMeals(state.mealPlanVersions,state.mealRepeatVersions,exceptions,state.consumed,item.date).find(x=>x.planRef.occurrenceId===skipped.occurrenceId);
+ if(!occurrence)throw Error('Esta ocorrência já foi alterada.');
+ // Old versions could leave a manual planned row while an occurrence was
+ // skipped. Refuse to create an invisible duplicate on restoration.
+ if(state.planned.some(x=>x.date===item.date&&identity(x)===identity(occurrence)))throw Error('Já existe este alimento planejado neste dia. Edite ou remova o registro antes de restaurar.');
+ return skipped.restoreQty?upsertException(exceptions,occurrence,'resize',skipped.restoreQty):exceptions;
 }

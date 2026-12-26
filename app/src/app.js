@@ -6,7 +6,7 @@ import './style.css';
 import {createIcons,Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Coffee,CookingPot,Droplets,Dumbbell,HeartPulse,House,Info,Pencil,Play,Plus,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils} from 'lucide';
 const lucideIcons={Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Coffee,CookingPot,Droplets,Dumbbell,HeartPulse,House,Info,Pencil,Play,Plus,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils};
 import {planUI,toggleField,weekField,setDisclosure,selectedDays} from './plan-view.mjs';
-import {registerMeal,mealEffective,identity} from './meal-repeat.mjs';
+import {registerMeal,mealEffective,identity,restoreMealOccurrence} from './meal-repeat.mjs';
 import {measurementsUI} from './measurement-view.mjs';
 import {foods,searchFoods,getFood,calculate,totals,makeRecipe,format,positive,loadState,saveState,storageKey,persisted} from './model.mjs';
 
@@ -149,14 +149,12 @@ function detail(p){
  if(['dose','symptoms','notes'].includes(kind))content+='<label class="field">Anotação<textarea name="note" rows="3">'+esc(x.note||'')+'</textarea></label>';
  return back('Voltar')+title('Editar registro')+form('edit-record',content,'Salvar alterações');
  }
- if(p==='edit-meal'){
- const {kind,i}=S.edit,x=S[kind][i];return back('Refeição')+title(x.name)+form('edit-meal',field('Quantidade ('+x.unit+')','qty','number',x.qty),'Salvar quantidade');
- }
+
  if(p==='recipe-detail'){const r=S.custom[S.recipeDetail];return back('Receitas')+title(r.name)+ '<div class="mfp-card recipe-detail"><h2>Ingredientes</h2>'+r.ingredients.map(i=>'<p>'+esc(getFood(i.id)?.name)+' · '+format(i.grams)+' g</p>').join('')+'<h2>Preparo</h2><p>'+esc(r.method||'Sem instruções registradas')+'</p><p class="meta">Rendimento: '+format(r.yield)+' porção(ões) · '+format(r.nutrition.energy_kcal/r.yield,0)+' kcal/porção</p></div>'+btn('delete-recipe','Excluir receita','','secondary');}
  if(p==='pilot')return back('Receitas')+title('Panqueca de banana e aveia','Ficha piloto CM01 · não validada para publicação')+'<div class="mfp-card recipe-detail"><h2>Ingredientes do lote de teste</h2><p>80 g banana prata sem casca<br>50 g ovo sem casca<br>20 g aveia em flocos</p><h2>Preparo em teste</h2><p>Amassar a banana, misturar com ovo e aveia e cozinhar em frigideira antiaderente até o ovo estar totalmente cozido. Rendimento e necessidade de untar ainda não medidos.</p><p class="meta">Estimativa do lote: '+format(totals([182,489,7].map((id,i)=>({nutrition:calculate(getFood('a'+id),[80,50,20][i])}))).energy_kcal,1)+' kcal. Não é uma porção recomendada. Contém ovo; verificar glúten no rótulo da aveia.</p><p class="meta">Fonte de técnica: Alece, p.14. Valores do catálogo TACO. Consulta e teste documental RD04-C.</p></div>';
  if(p==='picker')return recipes(true);
  if(p==='meal-detail'){
- const items=(kind)=>S[kind].map((x,i)=>({x,i})).filter(({x})=>x.date===S.date&&x.meal===S.meal).map(({x,i})=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(x.qty?format(Number(x.qty))+' '+x.unit+' · '+format(x.nutrition.energy_kcal,0)+' kcal':'Sem quantidade')+'</span><button class="trash" data-action="edit-meal" data-value="'+kind+':'+i+'" aria-label="Editar quantidade">'+ic('pencil')+'</button>'+(kind==='planned'?'<button class="trash" data-action="consume-planned" data-value="'+i+'" aria-label="Registrar como consumido">'+ic('check')+'</button>':'')+'<button class="trash" data-action="delete" data-value="'+kind+':'+i+'" aria-label="Remover item">'+ic('trash-2')+'</button></div>').join('')||empty('Nenhum item.');
+ const items=(kind)=>S[kind].map((x,i)=>({x,i})).filter(({x})=>x.date===S.date&&x.meal===S.meal).map(({x,i})=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(x.qty?format(Number(x.qty))+' '+x.unit+' · '+format(x.nutrition.energy_kcal,0)+' kcal':'Sem quantidade')+(planUIInstance.hasRepeat(x)?'<span class="tag">Recorrente</span>':'')+'</span><button class="trash" data-action="edit-meal" data-value="'+kind+':'+i+'" aria-label="Editar quantidade">'+ic('pencil')+'</button>'+(kind==='planned'?'<button class="trash" data-action="consume-planned" data-value="'+i+'" aria-label="Registrar como consumido">'+ic('check')+'</button>':'')+'<button class="trash" data-action="delete-meal" data-value="'+kind+':'+i+'" aria-label="Remover item">'+ic('trash-2')+'</button></div>').join('')||empty('Nenhum item.');
  const rec=planUIInstance.forDate(S.date).filter(x=>x.meal===S.meal);
  const recurringRows=rec.map(x=>'<div class="list-row recurring-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta(format(x.qty)+' '+x.unit+' · '+format(x.nutrition.energy_kcal,0)+' kcal')+'<span class="tag">Recorrente</span></span><button type="button" class="trash" data-action="plan-occurrence-edit" data-value="'+esc(x.id)+'" aria-label="Editar repetição">'+ic('pencil')+'</button><button type="button" class="trash" data-action="plan-occurrence-consume" data-value="'+esc(x.id)+'" aria-label="Registrar recorrente como consumido">'+ic('check')+'</button><button type="button" class="trash" data-action="plan-occurrence-skip" data-value="'+esc(x.id)+'" aria-label="Remover alimento repetido">'+ic('trash-2')+'</button></div>').join('');
  return back('Dieta')+title(meals[S.meal],dateLabel(S.date))+section('Planejado')+recurringRows+(rec.length&&!S.planned.some(x=>x.date===S.date&&x.meal===S.meal)?'':items('planned'))+planUIInstance.skipped(S.date).filter(x=>x.meal===S.meal).map(x=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.name)+'</strong>'+meta('Removido neste dia')+'</span>'+btn('plan-occurrence-restore','Restaurar',x.id,'action-text')+'</div>').join('')+section('Consumido')+items('consumed')+btn('open-picker',ic('plus')+' Adicionar alimento ou receita')+'<p class="smallprint">Marque como consumido somente o que realmente registrou.</p>';
@@ -203,7 +201,6 @@ function returnBack(){
  const p=S.page;
  if(planUIInstance.back(p)||bodyUI.back(p))return;
  if(p==='edit-record')show(S.edit.kind==='notes'?'care':S.edit.kind);
- else if(p==='edit-meal')show('meal-detail');
  else if(p==='pilot'||p==='recipe-detail')go('recipes');
  else if(p==='picker'){resetSelection();show('meal-detail');}
  else if(p==='meal-detail'){go('diet');}
@@ -225,12 +222,13 @@ root.addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-action]');if(!b||!root.contains(b))return;
  const a=b.dataset.action,v=b.dataset.value;
  if(planUIInstance.action(a,v)||bodyUI.action(a,v))return;
- if(a==='plan-occurrence-restore'){const x=planUIInstance.skipped(S.date).find(i=>i.id===v);if(x){const old=S.mealPlanExceptions;S.mealPlanExceptions=S.mealPlanExceptions.filter(e=>e.occurrenceId!==x.planRef.occurrenceId);if(!persist()){S.mealPlanExceptions=old;return}render();toast('Item restaurado neste dia.')}return;}
+ if(a==='plan-occurrence-restore'){const x=planUIInstance.skipped(S.date).find(i=>i.id===v);if(x){try{const old=S.mealPlanExceptions;S.mealPlanExceptions=restoreMealOccurrence(S,x);if(!persist()){S.mealPlanExceptions=old;return}render();toast('Item restaurado neste dia.')}catch(e){toast(e.message)}}return;}
  if(a==='plan-occurrence-consume'||a==='plan-occurrence-edit'||a==='plan-occurrence-skip'){
   const x=planUIInstance.forDate(S.date).find(i=>i.id===v);if(!x)return;
-  if(a==='plan-occurrence-edit'){S.planOccurrence=x;show('plan-occurrence-edit');return}
-  if(a==='plan-occurrence-skip'){S.planOccurrence=x;show('plan-occurrence-remove');return}
+  if(a==='plan-occurrence-edit'){planUIInstance.openRecord('occurrence',x);return}
+  if(a==='plan-occurrence-skip'){planUIInstance.openRecord('occurrence',x,true);return}
   if(S.date>today){toast('Registre apenas consumo já realizado.');return}
+  if(S.planned.some(i=>i.date===S.date&&identity(i)===identity(x))){toast('Já existe um registro avulso deste alimento. Remova-o antes de consumir a repetição.');return}
   const old=S.consumed;S.consumed=[...old,{...x,id:crypto.randomUUID()}];if(!persist()){S.consumed=old;return}render();toast('Consumo registrado.');return
  }
  if(a==='nav'){resetSelection();go(v);}
@@ -260,12 +258,13 @@ root.addEventListener('click',ev=>{
  else if(a==='series'){if(!S.done.has(v)&&!positive(S.seriesValues[v]?.reps)){toast('Informe as repetições realizadas.');return;}S.done.has(v)?S.done.delete(v):S.done.add(v);render();}
  else if(a==='workout-finish'){S.workouts.push({name:plans[S.plan].name,date:today,series:[...S.done].map(k=>({exercise:plans[S.plan].ex[Number(k.split(':')[1])],...S.seriesValues[k]}))});S.active=false;show('workout-summary');}
  else if(a==='video-info'){toast('Vídeo em curadoria; sem mídia validada nesta versão.');}
- else if(a==='consume-planned'){if(S.date>today){toast('Registre apenas consumo já realizado.');return;}let [item]=S.planned.splice(+v,1);if(item){S.consumed.push(item);render();toast('Consumo registrado.');}}
+ else if(a==='consume-planned'){if(S.date>today){toast('Registre apenas consumo já realizado.');return;}const item=S.planned[+v];if(item){if(planUIInstance.forDate(item.date).some(x=>identity(x)===identity(item))){toast('Este alimento também está na repetição. Remova o registro avulso antes de consumir.');return}const p=S.planned,c=S.consumed;S.planned=p.filter((x,i)=>i!==+v);S.consumed=[...c,item];if(!persist()){S.planned=p;S.consumed=c;return;}render();toast('Consumo registrado.');}}
  else if(a==='care-content'){S.careTopic=v;show('care-content');}
  else if(['privacy','about','install'].includes(a))show(a);
  else if(a==='install-native'){if(installPrompt){installPrompt.prompt();installPrompt=null}else toast('Use o menu do navegador para instalar.');}
  else if(a==='export'){const data=Object.fromEntries(persisted.map(k=>[k,S[k]]));const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='MyFitPenPal-registros.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- else if(a==='edit'||a==='edit-meal'){const [kind,i]=v.split(':');S.edit={kind,i:Number(i)};show(a==='edit'?'edit-record':'edit-meal');}
+ else if(a==='edit-meal'||a==='delete-meal'){const [kind,i]=v.split(':');const x=S[kind]?.[+i];if(x)planUIInstance.openRecord(kind,x,a==='delete-meal');}
+ else if(a==='edit'){const [kind,i]=v.split(':');S.edit={kind,i:Number(i)};show('edit-record');}
  else if(a==='delete'){if(!confirm('Remover este registro?'))return;const [k,i]=v.split(':');if(persisted.includes(k))S[k].splice(+i,1);render();toast('Registro removido.');}
  else if(a==='clear-demo'){if(!confirm('Apagar todos os registros deste aparelho? Esta ação não pode ser desfeita.'))return;persisted.forEach(k=>S[k]=[]);S.active=false;S.done.clear();S.seriesValues={};resetSelection();render();toast('Registros apagados.');}
 });
@@ -305,7 +304,7 @@ root.addEventListener('submit',ev=>{
  if(k==='dose'&&(F.date>today||(F.date===today&&F.time>new Date().toTimeString().slice(0,5)))){toast('Registre apenas aplicações já realizadas.');return;}
  S[k][i]=x;show(k==='notes'?'care':k);
  }
- else if(kind==='edit-meal'){const {kind:k,i}=S.edit,x=S[k][i],q=positive(F.qty);if(!q){toast('Informe uma quantidade válida.');return;}S[k][i]={...x,qty:q,nutrition:Object.fromEntries(Object.entries(x.nutrition).map(([key,value])=>[key,value*q/x.qty]))};show('meal-detail');}
+
  else if(kind==='dose'){if(F.date>today||(F.date===today&&F.time>new Date().toTimeString().slice(0,5))){toast('Registre somente aplicações já realizadas.');return;}S.dose.push(F);go('home');}
  else if(kind==='reminder'){S.reminders.push({type:['Aplicação','Consulta','Hidratação','Outro'][+F.type],date:F.date,time:F.time});show('reminders');}
  else if(kind==='appointment'){S.appointments.push(F);show('appointments');}

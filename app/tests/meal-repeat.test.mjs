@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {registerMeal,projectMeals,reviseMeal,mealEffective,editMealOccurrence,daysForItem} from '../src/meal-repeat.mjs';
+import {registerMeal,projectMeals,reviseMeal,mealEffective,editMealOccurrence,daysForItem,updateMealItem,restoreMealOccurrence} from '../src/meal-repeat.mjs';
 import {publishVersion,upsertException} from '../src/recurrence.mjs';
 const today='2026-12-26',sunday='2026-12-27',monday='2026-12-28',tuesday='2026-12-29',wednesday='2026-12-30';
 const rice={id:'r',sourceId:'a3',name:'Arroz',meal:2,qty:100,unit:'g',nutrition:{energy_kcal:128,protein_g:2.5,carbs_g:28.1,fat_g:.2}};
@@ -76,4 +76,91 @@ test('Consumption replaces corresponding planned entry or occurrence, not a seco
  s=register(s,[rice],{consumed:true});assert.equal(s.planned.length,0);assert.equal(s.consumed.length,1);
  const onMonday=registerMeal(s,{date:monday,today:monday,meal:2,items:[rice],consumed:true,repeat:false});
  s={...s,...onMonday};assert.equal(projection(s,monday).length,0);assert.equal(s.consumed.length,2);assert(s.consumed[1].planRef);
+});
+
+const update=(s,kind,item,opts={})=>({...s,...updateMealItem(s,{kind,item,today,qty:item.qty,...opts})});
+test('Enable, end and re-enable repetition from existing planned or consumed entries without a new source row',()=>{
+ for(const kind of ['planned','consumed']){
+  let s=register(clean(),[rice,beans],{consumed:kind==='consumed'});
+  const source=s[kind].find(x=>x.sourceId===rice.sourceId);
+  s=update(s,kind,source,{alsoFuture:true,days:[1,2,3]});
+  assert.equal(s[kind].length,2);
+  assert.equal(projection(s,monday).length,1);
+  assert.equal(projection(s,monday)[0].sourceId,rice.sourceId);
+  s=update(s,kind,source,{qty:75});
+  assert.equal(s[kind].find(x=>x.id===source.id).qty,75);
+  assert.equal(projection(s,monday)[0].qty,100);
+  assert.equal(s.mealRepeatVersions.length,1);
+  s=update(s,kind,s[kind].find(x=>x.id===source.id),{alsoFuture:true,repeat:false});
+  assert.equal(projection(s,monday).length,0);
+  assert.equal(s[kind].length,2);
+  s=update(s,kind,s[kind].find(x=>x.id===source.id),{alsoFuture:true,days:[1]});
+  assert.equal(projection(s,monday)[0].qty,75);
+  assert.equal(projection(s,monday).length,1);
+  assert.equal(projection(s,tuesday).length,0);
+  assert.equal(s[kind].length,2);
+ }
+});
+test('Changing weekdays alone preserves retained portions and other source IDs and meals; unchanged rule is a no-op',()=>{
+ let s=register(clean(),[rice,beans],{repeat:true,days:[1,2]});
+ s=register(s,[{...rice,qty:200,nutrition:{energy_kcal:256,protein_g:5,carbs_g:56.2,fat_g:.4}}],{repeat:true,days:[2]});
+ const sameNameOther={...rice,id:'r2',sourceId:'other'};
+ s=register(s,[sameNameOther],{repeat:true,days:[1,2]});
+ s=register(s,[{...rice,meal:0}],{repeat:true,days:[1,2]});
+ let source=s.planned.find(x=>x.sourceId===rice.sourceId&&x.meal===2);
+ const count=s.mealRepeatVersions.length;
+ s=update(s,'planned',source,{alsoFuture:true,days:[1,2]});
+ assert.equal(s.mealRepeatVersions.length,count);
+ s=update(s,'planned',source,{alsoFuture:true,days:[1,2,3]});
+ assert.equal(projection(s,monday).find(x=>x.sourceId===rice.sourceId&&x.meal===2).qty,100);
+ assert.equal(projection(s,tuesday).find(x=>x.sourceId===rice.sourceId&&x.meal===2).qty,200);
+ assert.equal(projection(s,wednesday).filter(x=>x.sourceId===rice.sourceId).length,1);
+ s=update(s,'planned',source,{remove:true,alsoFuture:true});
+ assert.equal(s.planned.some(x=>x.id===source.id),false);
+ assert.equal(projection(s,monday).filter(x=>x.sourceId===rice.sourceId&&x.meal===2).length,0);
+ assert.equal(projection(s,monday).length,3);
+});
+test('Deleting consumed recurring occurrence does not quietly restore planned food; restore is explicit',()=>{
+ let s=register(clean(),[rice,beans],{repeat:true,days:[1,2,3]});
+ let occurrence=projection(s,monday).find(x=>x.sourceId===rice.sourceId);
+ s=update(s,'occurrence',occurrence,{qty:75});
+ occurrence=projection(s,monday).find(x=>x.sourceId===rice.sourceId);
+ s.consumed=[{...occurrence,id:'actual'}];
+ s=update(s,'consumed',s.consumed[0],{remove:true});
+ assert.equal(s.consumed.length,0);
+ assert.equal(projection(s,monday).some(x=>x.sourceId===rice.sourceId),false);
+ assert.equal(projection(s,tuesday).find(x=>x.sourceId===rice.sourceId).qty,100);
+ s.mealPlanExceptions=restoreMealOccurrence(s,occurrence);
+ assert.equal(projection(s,monday).find(x=>x.sourceId===rice.sourceId).qty,75);
+ assert.equal(s.consumed.length,0);
+});
+test('Re-adding skipped items restores the occurrence, and restore preserves the previous quantity',()=>{
+ let s=register(clean(),[rice],{repeat:true,days:[1,2]});
+ let item=projection(s,monday)[0];
+ s=update(s,'occurrence',item,{qty:75});
+ item=projection(s,monday)[0];
+ s=update(s,'occurrence',item,{remove:true});
+ assert.equal(projection(s,monday).length,0);
+ assert.equal(s.mealPlanExceptions[0].restoreQty,75);
+ s.mealPlanExceptions=restoreMealOccurrence(s,item);
+ assert.equal(projection(s,monday)[0].qty,75);
+ item=projection(s,monday)[0];
+ s=update(s,'occurrence',item,{remove:true});
+ const legacy={...s,planned:[...s.planned,{...rice,date:monday,id:'legacy-duplicate'}]};
+ assert.throws(()=>restoreMealOccurrence(legacy,item),/Já existe/);
+ s=register(legacy,[rice],{date:monday});
+ assert.equal(s.planned.filter(x=>x.date===monday).length,0);
+ assert.equal(projection(s,monday).length,1);
+ assert.equal(projection(s,monday)[0].qty,100);
+ s=update(s,'occurrence',projection(s,monday)[0],{remove:true});
+ s={...s,...registerMeal(s,{date:monday,today:monday,meal:2,items:[rice],consumed:true,repeat:false})};
+ assert.equal(projection(s,monday).length,0);
+ assert.equal(s.consumed.filter(x=>x.date===monday).length,1);
+ assert(s.consumed.at(-1).planRef);
+});
+test('Removing only a source entry leaves the future rule and unrelated items intact',()=>{
+ let s=register(clean(),[rice,beans],{repeat:true,days:[1,2]});
+ s=update(s,'planned',s.planned.find(x=>x.sourceId===rice.sourceId),{remove:true});
+ assert.equal(s.planned.length,1);
+ assert.equal(projection(s,monday).length,2);
 });
