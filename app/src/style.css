@@ -223,3 +223,17 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .repeat-save{min-height:44px}
 #mfp-motion .repeat-inline-action{min-height:32px;text-align:left;padding:3px 0}
 #mfp-motion .repeat-history{font-size:11px;font-weight:500;color:var(--muted)}
+
+/* Registro único: native controls with progressive disclosure and mobile targets. */
+#mfp-motion .meal-switch{display:flex;align-items:center;justify-content:space-between;min-height:49px;gap:12px;font-size:13px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:4px;cursor:pointer}
+#mfp-motion .switch-control{display:inline-grid;place-items:center;position:relative;min-width:48px;min-height:44px}
+#mfp-motion .switch-control>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#mfp-motion .switch-control>input:checked+.repeat-track{background:var(--blue)}
+#mfp-motion .switch-control>input:checked+.repeat-track>span{transform:translateX(18px)}
+#mfp-motion .switch-control>input:focus-visible+.repeat-track{outline:2px solid var(--blue);outline-offset:3px}
+#mfp-motion .meal-disclosure{display:flex;flex-direction:column;gap:8px}
+#mfp-motion .meal-disclosure[hidden],#mfp-motion #planned-date-label[hidden]{display:none!important}
+#mfp-motion .meal-week .weekday{cursor:pointer}
+#mfp-motion .meal-week .weekday span{font-weight:600;white-space:nowrap}
+#mfp-motion .meal-week .weekday input:disabled+span{opacity:.65}
+#mfp-motion #planned-date-label{margin-top:-10px}

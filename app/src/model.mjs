@@ -20,6 +20,6 @@ export function makeRecipe(name,ingredients,yieldCount,method=''){
 }
 export const format=(n,digits=1)=>new Intl.NumberFormat('pt-BR',{maximumFractionDigits:digits}).format(n);
 export const storageKey='myfitpenpal:v1';
-export const persisted=['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom','workouts','bodyMeasurements','mealPlanVersions','mealPlanExceptions'];
+export const persisted=['dose','reminders','appointments','measurements','symptoms','notes','planned','consumed','custom','workouts','bodyMeasurements','mealPlanVersions','mealRepeatVersions','mealPlanExceptions'];
 export function loadState(storage){try{const data=JSON.parse(storage.getItem(storageKey)||'{}');return Object.fromEntries(persisted.filter(k=>Array.isArray(data[k])).map(k=>[k,data[k]]))}catch{return{}}}
 export function saveState(storage,state){storage.setItem(storageKey,JSON.stringify(Object.fromEntries(persisted.map(k=>[k,state[k]]))))}
