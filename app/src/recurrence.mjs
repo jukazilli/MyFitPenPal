@@ -80,3 +80,18 @@ export function upsertException(exceptions,item,kind,qty){
  if(kind==='resize'&&!positive(qty))throw Error('Quantidade inválida.');
  return [...exceptions.filter(e=>e.occurrenceId!==item.planRef.occurrenceId),{...item.planRef,kind,...(kind==='resize'?{qty:positive(qty)}:{})}]
 }
+
+// Repeat the selected day's meals as a plan, never as future consumption.
+// A projected occurrence already registered as consumed is excluded by recurringForDate.
+export function snapshotDay({versions,exceptions,consumed,planned,date}){
+ return normalizeItems([...planned.filter(x=>x.date===date),...consumed.filter(x=>x.date===date),...recurringForDate(versions,exceptions,consumed,date)])
+}
+
+// Choose a future start which does not overwrite a selected source day, a scheduled
+// revision or any already-recorded future exception/manual meal.
+export function repeatEffective({today,sourceDate=null,previous=null,protectedDates=[]}){
+ let effective=nextDate(sourceDate&&sourceDate>today?sourceDate:today);
+ if(previous?.effective>effective)effective=previous.effective;
+ for(const date of protectedDates)if(validDate(date)&&date>=effective)effective=nextDate(date);
+ return effective;
+}

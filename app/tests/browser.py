@@ -58,36 +58,68 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Dieta',exact=True).click()
  assert '229 kcal' in page.locator('.large-number').inner_text()
  print('meal edits recalculate; planned item excluded from consumed totals')
- # Save current planned food as recurring; confirm a correction for same upcoming date.
- page.get_by_role('button',name='Criar plano',exact=True).click()
- page.get_by_role('button',name='Revisar alterações').click()
- page.get_by_text('Adicionados · 1',exact=True).wait_for()
- page.get_by_role('button',name='Confirmar revisão').click()
- page.get_by_role('button',name='Revisar plano',exact=True).click()
- page.locator('[name=qty-0]').fill('150')
- page.get_by_role('button',name='Revisar alterações').click()
- page.get_by_text('Alterados · 1',exact=True).wait_for()
- page.get_by_role('button',name='Confirmar revisão').click()
+ # Repeat the selected day's planned AND consumed meals, directly on the Diet screen.
+ switch=page.get_by_role('switch',name='Repetir outros dias')
+ assert switch.get_attribute('aria-checked')=='false'
+ assert page.locator('.repeat-day').count()==0
+ assert page.get_by_text('Plano recorrente',exact=True).count()==0
+ page.screenshot(path='mfp-repeat-off.png')
+ switch.click()
+ assert page.locator('.repeat-day').count()==7
+ assert page.get_by_role('button',name='Salvar repetição').is_disabled()
+ for day in range(1,8):
+  page.locator(f'[data-action=repeat-day][data-value="{day}"]').click()
+ page.screenshot(path='mfp-repeat-on.png')
+ page.get_by_role('button',name='Salvar repetição').click()
+ assert switch.get_attribute('aria-checked')=='true'
+ assert '229 kcal' in page.locator('.large-number').inner_text()
+ # Deliberately edit today's planned rice, then reuse today's composition.
  page.locator('button[data-action=meal][data-value="0"]').click()
- assert '150 g' in page.locator('.recurring-row').inner_text()
- page.get_by_role('button',name='Ajustar somente neste dia').click()
+ page.locator('[data-action=edit-meal][data-value^="planned:"]').click()
+ page.locator('[name=qty]').fill('150')
+ page.get_by_role('button',name='Salvar quantidade').click()
+ page.get_by_role('button',name='Dieta',exact=True).click()
+ page.get_by_role('button',name='Usar refeições deste dia').click()
+ page.get_by_role('button',name='Salvar repetição').click()
+ page.locator('button[data-action=date][data-value="1"]').click()
+ assert '0 kcal' in page.locator('.large-number').inner_text()
+ page.locator('button[data-action=meal][data-value="0"]').click()
+ rice=page.locator('.recurring-row').filter(has_text='Arroz')
+ assert '150 g' in rice.inner_text()
+ assert page.locator('.recurring-row').filter(has_text='Panqueca teste').count()==1
+ rice.get_by_role('button',name='Ajustar somente neste dia').click()
  page.locator('[name=qty]').fill('75')
  page.get_by_role('button',name='Salvar apenas neste dia').click()
- assert '75 g' in page.locator('.recurring-row').inner_text()
- page.get_by_role('button',name='Remover somente neste dia').click()
+ assert '75 g' in rice.inner_text()
+ rice.get_by_role('button',name='Remover somente neste dia').click()
  page.get_by_role('button',name='Restaurar').click()
- assert '150 g' in page.locator('.recurring-row').inner_text()
- page.get_by_role('button',name='Registrar recorrente como consumido').click()
+ assert '150 g' in rice.inner_text()
+ rice.get_by_role('button',name='Registrar recorrente como consumido').click()
  assert 'Registre apenas consumo já realizado' in page.locator('.mfp-toast').inner_text()
  page.get_by_role('button',name='Dieta',exact=True).click()
  page.locator('button[data-action=date][data-value="1"]').click()
  page.locator('button[data-action=meal][data-value="0"]').click()
- assert '150 g' in page.locator('.recurring-row').inner_text()
- print('recurring plan, correction, daily adjustment, skip, restore, future consumption block ok')
+ assert '150 g' in rice.inner_text()
+ print('inline repeat: both source types, revision, daily adjustment, skip/restore and future consumption block ok')
  page.get_by_role('button',name='Dieta',exact=True).click()
  page.locator('button[data-action=date][data-value="-1"]').click()
  page.locator('button[data-action=date][data-value="-1"]').click()
  assert '229 kcal' in page.locator('.large-number').inner_text()
+ switch.click()
+ assert switch.get_attribute('aria-checked')=='false'
+ switch.click()
+ page.get_by_role('button',name='Salvar repetição').click()
+ assert switch.get_attribute('aria-checked')=='true'
+ # Remove one weekday without changing the composition; keep the current-day diary.
+ page.locator('[data-action=repeat-day][data-value="3"]').click()
+ page.get_by_role('button',name='Salvar repetição').click()
+ assert page.locator('[data-action=repeat-day][data-value="3"]').get_attribute('aria-pressed')=='false'
+ page.reload(wait_until='networkidle')
+ page.locator('nav [data-value=diet]').click()
+ assert switch.get_attribute('aria-checked')=='true'
+ assert page.locator('[data-action=repeat-day][data-value="3"]').get_attribute('aria-pressed')=='false'
+ assert '229 kcal' in page.locator('.large-number').inner_text()
+ print('pause/resume, weekday edit and persistent selection ok')
  page.locator('nav [data-value=home]').click()
  page.get_by_role('button',name='Registrar aplicação').click()
  page.locator('[name=date]').fill('2026-01-01')

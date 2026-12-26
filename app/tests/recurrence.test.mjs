@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publishVersion, recurringForDate, upsertException, normalizeItems, resizeItem, diffVersions} from '../src/recurrence.mjs';
+import {publishVersion, recurringForDate, upsertException, normalizeItems, resizeItem, diffVersions,snapshotDay,repeatEffective} from '../src/recurrence.mjs';
 const rice={id:'row-rice',sourceId:'a3',name:'Arroz cozido',meal:2,qty:100,unit:'g',nutrition:{energy_kcal:128,protein_g:2.5,carbs_g:28.1,fat_g:.2}};
 const raw={...rice,id:'row-raw',sourceId:'a4',name:'Arroz cru'};
 const days=[1,2,3,4,5,6,7],today='2026-12-25';
@@ -51,4 +51,22 @@ test('Legacy identities cannot accidentally merge same names; invalid nutrition 
  const legacy={...rice,sourceId:undefined};
  assert.equal(normalizeItems([legacy,rice]).length,2);
  assert.throws(()=>publish([], [{...rice,nutrition:{}}]),/Composição/);
+});
+
+test('Repeat this day copies planned and consumed meals without double-counting projected consumption',()=>{
+ const v=publish([], [rice,raw]).versions;
+ const date='2026-12-26',p=recurringForDate(v,[],[],date);
+ const consumed=[{...p.find(x=>x.sourceId==='a3'),id:'consumed-rice'}];
+ const planned=[{...raw,id:'additional',sourceId:'other',date},{...rice,id:'other-day',date:'2026-12-27'}];
+ const items=snapshotDay({versions:v,exceptions:[],consumed,planned,date});
+ assert.equal(items.length,3);
+ assert.equal(items.find(x=>x.sourceId==='a3').qty,100);
+ assert(items.every(x=>!x.date&&!x.planRef));
+ const skipped=upsertException([],p.find(x=>x.sourceId==='a4'),'skip');
+ assert.equal(snapshotDay({versions:v,exceptions:skipped,consumed,planned,date}).length,2);
+});
+test('Inline repeat picks a future-safe date, including future source days and protected exceptions',()=>{
+ assert.equal(repeatEffective({today,sourceDate:today}),'2026-12-26');
+ assert.equal(repeatEffective({today,sourceDate:'2026-12-28'}),'2026-12-29');
+ assert.equal(repeatEffective({today,previous:{effective:'2026-12-31'},protectedDates:['2027-01-02','2026-12-30','2027-01-01']}),'2027-01-03');
 });

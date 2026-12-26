@@ -105,7 +105,7 @@ function diet(){
  const n=totals(entries);
  html+='<div class="mfp-card"><div class="section-head"><h2>Resumo nutricional</h2><span class="tag">Consumido</span></div><span class="large-number">'+format(n.energy_kcal,0)+' kcal</span><span class="meta">Estimativa dos alimentos registrados, sem meta automática.</span><div class="macro-grid">'+[['Proteínas','protein_g'],['Carboidratos','carbs_g'],['Gorduras','fat_g']].map(([k,p])=>'<div class="macro"><span>'+k+'</span><strong>'+format(n[p])+' g</strong></div>').join('')+'</div></div>';
 
- html+=planUIInstance.dietCard();
+ html+=planUIInstance.repeatControl();
  html+=section('Refeições',btn('diet-tab','Sugestões','Sugestões','action-text'))+'<div class="meal-list">'+meals.map((m,i)=>{let e=entries.filter(x=>x.meal===i),p=planned.filter(x=>x.meal===i);return row('utensils',m,e.length?e.map(x=>x.name).join(', '):p.length?p.length+' item(ns) planejado(s)':'Adicionar alimento ou receita','meal',i,ic('plus'));}).join('')+'</div>';
  return html;
 }
@@ -131,7 +131,7 @@ function exercise(){
  return title('Exercícios','Escolha uma categoria')+plans.map((p,i)=>'<button class="exercise-card '+(i<2?'photo-card':'')+' '+p.style+' cursor-interaction" data-action="plan" data-value="'+i+'">'+(i<2?'<img src="/editorial/'+(i===0?'home-workout':'gym')+'.webp" alt="">':'')+'<div class="text-group"><strong>'+esc(p.name)+'</strong><span class="meta">'+esc(p.desc)+'</span><span class="meta">Ver exercícios '+ic('chevron-right')+'</span></div>'+(i<2?'':'<span class="exercise-symbol">'+ic(p.icon)+'</span>')+'</button>').join('')+(S.active?btn('workout-resume','Retomar treino','','secondary'):'')+section('Histórico de sessões')+entries(S.workouts,'workouts')+'<p class="smallprint">Categorias de registro; planos e vídeos em curadoria. Utilize os exercícios orientados ao seu caso.</p>';
 }
 function settings(){
- return title('Configurações')+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Agenda local · sem push nesta versão','home-panel','reminders')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão de desenvolvimento','about');
+ return title('Configurações')+row('smartphone','Instalar aplicativo','Adicionar à tela inicial','install')+row('calendar-clock','Lembretes','Agenda local · sem push nesta versão','home-panel','reminders')+(S.mealPlanVersions.length?row('calendar-days','Histórico das repetições','Consultar revisões da alimentação','plan-history'):'')+row('shield-check','Privacidade','Dados e controle','privacy')+row('info','Sobre o MyFitPenPal','Versão de desenvolvimento','about');
 }
 const editable=['dose','reminders','appointments','measurements','symptoms','notes'];
 const editButton=(kind,i)=>editable.includes(kind)?'<button class="trash" type="button" data-action="edit" data-value="'+kind+':'+i+'" aria-label="Editar">'+ic('pencil')+'</button>':'';

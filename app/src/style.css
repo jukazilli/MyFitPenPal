@@ -207,3 +207,19 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .chart-legend i{width:9px;height:9px;border-radius:50%}
 @media(max-width:360px){#mfp-motion .body-controls button{font-size:10px;padding:7px 4px}#mfp-motion .recurring-row{gap:5px;padding:9px 6px}#mfp-motion .recurring-row .trash{min-width:40px;width:40px}#mfp-motion .week-grid{gap:2px}}
 #mfp-motion .food-editorial,#mfp-motion .food-editorial .editorial-copy{min-height:118px}
+
+/* Dieta: control on demand, replacing the full recurrence card. */
+#mfp-motion .repeat-panel{padding:0 12px;background:white;border:1px solid var(--line);border-radius:15px}
+#mfp-motion .repeat-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;gap:12px;padding:6px 0;font-size:13px;font-weight:600;text-align:left}
+#mfp-motion .repeat-track{width:44px;height:26px;flex:0 0 44px;display:flex;align-items:center;border-radius:15px;background:#C7D2E1;padding:3px;transition:background .15s}
+#mfp-motion .repeat-track>span{width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 4px #1020382a;transform:translateX(0);transition:transform .15s}
+#mfp-motion .repeat-toggle[aria-checked=true] .repeat-track{background:var(--blue)}
+#mfp-motion .repeat-toggle[aria-checked=true] .repeat-track>span{transform:translateX(18px)}
+#mfp-motion .repeat-toggle:active{transform:none}
+#mfp-motion .repeat-options{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding:10px 0 12px}
+#mfp-motion .repeat-options[hidden]{display:none}
+#mfp-motion .repeat-day{display:grid;place-items:center;border:1px solid var(--field-line);background:var(--field-bg);border-radius:10px;padding:4px 0;font-size:11px;font-weight:600;min-height:44px;text-align:center;color:var(--muted)}
+#mfp-motion .repeat-day[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+#mfp-motion .repeat-save{min-height:44px}
+#mfp-motion .repeat-inline-action{min-height:32px;text-align:left;padding:3px 0}
+#mfp-motion .repeat-history{font-size:11px;font-weight:500;color:var(--muted)}

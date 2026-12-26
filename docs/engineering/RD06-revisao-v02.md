@@ -24,3 +24,10 @@ Data: 25/12/2026. Escopo: prévia de desenvolvimento com dados fictícios, não 
 - A prévia mantém registros locais, sem autenticação/sincronização; não é apropriada para dados reais. Atualização de dia com app aberto atravessando meia-noite requer reabrir. No Neon, criar transação com chave única por ocorrência, controle de versão otimista e snapshots/escopo por usuário; não alterar DB nesta rodada.
 - Sugestões de saúde, receitas oficiais, planos de exercícios e vídeos continuam em curadoria; não prescrever dieta, calorias, doses ou exercício. A V0.2 não introduz conteúdo clínico.
 - Testes node: 17 casos; browser Chromium com 390x844: receitas, diário, recorrência e revisão, ajuste pontual, remoção/restauração, proteção de registros futuros, medidas, notas, sessão, persistência e offline; verificar também Safari/iPhone e Chrome/Android reais antes de lançar.
+
+### Ajuste de UX: repetição diretamente no diário
+- O card "Plano recorrente" e o CTA "Criar plano" saíram da tela de Dieta. O controle "Repetir outros dias" aparece abaixo do resumo nutricional, com dias Seg–Dom exibidos apenas quando ligado. Seleção explícita + "Salvar repetição"; após salvar, o botão desaparece até a próxima mudança. 
+- Para a primeira repetição, a origem é a composição da data aberta (planejado, consumo realizado e ocorrências que ainda não foram consumidas), com aviso de que a cópia será planejamento, não consumo. Não repete datas passadas e não duplica uma ocorrência já consumida.
+- Para uma repetição existente, mudar os dias conserva a composição. Se a data aberta tem composição diferente, "Usar refeições deste dia" permite substituição explícita com confirmação das diferenças. Desligar pausa a rotina mediante confirmação; ligar novamente permite retomar dias anteriores.
+- Reutiliza as versões imutáveis, o cálculo de quantidades e as proteções de vigência. Se houver refeições/ajustes futuros já registrados, o início é calculado depois da última data protegida e mostrado antes de salvar.
+- O histórico de versões está em Configurações. O armazenamento local e a revisão exclusivamente futura permanecem.
