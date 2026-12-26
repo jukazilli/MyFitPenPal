@@ -200,7 +200,10 @@ export const foodCatalog = [
  [593,"Gergelim, semente","Castanhas e sementes","raw",583.547,21.165,21.618,50.433],
  [594,"Linhaça, semente","Castanhas e sementes","raw",495.096,14.084,43.312,32.253],
  [597,"Noz, crua","Castanhas e sementes","raw",620.06,13.971,18.364,59.36],
- [601,"Ovo mexido sem óleo","Ovos","prepared",146,12.2,2.3,9.77]
+ [601,"Ovo mexido sem óleo","Ovos","prepared",146,12.2,2.3,9.77],
+ [602,"Tapioca, sem manteiga, sem recheio","Cereais e pães","prepared",289,0.36,71.9,0],
+ [603,"Leite, de vaca, integral, fluido (UHT)","Leites e derivados","packaged",65,2.35,7.16,3.04],
+ [604,"Leite, de vaca, desnatado, fluido (UHT)","Leites e derivados","packaged",38,2.98,5.95,0.36]
 ].map(([id,name,category,preparation,energy_kcal,protein_g,carbs_g,fat_g])=>({
  id,name,category,preparation,energy_kcal,protein_g,carbs_g,fat_g
 }));
@@ -210,6 +213,13 @@ const eggUnit = new Set([488,489]);
 export function catalogMeasures(id) {
  return eggUnit.has(id)?['g','serving','unit']:['g','serving'];
 }
+
+const tbcaSources = {
+ 601: 'TBCA BRC0065J',
+ 602: 'TBCA BRC0906B',
+ 603: 'TBCA BRC0044G',
+ 604: 'TBCA BRC0070G',
+};
 
 export function catalogFood(id,measure) {
  const food = byId.get(id);
@@ -225,14 +235,28 @@ export function catalogFood(id,measure) {
   preparation:food.preparation,
   basis_unit:measure,
   basis_quantity:measure==='g'?100:1,
-  source:(id===601?'TBCA BRC0065J':'TACO 4ª ed. nº '+id)+(measure==='unit'?'; unidade de referência de 50 g':''),
+  source:(tbcaSources[id] || ('TACO 4ª ed. nº '+id))+(measure==='unit'?'; unidade de referência de 50 g':''),
   ...amounts
  };
 }
 
 const searchKey = value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+const searchSynonyms = [
+ [/\bmussarela\b/g, 'mozarela'],
+ [/\bgoma\s+de\s+tapioca\b/g, 'tapioca'],
+ [/\biogurt\b/g, 'iogurte'],
+ [/\bleite\s+liquido\b/g, 'leite fluido'],
+];
+function normalizeSearchQuery(value) {
+ let key = searchKey(value).trim();
+ for (const [pattern, replacement] of searchSynonyms) {
+  key = key.replace(pattern, replacement);
+ }
+ return key;
+}
 export function searchFoodCatalog(query,category='') {
- const words=searchKey(query).trim().split(/\s+/);
+ const normalized = normalizeSearchQuery(query);
+ const words=normalized?normalized.split(/\s+/):[];
  return foodCatalog.filter(food=>(!category||food.category===category)&&words.every(word=>searchKey(food.name).includes(word)));
 }
 

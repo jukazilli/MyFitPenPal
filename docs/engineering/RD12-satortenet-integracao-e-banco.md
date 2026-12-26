@@ -64,7 +64,7 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **Guia de instalação PWA** em `Configurações → Instalar aplicativo`, com detecção de plataforma (`standalone`, `iOS`, `Android`), passo a passo numerado e card de instalação nativa.
 - **Curadoria editorial protegida (`app/src/editorial-recipes.mjs` + `docs/discovery/RD04D-pipeline-curadoria-cm01-cm10.md`):** gate `getPublishedEditorialRecipes()` retorna `[]` até teste físico de cozinha e revisão profissional; auditoria TACO identificou lacunas de `goma de tapioca` (`CM02`/`CM06`) e `leite de vaca` fluido (`CM08`/`CM09`), além da grafia `mozarela` (`#463`).
 - **Qualidade e acessibilidade:** `72/72` testes unitários + E2E Playwright/Axe (`app/scripts/run-e2e.mjs`) sem overflow em `320px`/`360px` e zero violações críticas/sérias de contraste/ARIA após ajustes em `.blue-soft .meta`, `.tabs button[aria-selected="false"]` e `aria-label` dos botões de data.
-- **Worker `satortenet-myfitpenpal`:** versão `441c04d0-86e2-4a27-aae7-7468d4b0550d` (`https://myfitpenpal.satortenet.com/`).
+- **Worker `satortenet-myfitpenpal`:** versão `f414840a-5e6d-4179-a1c3-8bad3f0483be` (`https://myfitpenpal.satortenet.com/`).
 
 ### Onda 3 — Kiwify Multi-Oferta (365 dias) e Downloads Privados (`7venbox@09f6178`)
 - **Banco central (`7venbox`):** migration `013_digital_downloads_and_offers.sql` (`digital_products` e `user_digital_entitlements` com `FORCE ROW LEVEL SECURITY`) aplicada em `staging`, `test` e `production` (`6/6 PASS` RLS em cada ambiente).
@@ -75,15 +75,18 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **Workers publicados (`7venbox`):** `satortenet-account` (`2b915208-50bc-43d3-bbef-a7b6f1f1f414`) e `satortenet-painel` (`4a14deb1-9245-4bd7-bbef-a7b6f1f1f414`).
 
 ### Onda 4 — Landing Page Pública e Kit Meta/Muse (`landing/` + `docs/commercial/`)
-- **Página de vendas independente (`c:\projetos\MyFitPenPal\landing`):** build Vite + Worker Cloudflare com assets reais mobile (`390×844` @2x em `public/screens/`), Poppins local, SEO técnico (`robots.txt`, `sitemap.xml`, JSON-LD) e copy transparente sem promessas clínicas e sem pixels no app autenticado.
+- **Página de vendas independente (`c:\projetos\MyFitPenPal\landing`):** build Vite + Worker Cloudflare com assets reais mobile (`390×844` @2x em `public/screens/`), Poppins local, SEO técnico (`canonical`, `og:url`, `robots.txt`, `sitemap.xml`, JSON-LD) e copy transparente sem promessas clínicas e sem pixels no app autenticado.
 - **E2E da LP (`landing/scripts/run-e2e.mjs`):** PASS (imagens OK, JSON-LD OK, compliance OK, zero overflow em `320/360/1280px`, zero violações Axe severas).
-- **Prévia publicada (`workers.dev`):** `https://myfitpenpal-lp.smkahrun01.workers.dev` (versão `b3d31dcb-4d66-4dcb-894d-c66db53467bd`) — `/`, `/api/v1/health`, `/robots.txt` e `/sitemap.xml` respondendo `HTTP 200`.
-- **Subdomínio definitivo:** pendente de escolha pelo proprietário em **3º nível** (`*.satortenet.com`, ex.: `fit.satortenet.com`), pois o SSL Universal gratuito da Cloudflare não cobre 4º nível (`*.myfitpenpal.satortenet.com`).
+- **Domínio definitivo publicado:** `https://sellmyfitpenpal.satortenet.com/` (custom domain, `workers_dev: false`, versão `f638a446-f567-4a96-bd15-92b9793d4009`).
 - **Kit comercial:** `docs/commercial/KIT-COMERCIAL-META-MUSE.md` com ficha da Kiwify, URL do webhook, exemplo de `KIWIFY_PRODUCT_MAP`, 4 roteiros A/B/C/D para o Muse (Meta), checklist de conformidade e texto de instalação PWA para pós-compra.
+
+### Curadoria GLP-1 e Expansão TBCA (`RD04-E` + `migration 004`)
+- **Catálogo expandido (`200` → `203` alimentos):** `app/db/004_catalog_tbca_glp1.sql` (`TBCA BRC0906B` tapioca, `BRC0044G` leite integral UHT e `BRC0070G` leite desnatado UHT) + sinônimos de busca (`mussarela`, `goma de tapioca`, `iogurt`, `leite liquido`). Aplicado no Neon produção com `6/6 PASS` RLS (`rows=203`).
+- **10/10 fichas GLP-1 (`app/src/editorial-recipes.mjs`):** `CM01`–`CM10` completas com cálculos TACO/TBCA reais, foco em rotina de usuários de canetas emagrecedoras (baixo volume, prioridade proteica, odor suave, fibras e opções frias/líquidas/portáteis) e trava `draft_test` preservada.
+- **PDF de revisão e dossiê:** `docs/commercial/rascunho-revisao-10-cafes-da-manha-glp1.pdf` (`220 KB`, gerado via `app/scripts/generate-editorial-pdf.mjs`) e `docs/discovery/RD04E-curadoria-glp1-cm01-cm10.md`.
 
 ## 5. Pendências exclusivas do proprietário
 
 1. Cadastrar o produto na Kiwify (`R$ 24,90`, pagamento único, acesso anual), configurar `KIWIFY_WEBHOOK_SECRET` (e `KIWIFY_PRODUCT_MAP` / URL de checkout).
-2. Aprovar o subdomínio final de 3º nível em `*.satortenet.com` para apontar o Worker `myfitpenpal-lp`.
-3. Incluir no catálogo TACO os itens ausentes (`goma de tapioca`, `leite de vaca` fluido), testar/revisar fisicamente as receitas `CM01`–`CM10` e subir os PDFs finais revisados em `satortenet-downloads-prod`.
-4. Executar testes manuais ponta a ponta e validar com usuários reais antes do piloto de mídia paga (Meta/Muse).
+2. Executar teste físico em cozinha, fotos próprias e revisão/assinatura CRN das 10 fichas `CM01`–`CM10`, regerar o PDF final sem selo de rascunho e subir em `satortenet-downloads-prod`.
+3. Executar testes manuais ponta a ponta e validar com usuários reais antes do piloto de mídia paga (Meta/Muse).
