@@ -57,7 +57,6 @@ async function run() {
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(400);
 
-    // 1. Force scroll through page so lazy images & reveal animations settle cleanly
     await page.evaluate(async () => {
       document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
       document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
@@ -75,12 +74,15 @@ async function run() {
       );
     });
 
-    // Save desktop screenshots for visual audit
     fs.mkdirSync(SCRATCH_DIR, { recursive: true });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v2-hero-desktop.png'), fullPage: false });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v2-desktop.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-hero-desktop.png'), fullPage: false });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-desktop.png'), fullPage: true });
+    await page.locator('#preco .monolith').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-offer.png'), fullPage: false });
+    await page.evaluate(() => window.scrollTo(0, 0));
 
-    // 2. Check all images loaded
+    // 1. Images
     const imgStatus = await page.evaluate(() =>
       [...document.querySelectorAll('img')].map((img) => ({
         src: img.getAttribute('src'),
@@ -88,35 +90,34 @@ async function run() {
         width: img.naturalWidth,
       })),
     );
-    assert.ok(imgStatus.length >= 6, 'Esperado screenshots + imagem editorial');
+    assert.ok(imgStatus.length >= 6, 'Esperado screenshots + imagem editorial WebP');
     for (const img of imgStatus) {
       assert.ok(img.complete && img.width > 0, `Imagem quebrada: ${img.src}`);
     }
 
-    // 3. Verify checkout links point to official Kiwify URL
+    // 2. Checkout links
     const checkoutLinks = await page.locator('a[href="https://pay.kiwify.com.br/Ebt41AG"]').count();
-    assert.ok(checkoutLinks >= 3, `Esperado >=3 links de checkout Kiwify, achados: ${checkoutLinks}`);
+    assert.ok(checkoutLinks >= 4, `Esperado >=4 links de checkout Kiwify, achados: ${checkoutLinks}`);
 
-    // 4. Interactive checks: Hero phone switcher
-    await page.getByRole('tab', { name: 'Diário TACO' }).click();
+    // 3. Hero tabs
+    await page.getByRole('tab', { name: 'Diário' }).click();
     await page.waitForTimeout(220);
-    const swappedSrc = await page.locator('#hero-screen-img').getAttribute('src');
-    assert.equal(swappedSrc, '/screens/diet.png', 'Troca de tela no Hero falhou');
+    assert.equal(await page.locator('#hero-screen-img').getAttribute('src'), '/screens/diet.png');
 
-    // 5. Interactive checks: TACO live simulator preset + stepper
-    await page.getByRole('button', { name: 'Tapioca de frango' }).click();
+    // 4. TACO live simulator
+    await page.getByRole('button', { name: 'Tapioca' }).click();
     const kcalBefore = Number(await page.locator('#sim-total-kcal').innerText());
     assert.ok(kcalBefore >= 240 && kcalBefore <= 260, `Esperado ~248 kcal na tapioca, recebido ${kcalBefore}`);
-    await page.locator('.lp-step-btn').nth(1).click(); // +10g
+    await page.locator('.step-btn').nth(1).click(); // +10g
     const kcalAfter = Number(await page.locator('#sim-total-kcal').innerText());
     assert.ok(kcalAfter > kcalBefore, `Esperado kcal aumentar após +10g (${kcalBefore} -> ${kcalAfter})`);
 
-    // 6. Interactive checks: PWA platform switcher
+    // 5. PWA tabs
     await page.getByRole('tab', { name: 'Android (Chrome)' }).click();
     assert.equal(await page.locator('#pwa-android').isVisible(), true);
     assert.equal(await page.locator('#pwa-ios').isVisible(), false);
 
-    // 7. JSON-LD schemas
+    // 6. JSON-LD schemas
     const schemas = await page.evaluate(() =>
       [...document.querySelectorAll('script[type="application/ld+json"]')].map((el) =>
         JSON.parse(el.textContent || '{}'),
@@ -126,7 +127,7 @@ async function run() {
     assert.equal(schemas[0]['@type'], 'SoftwareApplication');
     assert.equal(schemas[1]['@type'], 'FAQPage');
 
-    // 8. Compliance check: zero forbidden claims / brand drug names / em-dash
+    // 7. Compliance check
     const text = (await page.evaluate(() => document.body.innerText)).toLowerCase();
     for (const forbidden of [
       'ozempic',
@@ -142,22 +143,22 @@ async function run() {
       assert.equal(text.includes(forbidden), false, `Termo proibido encontrado: ${forbidden}`);
     }
 
-    // 9. Responsive overflow check across breakpoints
+    // 8. Responsive overflow across breakpoints
     for (const width of [1440, 1280, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(120);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
-      assert.equal(overflow, false, `Overflow horizontal na LP em ${width}px`);
+      assert.equal(overflow, false, `Overflow horizontal na LP v3 em ${width}px`);
     }
 
-    // Save mobile screenshots for visual audit (390x844)
+    // Mobile screenshots
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v2-hero-mobile.png'), fullPage: false });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v2-mobile.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-hero-mobile.png'), fullPage: false });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-mobile.png'), fullPage: true });
 
     // Axe WCAG 2.2 AA check (mobile + desktop)
     const mobResults = await new AxeBuilder({ page })
@@ -169,7 +170,7 @@ async function run() {
     assert.equal(
       mobSevere.length,
       0,
-      `Violações Axe mobile: ${mobSevere.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.html?.slice(0, 80)})`).join(' | ')}`,
+      `Violações Axe mobile: ${mobSevere.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.html?.slice(0, 100)})`).join(' | ')}`,
     );
 
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -183,12 +184,12 @@ async function run() {
     assert.equal(
       deskSevere.length,
       0,
-      `Violações Axe desktop: ${deskSevere.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.html?.slice(0, 80)})`).join(' | ')}`,
+      `Violações Axe desktop: ${deskSevere.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.html?.slice(0, 100)})`).join(' | ')}`,
     );
 
     assert.equal(errors.length, 0, `Page errors: ${errors.join(' | ')}`);
     console.log(
-      `LP V2 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, simulador TACO (${kcalBefore}->${kcalAfter} kcal) OK, hero tabs OK, PWA tabs OK, 0 overflow (320-1440px), 0 Axe severe violations.`,
+      `LP V3 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, simulador TACO (${kcalBefore}->${kcalAfter} kcal) OK, hero tabs OK, PWA tabs OK, 0 overflow (320-1440px), 0 Axe severe violations.`,
     );
   } finally {
     if (browser) await browser.close();

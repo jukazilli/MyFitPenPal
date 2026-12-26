@@ -1,3 +1,4 @@
+import '@fontsource/poppins/latin-300.css';
 import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
@@ -70,17 +71,16 @@ try {
 
 // 2. Hero interactive phone screen switcher
 const heroImg = document.getElementById('hero-screen-img');
-const heroCaption = document.getElementById('hero-screen-caption');
-const deviceTabs = [...document.querySelectorAll('.lp-device-tab')];
-deviceTabs.forEach((btn) => {
+const screenTabs = [...document.querySelectorAll('.screen-tab')];
+screenTabs.forEach((btn) => {
   btn.addEventListener('click', () => {
-    deviceTabs.forEach((b) => {
+    screenTabs.forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', String(active));
     });
     if (heroImg) {
-      heroImg.style.opacity = '0.35';
+      heroImg.style.opacity = '0.3';
       const nextSrc = btn.dataset.screen || '/screens/home.png';
       const nextAlt = btn.dataset.alt || '';
       window.setTimeout(() => {
@@ -89,14 +89,6 @@ deviceTabs.forEach((btn) => {
         heroImg.style.opacity = '1';
       }, 90);
     }
-    if (heroCaption) {
-      heroCaption.innerHTML = '';
-      const strong = document.createElement('strong');
-      strong.textContent = btn.dataset.title || '';
-      const span = document.createElement('span');
-      span.textContent = btn.dataset.desc || '';
-      heroCaption.append(strong, span);
-    }
   });
 });
 
@@ -104,7 +96,7 @@ deviceTabs.forEach((btn) => {
 let mealItems = PRESETS.panqueca.map((item) => ({ ...item }));
 const simList = document.getElementById('sim-ingredients');
 const simChips = document.getElementById('sim-add-chips');
-const presetButtons = [...document.querySelectorAll('.lp-preset')];
+const presetButtons = [...document.querySelectorAll('.preset')];
 
 function renderSimulator() {
   if (!simList) return;
@@ -119,7 +111,7 @@ function renderSimulator() {
 
   if (mealItems.length === 0) {
     const empty = document.createElement('div');
-    empty.className = 'lp-sim__empty';
+    empty.className = 'sim__empty';
     empty.textContent = 'Sua refeição está vazia. Escolha uma combinação acima ou adicione um alimento abaixo.';
     simList.appendChild(empty);
   }
@@ -141,10 +133,10 @@ function renderSimulator() {
     usedSources.push(food.src);
 
     const row = document.createElement('div');
-    row.className = 'lp-sim-item';
+    row.className = 'sim-row';
 
     const meta = document.createElement('div');
-    meta.className = 'lp-sim-item__meta';
+    meta.className = 'sim-row__meta';
     const title = document.createElement('strong');
     title.textContent = food.name;
     const sub = document.createElement('span');
@@ -152,10 +144,10 @@ function renderSimulator() {
     meta.append(title, sub);
 
     const stepper = document.createElement('div');
-    stepper.className = 'lp-sim-item__stepper';
+    stepper.className = 'stepper';
     const minus = document.createElement('button');
     minus.type = 'button';
-    minus.className = 'lp-step-btn';
+    minus.className = 'step-btn';
     minus.textContent = '−';
     minus.setAttribute('aria-label', `Diminuir 10 gramas de ${food.name}`);
     minus.addEventListener('click', () => {
@@ -168,12 +160,12 @@ function renderSimulator() {
     });
 
     const val = document.createElement('span');
-    val.className = 'lp-step-val';
+    val.className = 'step-val';
     val.textContent = `${item.grams} g`;
 
     const plus = document.createElement('button');
     plus.type = 'button';
-    plus.className = 'lp-step-btn';
+    plus.className = 'step-btn';
     plus.textContent = '+';
     plus.setAttribute('aria-label', `Adicionar 10 gramas de ${food.name}`);
     plus.addEventListener('click', () => {
@@ -184,7 +176,7 @@ function renderSimulator() {
 
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'lp-sim-remove';
+    remove.className = 'sim-rm';
     remove.textContent = '×';
     remove.setAttribute('aria-label', `Remover ${food.name}`);
     remove.addEventListener('click', () => {
@@ -230,7 +222,7 @@ if (simChips) {
   QUICK_ADD.forEach((opt) => {
     const chip = document.createElement('button');
     chip.type = 'button';
-    chip.className = 'lp-chip-add';
+    chip.className = 'chip-add';
     chip.textContent = opt.label;
     chip.addEventListener('click', () => {
       const existing = mealItems.find((i) => i.id === opt.id);
@@ -247,8 +239,8 @@ if (simChips) {
 
 renderSimulator();
 
-// 4. PWA platform selector (iPhone Safari / Android Chrome)
-const pwaTabs = [...document.querySelectorAll('.lp-pwa-tab')];
+// 4. PWA platform selector
+const pwaTabs = [...document.querySelectorAll('.pwa-tab')];
 pwaTabs.forEach((btn) => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.pwa;
@@ -264,7 +256,7 @@ pwaTabs.forEach((btn) => {
   });
 });
 
-// 5. Scroll reveal (progressive enhancement — visible by default if reduced motion or no JS)
+// 5. Scroll reveal (progressive enhancement)
 const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!prefersReduced && 'IntersectionObserver' in window) {
   document.documentElement.classList.add('js-motion');
@@ -277,12 +269,12 @@ if (!prefersReduced && 'IntersectionObserver' in window) {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -30px 0px' },
+    { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
   );
   document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 }
 
-// 6. Mobile sticky bar (visible after Hero leaves screen, hidden when #preco is visible)
+// 6. Mobile sticky bar
 const stickyBar = document.getElementById('mobile-sticky-bar');
 const stickyCta = document.getElementById('sticky-bar-cta');
 const heroZone = document.getElementById('hero-cta-zone');
