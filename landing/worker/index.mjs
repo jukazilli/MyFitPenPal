@@ -1,3 +1,5 @@
+import { handleBlogRequest } from './blog.mjs';
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -14,10 +16,15 @@ export default {
         {
           status: 'ok',
           service: 'myfitpenpal-lp',
-          version: '1.0.0',
+          version: '1.1.0',
         },
         { headers: { ...SECURITY_HEADERS, 'Cache-Control': 'no-store' } },
       );
+    }
+
+    const blogRes = await handleBlogRequest(request, env, url);
+    if (blogRes) {
+      return blogRes;
     }
 
     const res = await env.ASSETS.fetch(request);

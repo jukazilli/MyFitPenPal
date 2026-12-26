@@ -9,6 +9,15 @@
     "run_worker_first": ["/*"]
   },
   "workers_dev": false,
+  "services": [
+    {
+      "binding": "PAINEL_SERVICE",
+      "service": "satortenet-painel"
+    }
+  ],
+  "vars": {
+    "ADSENSE_CLIENT_ID": ""
+  },
   "routes": [
     {
       "pattern": "sellmyfitpenpal.satortenet.com",

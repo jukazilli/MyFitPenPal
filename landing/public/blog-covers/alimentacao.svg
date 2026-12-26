@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Ilustração editorial sobre alimentação equilibrada">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070E1A"/>
+      <stop offset="60%" stop-color="#102038"/>
+      <stop offset="100%" stop-color="#17386E"/>
+    </linearGradient>
+    <radialGradient id="glow4" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#2859D6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2859D6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg4)"/>
+  <rect width="1600" height="900" fill="url(#glow4)"/>
+  <g transform="translate(800 450)">
+    <circle r="310" fill="#0B1629" stroke="#BFD8F8" stroke-opacity="0.22" stroke-width="4"/>
+    <circle r="240" fill="#10213D" stroke="#6EA8FF" stroke-opacity="0.3" stroke-width="2"/>
+    <path d="M 0 -210 A 210 210 0 0 1 182 105 L 0 0 Z" fill="#2859D6"/>
+    <path d="M 182 105 A 210 210 0 0 1 -182 105 L 0 0 Z" fill="#6EA8FF" fill-opacity="0.88"/>
+    <path d="M -182 105 A 210 210 0 0 1 0 -210 L 0 0 Z" fill="#34D399" fill-opacity="0.82"/>
+    <circle r="86" fill="#070E1A" stroke="#F8FAFC" stroke-opacity="0.2" stroke-width="3"/>
+    <circle r="32" fill="#F8FAFC" fill-opacity="0.92"/>
+  </g>
+</svg>

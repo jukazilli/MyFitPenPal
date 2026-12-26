@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Ilustração editorial sobre treinos de força e constância">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070E1A"/>
+      <stop offset="50%" stop-color="#102038"/>
+      <stop offset="100%" stop-color="#1B3C76"/>
+    </linearGradient>
+    <linearGradient id="bar3" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#6EA8FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg3)"/>
+  <g stroke="#BFD8F8" stroke-opacity="0.1" stroke-width="2">
+    <line x1="180" y1="720" x2="1420" y2="720"/>
+    <line x1="180" y1="540" x2="1420" y2="540"/>
+    <line x1="180" y1="360" x2="1420" y2="360"/>
+    <line x1="180" y1="180" x2="1420" y2="180"/>
+  </g>
+  <g>
+    <rect x="240" y="540" width="120" height="180" rx="20" fill="#17325F"/>
+    <rect x="420" y="450" width="120" height="270" rx="20" fill="#1E417B"/>
+    <rect x="600" y="370" width="120" height="350" rx="20" fill="#234C92"/>
+    <rect x="780" y="290" width="120" height="430" rx="20" fill="#2859D6"/>
+    <rect x="960" y="220" width="120" height="500" rx="20" fill="url(#bar3)"/>
+    <rect x="1140" y="150" width="120" height="570" rx="20" fill="#6EA8FF"/>
+  </g>
+  <path d="M 300 490 L 480 400 L 660 320 L 840 240 L 1020 175 L 1200 110" fill="none" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="300" cy="490" r="14" fill="#F8FAFC"/>
+  <circle cx="480" cy="400" r="14" fill="#F8FAFC"/>
+  <circle cx="660" cy="320" r="14" fill="#F8FAFC"/>
+  <circle cx="840" cy="240" r="14" fill="#F8FAFC"/>
+  <circle cx="1020" cy="175" r="14" fill="#F8FAFC"/>
+  <circle cx="1200" cy="110" r="18" fill="#34D399" stroke="#F8FAFC" stroke-width="6"/>
+</svg>

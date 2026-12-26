@@ -87,6 +87,16 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **10/10 fichas GLP-1 (`app/src/editorial-recipes.mjs`):** `CM01`–`CM10` completas com cálculos TACO/TBCA reais, foco em rotina de usuários de canetas emagrecedoras (baixo volume, prioridade proteica, odor suave, fibras e opções frias/líquidas/portáteis) e trava `draft_test` preservada.
 - **PDF de revisão e dossiê:** `docs/commercial/rascunho-revisao-10-cafes-da-manha-glp1.pdf` (`220 KB`, gerado via `app/scripts/generate-editorial-pdf.mjs`) e `docs/discovery/RD04E-curadoria-glp1-cm01-cm10.md`.
 
+### Onda 5 — Blog Editorial BBC SSR, SEO Estruturado e Integração Painel/MCP (`landing/worker/blog.mjs` + `7venbox@82aebd9`)
+- **Arquitetura centralizada (`7venbox`):** migration `014_editorial_seo_ads.sql` aplicada em `staging`, `test` e `production` (`6/6 PASS` RLS), publicação direta no banco (`published_manifests`) via Painel (**Publicar agora** + Cron a cada 15 min), API pública (`/api/v1/public/editorial/:productId/articles`), proxy público de mídia R2 (`/api/v1/public/media/*`) e upgrade do **MCP Editorial** (`mcp.satortenet.com/editorial/mcp`, 12 tools incluindo `diagnosticar_seo_artigo`, suporte técnico a cadência `safe_ymyl | daily | hourly` com aviso YMYL/Scaled Content Abuse e CORS `OPTIONS`).
+- **Blog BBC SSR na landing (`sellmyfitpenpal.satortenet.com/blog`):**
+  - Worker `myfitpenpal-lp` conectado ao `satortenet-painel` via Cloudflare Service Binding (`PAINEL_SERVICE`), sem expor credenciais.
+  - Rotas dinâmicas: `/blog` (grid BBC + filtros por categoria), `/blog/<slug>` (HTML completo SSR, índice clicável por H2, FAQ em `<details>`, fontes verificadas, aviso E-E-A-T, artigos relacionados e `<picture>` AVIF/WebP com capas SVG de fallback em `public/blog-covers/`), `/sitemap.xml` dinâmico, `/blog/rss.xml`, `/media/*` (proxy com cache imutável) e `404` `noindex` para slugs inexistentes.
+  - SEO estruturado: `CollectionPage` + `BreadcrumbList` no índice; `Article` + `BreadcrumbList` + `FAQPage` nos artigos; `X-Robots-Tag: index, follow, max-image-preview:large`.
+  - **Google AdSense (pronto para ativar):** controlado pela var `ADSENSE_CLIENT_ID` em `landing/wrangler.jsonc` (vazia por padrão até aprovação no AdSense). Quando configurada, exibe slots reservados com `min-height` (`90px` / `250px` para CLS `< 0.1`), respeitando `ad_policy` e sem nunca renderizar anúncios adjacentes ao aviso de saúde ou dentro de `myfitpenpal.satortenet.com`.
+- **4 artigos iniciais publicados no Neon produção:** `como-organizar-alimentacao-emagrecimento-rotina`, `o-que-priorizar-alimentacao-apetite-reduzido-canetas`, `como-escolher-app-de-emagrecimento-e-rotina-no-brasil`, `treinos-de-forca-no-emagrecimento-como-manter-constancia`.
+- **Validação E2E + Auditoria live:** `LP V3 E2E PASS` na landing; auditoria Playwright + Axe em produção no `/blog` e no artigo (0 erros, 0 overflow `320px–1440px`, 0 violações WCAG 2.2 AA críticas/sérias).
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).
