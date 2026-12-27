@@ -7,6 +7,11 @@ import {
   getPendingPublicationChecks,
   getPublishedEditorialRecipes,
 } from '../src/editorial-recipes.mjs';
+import {
+  EDITORIAL_COLLECTIONS,
+  getEditorialCollection,
+} from '../src/editorial-collections.mjs';
+import { buildCollectionHtml, cleanCulinaryNote } from '../scripts/generate-editorial-pdf.mjs';
 
 test('colecao contem exatamente 10 fichas GLP-1 bloqueadas ate teste fisico e revisao', () => {
   assert.equal(EDITORIAL_RECIPE_CANDIDATES.length, 10);
@@ -111,4 +116,51 @@ test('computeRecipeNutrition falha explicitamente quando codigo TACO/TBCA nao ex
       }),
     /ausente/,
   );
+});
+
+test('registro multi-colecao encontra cafe-da-manha-10 e falha em id invalido', () => {
+  assert.ok(EDITORIAL_COLLECTIONS.length >= 1);
+  const col = getEditorialCollection('cafe-da-manha-10');
+  assert.equal(col.id, 'cafe-da-manha-10');
+  assert.equal(col.recipes.length, 10);
+  assert.throws(() => getEditorialCollection('inexistente'), /não encontrada/);
+});
+
+test('qualidade de texto: zero travessao, zero typo amasar e >= 2 passos em cada receita', () => {
+  const raw = JSON.stringify({
+    meta: EDITORIAL_COLLECTION_META,
+    recipes: EDITORIAL_RECIPE_CANDIDATES,
+  });
+  assert.equal(raw.includes('\u2014'), false, 'Encontrado travessão (em-dash) em editorial-recipes');
+  assert.equal(raw.toLowerCase().includes('amasar'), false, 'Encontrado typo "amasar"');
+
+  for (const r of EDITORIAL_RECIPE_CANDIDATES) {
+    const steps = r.method
+      .split(/(?<=\.)\s+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    assert.ok(steps.length >= 2, `Receita ${r.id} possui menos de 2 passos: ${steps.length}`);
+  }
+
+  assert.equal(cleanCulinaryNote('aveia em flocos crua'), 'Aveia em flocos');
+  assert.equal(cleanCulinaryNote('cenoura crua ralada fina'), 'Cenoura ralada fina');
+});
+
+test('edicao consumer do HTML PDF omite strings internas e exibe foco em rotina com canetas', () => {
+  const col = getEditorialCollection('cafe-da-manha-10');
+  const html = buildCollectionHtml(col, { edition: 'consumer' });
+  for (const internal of [
+    'Edição de revisão interna',
+    'docs/commercial/photos',
+    'assinatura CRN pendentes',
+    'teste físico em cozinha',
+  ]) {
+    assert.equal(html.includes(internal), false, `Texto interno vazou na edição consumer: ${internal}`);
+  }
+  assert.ok(html.includes('Na rotina com canetas'));
+  assert.ok(html.includes('Guia culinário educativo'));
+  for (let i = 1; i <= 10; i += 1) {
+    const code = `CM${String(i).padStart(2, '0')}`;
+    assert.ok(html.includes(code), `Código ausente no HTML: ${code}`);
+  }
 });

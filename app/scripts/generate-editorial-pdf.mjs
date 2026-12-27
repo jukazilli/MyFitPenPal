@@ -1,25 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
-  EDITORIAL_COLLECTION_META,
-  EDITORIAL_RECIPE_CANDIDATES,
-  computeRecipeNutrition,
-} from '../src/editorial-recipes.mjs';
+  EDITORIAL_COLLECTIONS,
+  getEditorialCollection,
+} from '../src/editorial-collections.mjs';
+import { computeRecipeNutrition } from '../src/editorial-recipes.mjs';
 import { format, getFood } from '../src/model.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(scriptDir, '..');
 const repoDir = path.resolve(appDir, '..');
-const outPath = path.join(repoDir, 'docs', 'commercial', 'rascunho-revisao-10-cafes-da-manha-glp1.pdf');
-const coverHeroPath = path.join(repoDir, 'landing', 'public', 'editorial-morning.webp');
+const defaultOutDir = path.join(repoDir, 'docs', 'commercial', 'pdfs');
 const overridePhotosDir = path.join(repoDir, 'docs', 'commercial', 'photos');
-const previewAssetsDir = path.join(scriptDir, 'editorial-pdf-assets');
 const poppinsDir = path.join(appDir, 'node_modules', '@fontsource', 'poppins', 'files');
 
-const req = createRequire(import.meta.url);
-const { chromium } = req('C:/projetos/7venbox/apps/painel/node_modules/@playwright/test');
 const CHROME_EXEC =
   'C:/Users/juliano.pedroso/AppData/Local/ms-playwright/chromium-1260/chrome-win64/chrome.exe';
 
@@ -29,54 +25,6 @@ const esc = (value) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-
-const allApproved =
-  EDITORIAL_RECIPE_CANDIDATES.length > 0 &&
-  EDITORIAL_RECIPE_CANDIDATES.every(
-    (r) =>
-      r.status === 'approved' &&
-      r.testedInKitchen === true &&
-      typeof r.reviewedBy === 'string' &&
-      r.reviewedBy.trim().length > 0 &&
-      typeof r.yieldPortions === 'number' &&
-      r.yieldPortions > 0,
-  );
-
-const CATEGORY_KICKERS = {
-  CM01: 'Frigideira · Doce natural',
-  CM02: 'Frigideira · Prioridade proteica',
-  CM03: 'Frigideira · Salgado leve',
-  CM04: 'Clássico brasileiro · Odor suave',
-  CM05: 'Sem fogão · Montagem rápida',
-  CM06: 'Frigideira · Alta proteína magra',
-  CM07: 'Tigela fria · Sem cozimento',
-  CM08: 'Bebida gelada · Baixo esforço',
-  CM09: 'Quente e cremoso · Conforto',
-  CM10: 'Forno · Preparo antecipado',
-};
-
-const QUICK_GUIDE_GROUPS = [
-  {
-    label: 'Pouco apetite · frias ou líquidas',
-    desc: 'Sem cheiro de cozinha e fáceis de consumir aos poucos ao longo da manhã.',
-    items: ['07', '08'],
-  },
-  {
-    label: 'Prioridade proteica',
-    desc: 'Maior densidade de proteína em porção compacta logo na primeira refeição.',
-    items: ['02', '03', '06', '10'],
-  },
-  {
-    label: 'Montagem rápida · odor suave',
-    desc: 'Preparos simples e familiares para dias corridos ou sensíveis a aromas.',
-    items: ['04', '05'],
-  },
-  {
-    label: 'Textura macia e reconfortante',
-    desc: 'Doces naturais sem açúcar adicionado, quentes ou em temperatura ambiente.',
-    items: ['01', '09'],
-  },
-];
 
 const MIME_BY_EXT = {
   '.jpg': 'image/jpeg',
@@ -92,7 +40,7 @@ function fileToDataUri(filePath) {
   return `data:${mime};base64,${buf.toString('base64')}`;
 }
 
-function loadRecipePhoto(id) {
+function loadRecipePhoto(id, assetsDir) {
   const exts = ['.jpg', '.jpeg', '.png', '.webp'];
   for (const ext of exts) {
     const candidate = path.join(overridePhotosDir, `${id}${ext}`);
@@ -100,9 +48,11 @@ function loadRecipePhoto(id) {
       return { src: fileToDataUri(candidate), isIllustrative: false };
     }
   }
-  const previewPath = path.join(previewAssetsDir, `${id.toLowerCase()}.jpg`);
-  if (fs.existsSync(previewPath)) {
-    return { src: fileToDataUri(previewPath), isIllustrative: true };
+  for (const ext of exts) {
+    const previewPath = path.join(assetsDir, `${id.toLowerCase()}${ext}`);
+    if (fs.existsSync(previewPath)) {
+      return { src: fileToDataUri(previewPath), isIllustrative: true };
+    }
   }
   return null;
 }
@@ -139,13 +89,13 @@ function buildFontFacesCss() {
     .join('\n');
 }
 
-function cleanCulinaryNote(note, fallbackName) {
+export function cleanCulinaryNote(note, fallbackName) {
   let text = String(note || fallbackName || '').trim();
-  // Remove internal database/table jargon from reader-facing ingredient lines
   text = text
     .replace(/\s*\(\s*refer[êe]ncia\s+TBCA[^)]*\)/gi, '')
     .replace(/\s*\(\s*confirmar\s+r[óo]tulo\s*\)/gi, '')
     .replace(/\s*,\s*cru[ao]\b/gi, '')
+    .replace(/\s+\bcru[ao]\b/gi, '')
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([,.;])/g, '$1')
     .trim();
@@ -177,213 +127,265 @@ function renderBrandLockup({ light = false } = {}) {
   return `<div class="brand-lockup ${accentClass}"><span class="brand-mark">${ICONS.brand}</span><span class="brand-name">MyFit<strong>PenPal</strong></span></div>`;
 }
 
-function renderFooter(pageNum) {
-  const statusTag = allApproved ? '' : ' · Edição de revisão interna';
-  return `
-    <footer class="folio-footer">
-      <span>MyFitPenPal · ${esc(EDITORIAL_COLLECTION_META.title)}${statusTag}</span>
-      <span class="folio-num">${pad2(pageNum)}</span>
-    </footer>`;
-}
+export function buildCollectionHtml(collection, { edition = 'consumer' } = {}) {
+  if (edition !== 'consumer' && edition !== 'review') {
+    throw new Error(`Edição inválida: "${edition}". Use "consumer" ou "review".`);
+  }
 
-function buildHtml() {
+  const isReview = edition === 'review';
+  const recipes = collection.recipes;
+  const meta = collection.meta;
+  const assetsDir = path.join(scriptDir, collection.assetsSubdir);
+  const coverHeroPath = path.join(repoDir, collection.coverHeroRelPath);
   const fontCss = buildFontFacesCss();
-  const coverHeroUri = fileToDataUri(coverHeroPath);
+  const coverHeroUri = fs.existsSync(coverHeroPath) ? fileToDataUri(coverHeroPath) : '';
 
-  const tocRows = EDITORIAL_RECIPE_CANDIDATES.map((r, idx) => {
-    const n = computeRecipeNutrition(r);
-    const chapter = pad2(idx + 1);
-    const pageNum = pad2(idx + 3);
-    const kicker = CATEGORY_KICKERS[r.id] || 'Café da manhã';
+  const allApproved =
+    recipes.length > 0 &&
+    recipes.every(
+      (r) =>
+        r.status === 'approved' &&
+        r.testedInKitchen === true &&
+        typeof r.reviewedBy === 'string' &&
+        r.reviewedBy.trim().length > 0 &&
+        typeof r.yieldPortions === 'number' &&
+        r.yieldPortions > 0,
+    );
+
+  const renderFooter = (pageNum) => {
+    const statusTag = isReview && !allApproved ? ' · Edição de revisão interna' : '';
     return `
-      <div class="toc-row">
-        <div class="toc-ch">${chapter}</div>
-        <div class="toc-main">
-          <div class="toc-title">${esc(r.name)}</div>
-          <div class="toc-kicker">${esc(kicker)}</div>
-        </div>
-        <div class="toc-metric">${format(n.energy_kcal, 0)} <span>kcal</span></div>
-        <div class="toc-metric toc-metric--prot">${format(n.protein_g, 1)} <span>g prot</span></div>
-        <div class="toc-pg">p. ${pageNum}</div>
-      </div>`;
-  }).join('');
+      <footer class="folio-footer">
+        <span>MyFitPenPal · ${esc(collection.title)}${statusTag}</span>
+        <span class="folio-num">${pad2(pageNum)}</span>
+      </footer>`;
+  };
 
-  const quickGuideCards = QUICK_GUIDE_GROUPS.map(
-    (g) => `
-      <div class="guide-card">
-        <div class="guide-nums">${g.items.map((num) => `<span>${num}</span>`).join('')}</div>
-        <h4>${esc(g.label)}</h4>
-        <p>${esc(g.desc)}</p>
-      </div>`,
-  ).join('');
-
-  const recipePages = EDITORIAL_RECIPE_CANDIDATES.map((r, idx) => {
-    const n = computeRecipeNutrition(r);
-    const totalGrams = r.ingredients.reduce((acc, i) => acc + i.grams, 0);
-    const chapter = pad2(idx + 1);
-    const pageNum = idx + 3;
-    const kicker = CATEGORY_KICKERS[r.id] || 'Café da manhã';
-    const photo = loadRecipePhoto(r.id);
-
-    const ingredientItems = r.ingredients
-      .map((ing) => {
-        const food = getFood(ing.foodId);
-        const kcal = (food.energy_kcal * ing.grams) / 100;
-        const prot = (food.protein_g * ing.grams) / 100;
-        const label = cleanCulinaryNote(ing.note, food.name);
-        return `
-          <li class="ing-item">
-            <div class="ing-weight">${format(ing.grams, 0)} g</div>
-            <div class="ing-copy">
-              <div class="ing-name">${esc(label)}</div>
-              <div class="ing-sub">${format(kcal, 0)} kcal · ${format(prot, 1)} g prot</div>
-            </div>
-          </li>`;
-      })
-      .join('');
-
-    const steps = splitMethodSteps(r.method);
-    const stepItems = steps
-      .map(
-        (step, sIdx) => `
-          <li class="step-item">
-            <span class="step-num">${pad2(sIdx + 1)}</span>
-            <p>${esc(step)}</p>
-          </li>`,
-      )
-      .join('');
-
-    const tags = r.glp1Profile.focusTags
-      .slice(0, 4)
-      .map((t) => `<span class="tag">${esc(t)}</span>`)
-      .join('');
-
-    const photoBlock = photo
-      ? `
-        <figure class="hero-figure">
-          <div class="hero-frame">
-            <img src="${photo.src}" alt="${esc(r.name)}" />
+  const tocRows = recipes
+    .map((r, idx) => {
+      const n = computeRecipeNutrition(r);
+      const chapter = pad2(idx + 1);
+      const pageNum = pad2(idx + 3);
+      const kicker = collection.categoryKickers?.[r.id] || 'Preparo prático';
+      return `
+        <div class="toc-row">
+          <div class="toc-ch">${chapter}</div>
+          <div class="toc-main">
+            <div class="toc-title">${esc(r.name)}</div>
+            <div class="toc-kicker">${esc(kicker)}</div>
           </div>
-          <figcaption>${photo.isIllustrative ? 'Imagem ilustrativa editorial' : 'Foto real do preparo'}</figcaption>
-        </figure>`
-      : `<div class="hero-figure hero-figure--empty">Foto pendente</div>`;
+          <div class="toc-metric">${format(n.energy_kcal, 0)} <span>kcal</span></div>
+          <div class="toc-metric toc-metric--prot">${format(n.protein_g, 1)} <span>g prot</span></div>
+          <div class="toc-pg">p. ${pageNum}</div>
+        </div>`;
+    })
+    .join('');
 
-    return `
-      <section class="page recipe-page">
-        <div class="page-inner">
-          <div class="recipe-topbar">
-            <span class="eyebrow">COLEÇÃO ROTINA · CAFÉ DA MANHÃ</span>
-            <span class="recipe-code">${esc(r.id)}</span>
-          </div>
+  const quickGuideCards = (collection.quickGuideGroups ?? [])
+    .map(
+      (g) => `
+        <div class="guide-card">
+          <div class="guide-nums">${g.items.map((num) => `<span>${esc(num)}</span>`).join('')}</div>
+          <h4>${esc(g.label)}</h4>
+          <p>${esc(g.desc)}</p>
+        </div>`,
+    )
+    .join('');
 
-          <header class="recipe-hero">
-            <div class="recipe-hero-text">
-              <div class="chapter-num">${chapter}</div>
-              <div class="kicker">${esc(kicker)}</div>
-              <h2>${esc(r.name)}</h2>
-              <p class="recipe-desc">${esc(r.description)}</p>
-              <div class="tags">${tags}</div>
-            </div>
-            ${photoBlock}
-          </header>
+  const recipePages = recipes
+    .map((r, idx) => {
+      const n = computeRecipeNutrition(r);
+      const totalGrams = r.ingredients.reduce((acc, i) => acc + i.grams, 0);
+      const chapter = pad2(idx + 1);
+      const pageNum = idx + 3;
+      const kicker = collection.categoryKickers?.[r.id] || 'Preparo prático';
+      const photo = loadRecipePhoto(r.id, assetsDir);
 
-          <div class="macro-strip">
-            <div class="macro-cell">
-              <span class="macro-label">Porção base</span>
-              <span class="macro-val">${format(totalGrams, 0)}<small>g</small></span>
-            </div>
-            <div class="macro-cell">
-              <span class="macro-label">Energia</span>
-              <span class="macro-val">${format(n.energy_kcal, 0)}<small>kcal</small></span>
-            </div>
-            <div class="macro-cell macro-cell--accent">
-              <span class="macro-label">Proteína</span>
-              <span class="macro-val">${format(n.protein_g, 1)}<small>g</small></span>
-            </div>
-            <div class="macro-cell">
-              <span class="macro-label">Carboidratos</span>
-              <span class="macro-val">${format(n.carbs_g, 1)}<small>g</small></span>
-            </div>
-            <div class="macro-cell">
-              <span class="macro-label">Gorduras</span>
-              <span class="macro-val">${format(n.fat_g, 1)}<small>g</small></span>
-            </div>
-          </div>
-
-          <div class="editorial-cols">
-            <aside class="col-ingredients">
-              <h3 class="sec-kicker">Ingredientes</h3>
-              <ul class="ing-list">${ingredientItems}</ul>
-              <div class="ing-total">
-                <span>Total estimado</span>
-                <strong>${format(totalGrams, 0)} g · ${format(n.energy_kcal, 0)} kcal</strong>
+      const ingredientItems = r.ingredients
+        .map((ing) => {
+          const food = getFood(ing.foodId);
+          const kcal = (food.energy_kcal * ing.grams) / 100;
+          const prot = (food.protein_g * ing.grams) / 100;
+          const label = cleanCulinaryNote(ing.note, food.name);
+          return `
+            <li class="ing-item">
+              <div class="ing-weight">${format(ing.grams, 0)} g</div>
+              <div class="ing-copy">
+                <div class="ing-name">${esc(label)}</div>
+                <div class="ing-sub">${format(kcal, 0)} kcal · ${format(prot, 1)} g prot</div>
               </div>
-              <p class="ing-disclaimer">Cálculo pela soma dos ingredientes antes do preparo, sem gordura de untamento não pesada.</p>
+            </li>`;
+        })
+        .join('');
 
-              <div class="allergen-box">
-                <div class="allergen-head">${ICONS.alert}<span>Alergênicos</span></div>
-                <p>${esc(r.allergens.join(' · '))}</p>
+      const steps = splitMethodSteps(r.method);
+      const stepItems = steps
+        .map(
+          (step, sIdx) => `
+            <li class="step-item">
+              <span class="step-num">${pad2(sIdx + 1)}</span>
+              <p>${esc(step)}</p>
+            </li>`,
+        )
+        .join('');
+
+      const tags = (r.glp1Profile?.focusTags ?? [])
+        .slice(0, 4)
+        .map((t) => `<span class="tag">${esc(t)}</span>`)
+        .join('');
+
+      const photoBlock = photo
+        ? `
+          <figure class="hero-figure">
+            <div class="hero-frame">
+              <img src="${photo.src}" alt="${esc(r.name)}" />
+            </div>
+            <figcaption>${photo.isIllustrative ? 'Imagem ilustrativa editorial' : 'Foto real do preparo'}</figcaption>
+          </figure>`
+        : `<div class="hero-figure hero-figure--empty">Imagem editorial em preparação</div>`;
+
+      const bottomNote =
+        isReview && !allApproved
+          ? `<div class="review-note">Em revisão editorial · peso final cozido, rendimento em porções, foto própria e assinatura CRN pendentes antes da venda.</div>`
+          : `<div class="consumer-note">Valores estimados pela soma dos ingredientes base (TACO/TBCA). Ajuste porções conforme orientação do seu médico ou nutricionista.</div>`;
+
+      return `
+        <section class="page recipe-page">
+          <div class="page-inner">
+            <div class="recipe-topbar">
+              <span class="eyebrow">${esc(collection.topbarLabel)}</span>
+              <span class="recipe-code">${esc(r.id)}</span>
+            </div>
+
+            <header class="recipe-hero">
+              <div class="recipe-hero-text">
+                <div class="chapter-num">${chapter}</div>
+                <div class="kicker">${esc(kicker)}</div>
+                <h2>${esc(r.name)}</h2>
+                <p class="recipe-desc">${esc(r.description)}</p>
+                <div class="tags">${tags}</div>
               </div>
-            </aside>
+              ${photoBlock}
+            </header>
 
-            <div class="col-method">
-              <h3 class="sec-kicker">Modo de preparo</h3>
-              <ol class="step-list">${stepItems}</ol>
-
-              <div class="routine-panel">
-                <div class="routine-panel-kicker">Na sua rotina</div>
-                <div class="routine-entry">
-                  <h4>Quando usar</h4>
-                  <p>${esc(r.glp1Profile.scenario)}</p>
-                </div>
-                <div class="routine-entry">
-                  <h4>Porção e ritmo</h4>
-                  <p>${esc(r.glp1Profile.portionGuidance)}</p>
-                </div>
-                <div class="routine-entry">
-                  <h4>Tolerância e observações</h4>
-                  <p>${esc(r.glp1Profile.toleranceNotes)}</p>
-                </div>
+            <div class="macro-strip">
+              <div class="macro-cell">
+                <span class="macro-label">Porção base</span>
+                <span class="macro-val">${format(totalGrams, 0)}<small>g</small></span>
               </div>
+              <div class="macro-cell">
+                <span class="macro-label">Energia</span>
+                <span class="macro-val">${format(n.energy_kcal, 0)}<small>kcal</small></span>
+              </div>
+              <div class="macro-cell macro-cell--accent">
+                <span class="macro-label">Proteína</span>
+                <span class="macro-val">${format(n.protein_g, 1)}<small>g</small></span>
+              </div>
+              <div class="macro-cell">
+                <span class="macro-label">Carboidratos</span>
+                <span class="macro-val">${format(n.carbs_g, 1)}<small>g</small></span>
+              </div>
+              <div class="macro-cell">
+                <span class="macro-label">Gorduras</span>
+                <span class="macro-val">${format(n.fat_g, 1)}<small>g</small></span>
+              </div>
+            </div>
 
-              ${
-                allApproved
-                  ? `<div class="verified-note">Revisado por ${esc(r.reviewedBy)} (${esc(r.reviewedAt)}) · Rendimento: ${esc(r.yieldPortions)} porção(ões)</div>`
-                  : `<div class="review-note">Em revisão editorial · peso final cozido, rendimento em porções, foto própria e assinatura CRN pendentes antes da venda.</div>`
-              }
+            <div class="editorial-cols">
+              <aside class="col-ingredients">
+                <h3 class="sec-kicker">Ingredientes</h3>
+                <ul class="ing-list">${ingredientItems}</ul>
+                <div class="ing-total">
+                  <span>Total estimado</span>
+                  <strong>${format(totalGrams, 0)} g · ${format(n.energy_kcal, 0)} kcal</strong>
+                </div>
+                <p class="ing-disclaimer">Cálculo pela soma dos ingredientes antes do preparo, sem gordura de untamento não pesada.</p>
+
+                <div class="allergen-box">
+                  <div class="allergen-head">${ICONS.alert}<span>Alergênicos</span></div>
+                  <p>${esc(r.allergens.join(' · '))}</p>
+                </div>
+              </aside>
+
+              <div class="col-method">
+                <h3 class="sec-kicker">Modo de preparo</h3>
+                <ol class="step-list">${stepItems}</ol>
+
+                <div class="routine-panel">
+                  <div class="routine-panel-kicker">Na rotina com canetas</div>
+                  <div class="routine-entry">
+                    <h4>Quando usar</h4>
+                    <p>${esc(r.glp1Profile.scenario)}</p>
+                  </div>
+                  <div class="routine-entry">
+                    <h4>Porção e ritmo</h4>
+                    <p>${esc(r.glp1Profile.portionGuidance)}</p>
+                  </div>
+                  <div class="routine-entry">
+                    <h4>Tolerância e observações</h4>
+                    <p>${esc(r.glp1Profile.toleranceNotes)}</p>
+                  </div>
+                </div>
+
+                ${bottomNote}
+              </div>
             </div>
           </div>
-        </div>
-        ${renderFooter(pageNum)}
-      </section>`;
-  }).join('');
+          ${renderFooter(pageNum)}
+        </section>`;
+    })
+    .join('');
 
-  const recipeRefRows = EDITORIAL_RECIPE_CANDIDATES.map((r, idx) => {
-    return `
-      <tr>
-        <td class="ref-num">${pad2(idx + 1)} · ${esc(r.id)}</td>
-        <td><strong>${esc(r.name)}</strong><div class="ref-src">${esc(r.sourceRef)}</div></td>
-      </tr>`;
-  }).join('');
+  const recipeRefRows = recipes
+    .map(
+      (r, idx) => `
+        <tr>
+          <td class="ref-num">${pad2(idx + 1)} · ${esc(r.id)}</td>
+          <td><strong>${esc(r.name)}</strong><div class="ref-src">${esc(r.sourceRef)}</div></td>
+        </tr>`,
+    )
+    .join('');
 
-  const pendingChecklist = allApproved
-    ? ''
+  const colophonCard = isReview
+    ? allApproved
+      ? ''
+      : `
+        <div class="checklist-card">
+          <div class="checklist-kicker">Checklist de validação pré-venda</div>
+          <div class="checklist-grid">
+            <div class="chk-item">${ICONS.checkSquare}<span>Executar teste físico das ${recipes.length} receitas e pesar o rendimento pronto</span></div>
+            <div class="chk-item">${ICONS.checkSquare}<span>Registrar óleo/gordura de untamento se utilizado na frigideira</span></div>
+            <div class="chk-item">${ICONS.checkSquare}<span>Substituir imagens ilustrativas em <code>docs/commercial/photos/${esc(recipes[0]?.id ?? '')}–${esc(recipes[recipes.length - 1]?.id ?? '')}</code></span></div>
+            <div class="chk-item">${ICONS.checkSquare}<span>Revisão e assinatura de nutricionista (CRN) antes de publicar</span></div>
+          </div>
+        </div>`
     : `
-      <div class="checklist-card">
-        <div class="checklist-kicker">Checklist de validação pré-venda</div>
+      <div class="checklist-card checklist-card--reader">
+        <div class="checklist-kicker">${esc(collection.readerChecklistTitle || 'Como aproveitar melhor na rotina com canetas')}</div>
         <div class="checklist-grid">
-          <div class="chk-item">${ICONS.checkSquare}<span>Executar teste físico das 10 receitas e pesar o rendimento pronto</span></div>
-          <div class="chk-item">${ICONS.checkSquare}<span>Registrar óleo/gordura de untamento se utilizado na frigideira</span></div>
-          <div class="chk-item">${ICONS.checkSquare}<span>Substituir imagens ilustrativas em <code>docs/commercial/photos/CM01–CM10</code></span></div>
-          <div class="chk-item">${ICONS.checkSquare}<span>Revisão e assinatura de nutricionista (CRN) antes de publicar</span></div>
+          ${(collection.readerChecklist ?? [])
+            .map((tip) => `<div class="chk-item">${ICONS.shield}<span>${esc(tip)}</span></div>`)
+            .join('')}
         </div>
       </div>`;
+
+  const coverMetaItems = (collection.coverMetaHighlights ?? [])
+    .map((m) => `<div><strong>${esc(m.strong)}</strong><span>${esc(m.span)}</span></div>`)
+    .join('');
+
+  const coverFootline = isReview
+    ? allApproved
+      ? 'Edição comercial revisada'
+      : '<span class="cover-status-dot"></span>Edição de revisão interna · Teste físico e assinatura CRN pendentes'
+    : '<span class="cover-status-dot"></span>Guia culinário educativo · Base nutricional TACO/TBCA';
+
+  const colophonPageNum = recipes.length + 3;
 
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <title>${esc(EDITORIAL_COLLECTION_META.title)} · MyFitPenPal</title>
+  <title>${esc(collection.title)} · MyFitPenPal</title>
   <style>
     ${fontCss}
 
@@ -504,7 +506,7 @@ function buildHtml() {
       letter-spacing: -0.035em;
       margin: 0 0 3.5mm 0;
       color: #0D1526;
-      max-width: 158mm;
+      max-width: 164mm;
     }
     .cover-subtitle {
       font-size: 13.5pt;
@@ -616,7 +618,7 @@ function buildHtml() {
       font-size: 8.6pt;
       color: #526075;
       margin: 0;
-      max-width: 148mm;
+      max-width: 152mm;
       line-height: 1.46;
     }
     .toc-list {
@@ -741,7 +743,7 @@ function buildHtml() {
     }
     .safety-inline svg { color: #1E4ED8; flex: none; margin-top: 1px; }
 
-    /* Recipe Pages (3-12) */
+    /* Recipe Pages */
     .recipe-hero {
       display: grid;
       grid-template-columns: 1.08fr 1fr;
@@ -796,9 +798,7 @@ function buildHtml() {
       text-transform: lowercase;
     }
 
-    .hero-figure {
-      margin: 0;
-    }
+    .hero-figure { margin: 0; }
     .hero-frame {
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -839,7 +839,7 @@ function buildHtml() {
       border-top: 0.75pt solid #0D1526;
       border-bottom: 0.75pt solid #DCE3EE;
       padding: 4.2mm 0;
-      margin-bottom: 8mm;
+      margin-bottom: 7mm;
     }
     .macro-cell {
       display: flex;
@@ -888,8 +888,8 @@ function buildHtml() {
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #1E4ED8;
-      margin: 0 0 4mm 0;
-      padding-bottom: 2.2mm;
+      margin: 0 0 3.5mm 0;
+      padding-bottom: 2mm;
       border-bottom: 0.75pt solid #DCE3EE;
     }
 
@@ -902,7 +902,7 @@ function buildHtml() {
       display: grid;
       grid-template-columns: 16mm 1fr;
       gap: 2.8mm;
-      padding: 3mm 0;
+      padding: 2.8mm 0;
       border-bottom: 0.6pt solid #EEF2F7;
       align-items: baseline;
     }
@@ -928,7 +928,7 @@ function buildHtml() {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 3.4mm 0 2mm 0;
+      padding: 3.2mm 0 1.8mm 0;
       border-top: 0.75pt solid #0D1526;
       margin-top: 1mm;
       font-size: 8pt;
@@ -943,7 +943,7 @@ function buildHtml() {
       font-size: 6.8pt;
       line-height: 1.45;
       color: #64748B;
-      margin: 0 0 6mm 0;
+      margin: 0 0 5mm 0;
       font-style: italic;
     }
 
@@ -951,7 +951,7 @@ function buildHtml() {
       background: #F6F7F9;
       border: 0.75pt solid #E3E8F0;
       border-radius: 8px;
-      padding: 3.6mm 4.2mm;
+      padding: 3.4mm 4mm;
     }
     .allergen-head {
       display: flex;
@@ -975,14 +975,14 @@ function buildHtml() {
     /* Method steps */
     .step-list {
       list-style: none;
-      margin: 0 0 7mm 0;
+      margin: 0 0 5.5mm 0;
       padding: 0;
     }
     .step-item {
       display: grid;
       grid-template-columns: 8.5mm 1fr;
       gap: 2.5mm;
-      margin-bottom: 4.5mm;
+      margin-bottom: 3.4mm;
       align-items: start;
     }
     .step-num {
@@ -990,12 +990,12 @@ function buildHtml() {
       font-weight: 600;
       color: #1E4ED8;
       font-variant-numeric: tabular-nums;
-      line-height: 1.55;
+      line-height: 1.5;
     }
     .step-item p {
       margin: 0;
-      font-size: 9.1pt;
-      line-height: 1.6;
+      font-size: 8.85pt;
+      line-height: 1.52;
       color: #1E293B;
     }
 
@@ -1003,7 +1003,7 @@ function buildHtml() {
       background: #F6F7F9;
       border-left: 2pt solid #1E4ED8;
       border-radius: 0 9px 9px 0;
-      padding: 5mm 5.5mm;
+      padding: 4.5mm 5mm;
     }
     .routine-panel-kicker {
       font-size: 7pt;
@@ -1011,47 +1011,34 @@ function buildHtml() {
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #1E4ED8;
-      margin-bottom: 3.5mm;
+      margin-bottom: 3mm;
     }
-    .routine-entry {
-      margin-bottom: 3.6mm;
-    }
+    .routine-entry { margin-bottom: 3mm; }
     .routine-entry:last-child { margin-bottom: 0; }
     .routine-entry h4 {
-      margin: 0 0 1mm 0;
-      font-size: 8.1pt;
+      margin: 0 0 0.8mm 0;
+      font-size: 8pt;
       font-weight: 600;
       color: #0D1526;
     }
     .routine-entry p {
       margin: 0;
-      font-size: 8.1pt;
-      line-height: 1.52;
+      font-size: 8pt;
+      line-height: 1.48;
       color: #475569;
     }
 
-    .review-note {
-      margin-top: 5mm;
+    .review-note, .consumer-note {
+      margin-top: 4mm;
       font-size: 6.9pt;
-      line-height: 1.48;
+      line-height: 1.46;
       color: #64748B;
       font-style: italic;
     }
-    .verified-note {
-      margin-top: 5mm;
-      font-size: 7.2pt;
-      font-weight: 500;
-      color: #1E4ED8;
-    }
 
-    /* Page 13 — Colophon */
-    .colophon-page .page-inner {
-      padding-top: 13mm;
-    }
-    .colophon-page .recipe-topbar {
-      padding-bottom: 3mm;
-      margin-bottom: 4.5mm;
-    }
+    /* Colophon Page */
+    .colophon-page .page-inner { padding-top: 13mm; }
+    .colophon-page .recipe-topbar { padding-bottom: 3mm; margin-bottom: 4.5mm; }
     .colophon-header h2 {
       font-size: 20pt;
       font-weight: 700;
@@ -1157,9 +1144,7 @@ function buildHtml() {
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .ref-table .ref-src {
-      color: #64748B;
-    }
+    .ref-table .ref-src { color: #64748B; }
 
     .checklist-card {
       background: #F6F7F9;
@@ -1169,6 +1154,7 @@ function buildHtml() {
       margin-top: auto;
       margin-bottom: 4mm;
     }
+    .checklist-card--reader .chk-item svg { color: #1E4ED8; }
     .checklist-kicker {
       font-size: 6.7pt;
       font-weight: 600;
@@ -1198,39 +1184,26 @@ function buildHtml() {
   <!-- PAGE 1: FULL-BLEED EDITORIAL COVER -->
   <section class="page cover-page">
     <div class="cover-photo">
-      <img src="${coverHeroUri}" alt="Café da manhã equilibrado sobre mesa de madeira clara" />
+      ${coverHeroUri ? `<img src="${coverHeroUri}" alt="${esc(collection.coverHeroAlt)}" />` : ''}
       <div class="cover-scrim"></div>
       <div class="cover-topbar">
         ${renderBrandLockup({ light: true })}
-        <span class="cover-edition">Coleção Rotina · Edição 01</span>
+        <span class="cover-edition">Coleção Rotina · Edição ${esc(collection.editionNumber)}</span>
       </div>
     </div>
 
     <div class="cover-body">
       <div>
-        <div class="cover-kicker">Guia prático · Para quem usa canetas emagrecedoras</div>
-        <h1>${esc(EDITORIAL_COLLECTION_META.title)}</h1>
-        <p class="cover-subtitle">Pensados para a rotina com canetas emagrecedoras</p>
-        <p class="cover-lead">Opções simples, de baixo volume e foco proteico para acompanhar o seu tratamento sob orientação médica e nutricional, inclusive nos dias de menor apetite.</p>
+        <div class="cover-kicker">${esc(collection.coverKicker)}</div>
+        <h1>${esc(collection.title)}</h1>
+        <p class="cover-subtitle">${esc(collection.subtitle)}</p>
+        <p class="cover-lead">${esc(collection.lead)}</p>
       </div>
 
       <div>
-        <div class="cover-meta-bar">
-          <div>
-            <strong>10 preparações</strong>
-            <span>Frigideira, forno, frias e líquidas</span>
-          </div>
-          <div>
-            <strong>Cálculo conferido</strong>
-            <span>Porção base, energia e macros</span>
-          </div>
-          <div>
-            <strong>Baixo volume</strong>
-            <span>Pensadas para consumir sem pressa</span>
-          </div>
-        </div>
+        <div class="cover-meta-bar">${coverMetaItems}</div>
         <div class="cover-footline">
-          <span>${allApproved ? 'Edição comercial revisada' : '<span class="cover-status-dot"></span>Edição de revisão interna · Teste físico e assinatura CRN pendentes'}</span>
+          <span>${coverFootline}</span>
           <span>satortenet · myfitpenpal</span>
         </div>
       </div>
@@ -1247,7 +1220,7 @@ function buildHtml() {
 
       <header class="toc-header">
         <h2>Sumário</h2>
-        <p>Use este índice para ir direto à textura e ao volume que fazem mais sentido para a sua manhã. Todos os valores exibidos correspondem à soma dos ingredientes antes do preparo.</p>
+        <p>${esc(collection.tocIntro)}</p>
       </header>
 
       <div class="toc-list">${tocRows}</div>
@@ -1257,16 +1230,16 @@ function buildHtml() {
 
       <div class="safety-inline">
         ${ICONS.shield}
-        <span><strong>Aviso importante:</strong> ${esc(EDITORIAL_COLLECTION_META.safetyNote)}</span>
+        <span><strong>Aviso importante:</strong> ${esc(meta.safetyNote)}</span>
       </div>
     </div>
     ${renderFooter(2)}
   </section>
 
-  <!-- PAGES 3–12: 10 RECIPE SPREADS -->
+  <!-- RECIPE SPREADS -->
   ${recipePages}
 
-  <!-- PAGE 13: COLOFÃO EDITORIAL & FONTES -->
+  <!-- FINAL PAGE: COLOFÃO EDITORIAL & FONTES -->
   <section class="page colophon-page">
     <div class="page-inner">
       <div class="recipe-topbar">
@@ -1290,50 +1263,79 @@ function buildHtml() {
 
       <div class="safety-box">
         <h4>Aviso de segurança e uso responsável</h4>
-        <p>${esc(EDITORIAL_COLLECTION_META.safetyNote)}</p>
+        <p>${esc(meta.safetyNote)}</p>
       </div>
 
       <h3 class="sec-kicker">Fontes técnicas e culinárias</h3>
-      <ul class="refs-list">${EDITORIAL_COLLECTION_META.references.map((ref) => `<li>${esc(ref)}</li>`).join('')}</ul>
+      <ul class="refs-list">${meta.references.map((ref) => `<li>${esc(ref)}</li>`).join('')}</ul>
 
       <h3 class="sec-kicker">Rastreabilidade por preparação</h3>
       <table class="ref-table">
         <tbody>${recipeRefRows}</tbody>
       </table>
 
-      ${pendingChecklist}
+      ${colophonCard}
     </div>
-    ${renderFooter(13)}
+    ${renderFooter(colophonPageNum)}
   </section>
 </body>
 </html>`;
 }
 
+function parseArg(name, fallback) {
+  const prefix = `--${name}=`;
+  const hit = process.argv.find((a) => a.startsWith(prefix));
+  return hit ? hit.slice(prefix.length).trim() : fallback;
+}
+
 async function main() {
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const collectionFlag = parseArg('collection', 'cafe-da-manha-10');
+  const edition = parseArg('edition', 'consumer');
+  const outDir = path.resolve(parseArg('out-dir', defaultOutDir));
+
+  const targets =
+    collectionFlag === 'all' ? EDITORIAL_COLLECTIONS : [getEditorialCollection(collectionFlag)];
+
+  fs.mkdirSync(outDir, { recursive: true });
+  const req = createRequire(import.meta.url);
+  const { chromium } = req('C:/projetos/7venbox/apps/painel/node_modules/@playwright/test');
+
   const browser = await chromium.launch({
     executablePath: fs.existsSync(CHROME_EXEC) ? CHROME_EXEC : undefined,
     args: ['--no-sandbox'],
   });
   try {
-    const page = await browser.newPage();
-    await page.setContent(buildHtml(), { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.pdf({
-      path: outPath,
-      format: 'A4',
-      printBackground: true,
-      preferCSSPageSize: true,
-      margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' },
-    });
-    const stat = fs.statSync(outPath);
-    console.log(`PDF gerado: ${outPath} (${Math.round(stat.size / 1024)} KB, allApproved=${allApproved})`);
+    for (const collection of targets) {
+      const fileName =
+        edition === 'review' ? `rascunho-revisao-${collection.outFileName}` : collection.outFileName;
+      const outPath = path.join(outDir, fileName);
+      const page = await browser.newPage();
+      await page.setContent(buildCollectionHtml(collection, { edition }), { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.pdf({
+        path: outPath,
+        format: 'A4',
+        printBackground: true,
+        preferCSSPageSize: true,
+        margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' },
+      });
+      await page.close();
+      const stat = fs.statSync(outPath);
+      console.log(
+        `PDF gerado [${collection.id} | ${edition}]: ${outPath} (${Math.round(stat.size / 1024)} KB, ${collection.recipes.length + 3} páginas)`,
+      );
+    }
   } finally {
     await browser.close();
   }
 }
 
-main().catch((err) => {
-  console.error('Erro ao gerar PDF editorial:', err);
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error('Erro ao gerar PDF editorial:', err);
+    process.exit(1);
+  });
+}

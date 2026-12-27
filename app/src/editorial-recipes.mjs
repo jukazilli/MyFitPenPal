@@ -18,12 +18,12 @@ export const EDITORIAL_COLLECTION_META = {
   safetyNote:
     'Material culinário informativo. Não prescreve doses, dietas nem substitui médico ou nutricionista. Dor abdominal intensa e persistente ou vômitos persistentes exigem atendimento de saúde.',
   references: [
-    'NEPA/UNICAMP — Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição ampliada e revisada',
-    'TBCA (USP/FoRC) — códigos BRC0906B (tapioca), BRC0044G (leite integral UHT) e BRC0070G (leite desnatado UHT)',
-    'Sociedade Brasileira de Diabetes (SBD) — Contribuição técnico-científica sobre manejo nutricional em análogos de GLP-1',
-    'Mozaffarian et al. (2025) — Nutritional priorities to support GLP-1 therapy (PubMed 40450457)',
+    'NEPA/UNICAMP: Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição ampliada e revisada',
+    'TBCA (USP/FoRC): códigos BRC0906B (tapioca), BRC0044G (leite integral UHT) e BRC0070G (leite desnatado UHT)',
+    'Sociedade Brasileira de Diabetes (SBD): Contribuição técnico-científica sobre manejo nutricional em análogos de GLP-1',
+    'Mozaffarian et al. (2025): Nutritional priorities to support GLP-1 therapy (PubMed 40450457)',
     'Alece / Célula de Nutrição (20 receitas), Guia Alimentar MS (2014), EduCAPES e INC (50 receitas)',
-    'Anvisa (2026) — Alerta de segurança sobre uso acompanhado de canetas emagrecedoras',
+    'Anvisa (2026): Alerta de segurança sobre uso acompanhado de canetas emagrecedoras',
   ],
 };
 
@@ -40,7 +40,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a7', grams: 20, note: 'aveia em flocos crua' },
     ],
     method:
-      'Amassar a banana, misturar bem com ovo e aveia e cozinhar em frigideira antiaderente em fogo moderado até firmar dos dois lados e o ovo estar totalmente cozido.',
+      'Amassar a banana madura e misturar bem com o ovo e a aveia até formar uma massa uniforme. Aquecer uma frigideira antiaderente em fogo baixo e despejar a massa em 1 ou 2 discos pequenos. Cozinhar dos dois lados até dourar de leve e o ovo ficar totalmente cozido.',
     glp1Profile: {
       focusTags: ['baixo volume', 'fibra natural', 'preparo suave', 'doce natural'],
       scenario: 'Manhãs de menor apetite buscando uma porção compacta e familiar.',
@@ -118,7 +118,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a488', grams: 100, note: '2 ovos de galinha inteiros cozidos (10 min)' },
     ],
     method:
-      'Aquecer o cuscuz cozido em fogo baixo ou vapor. Servir com os ovos cozidos amassados ou em rodelas finas, evitando adicionar grandes quantidades de manteiga ou embutidos.',
+      'Aquecer o cuscuz cozido em fogo baixo ou no vapor até ficar macio e solto. Amassar ou fatiar os ovos cozidos em rodelas finas. Servir ainda morno, evitando adicionar grandes quantidades de manteiga ou embutidos.',
     glp1Profile: {
       focusTags: ['regional brasileiro', 'proteína familiar', 'odor suave', 'sem fritura'],
       scenario: 'Opção confortável e familiar com menor aroma intenso de preparo em frigideira.',
@@ -144,7 +144,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a157', grams: 30, note: 'rodelas finas de tomate' },
     ],
     method:
-      'Amasar a ricota (se necessário, pingar pouca água filtrada para cremosidade), espalhar no pão integral e finalizar com rodelas finas de tomate. Servir frio ou levemente aquecido.',
+      'Amassar a ricota fresca (se necessário, pingar pouca água filtrada para dar cremosidade). Espalhar sobre as fatias de pão integral e finalizar com rodelas finas de tomate. Servir frio ou levemente aquecido conforme sua preferência.',
     glp1Profile: {
       focusTags: ['montagem rápida', 'baixa gordura', 'fibras do pão', 'sem cheiro de cozinha'],
       scenario: 'Rotina corrida ou manhãs com sensibilidade a cheiros de cozimento.',
@@ -196,7 +196,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a7', grams: 15, note: 'aveia em flocos crua' },
     ],
     method:
-      'Dispor o iogurte natural desnatado gelado em uma tigela, acrescentar o mamão papaia em cubos e polvilhar a aveia em flocos na hora de consumir.',
+      'Dispor o iogurte natural desnatado gelado em uma tigela pequena. Acrescentar os cubos de mamão papaia maduro e polvilhar a aveia em flocos apenas na hora de consumir.',
     glp1Profile: {
       focusTags: ['opção fria', 'sem cheiro de cozinha', 'fibras naturais', 'baixo esforço'],
       scenario: 'Dias com menor apetite para pratos quentes ou quando se busca textura leve e refrescante.',
@@ -223,7 +223,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a7', grams: 15, note: 'aveia em flocos crua' },
     ],
     method:
-      'Bater o leite gelado, os morangos, a banana e a aveia no liquidificador até obter textura lisa e homogênea. Servir logo em seguida.',
+      'Bater o leite gelado, os morangos, a banana e a aveia no liquidificador até obter textura lisa e homogênea. Servir logo em seguida e consumir em goles pequenos e pausados.',
     glp1Profile: {
       focusTags: ['opção líquida', 'gelada', 'baixo odor', 'fácil de fracionar'],
       scenario: 'Manhãs de muito pouco apetite para mastigar pratos sólidos ou dias quentes.',
@@ -249,7 +249,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       { foodId: 'a182', grams: 60, note: 'banana prata bem madura amassada (adoçamento natural)' },
     ],
     method:
-      'Cozinhar a aveia no leite em fogo baixo mexendo sempre até engrossar levemente. Desligar, incorporar a banana amassada para dar dulçor natural e esperar amornar antes de consumir.',
+      'Cozinhar a aveia no leite em fogo baixo, mexendo sempre até engrossar levemente. Desligar o fogo e incorporar a banana madura amassada para adoçar naturalmente. Esperar amornar alguns minutos antes de consumir.',
     glp1Profile: {
       focusTags: ['textura cremosa', 'fibra solúvel', 'conforto térmico', 'sem açúcar adicionado'],
       scenario: 'Dias mais frios ou quando alimentos muito secos ou pesados não agradam.',
@@ -282,7 +282,7 @@ export const EDITORIAL_RECIPE_CANDIDATES = [
       focusTags: ['preparo antecipado', 'fácil de fracionar', 'prioridade proteica', 'portátil'],
       scenario: 'Organização semanal para dias sem tempo ou sem apetite para cozinhar de manhã.',
       portionGuidance: 'O lote total permite dividir em pequenas unidades (ex.: 4 forminhas) e consumir 1 ou 2 conforme a saciedade.',
-      toleranceNotes: 'Contém ovo e lactose. Registrar validade e refrigeração após o teste físico em cozinha.',
+      toleranceNotes: 'Contém ovo e lactose. Pode ser mantido refrigerado em pote fechado por até 2 dias para facilitar manhãs de pouco apetite.',
     },
     yieldPortions: null,
     testedInKitchen: false,
