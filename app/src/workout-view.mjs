@@ -39,8 +39,10 @@ export function workoutUI({
 
   let tab = 'suggest';
   let libGroup = 'Todos';
+  let libEnv = 'todos';
   let libQuery = '';
   let pickerGroup = 'Todos';
+  let pickerEnv = 'todos';
   let pickerQuery = '';
   let gid = null;
   let tid = null;
@@ -125,7 +127,7 @@ export function workoutUI({
     '">' +
     (g.image ? '<img src="/editorial/' + esc(g.image) + '.webp" alt="" width="600" height="400" decoding="sync" fetchpriority="high">' : '<span class="workout-art">' + ic('activity', 72) + '</span>') +
     '<div class="text-group">' +
-    meta(g.trainings.length + ' treino(s)') +
+    meta(g.trainings.length + (g.trainings.length === 1 ? ' treino' : ' treinos')) +
     '<strong>' +
     esc(g.name) +
     '</strong>' +
@@ -137,13 +139,40 @@ export function workoutUI({
   const info =
     '<p class="smallprint">Adapte séries, cargas e intervalos ao seu nível. Em caso de dor articular ou desconforto incomum, interrompa o movimento e procure orientação profissional.</p>';
 
-  function filterExercises(group, query) {
+  function filterExercises(group, envKind, query) {
     const q = normalizeSearch(query);
     return T.exerciseCatalog.filter((x) => {
+      if (envKind && envKind !== 'todos' && x.env !== envKind) return false;
       if (group && group !== 'Todos' && x.group !== group) return false;
       if (!q) return true;
       return normalizeSearch(`${x.name} ${x.group} ${x.env}`).includes(q);
     });
+  }
+
+  function renderEnvChips(activeEnv, actionName) {
+    const opts = [
+      ['todos', 'Todos os locais'],
+      ['academia', 'Academia'],
+      ['casa', 'Casa'],
+    ];
+    return (
+      '<div class="ex-env-tabs" role="group" aria-label="Filtrar por local">' +
+      opts
+        .map(
+          ([v, label]) =>
+            '<button type="button" class="ex-env-tab" data-action="workout-' +
+            actionName +
+            '" data-value="' +
+            v +
+            '" aria-pressed="' +
+            (activeEnv === v) +
+            '">' +
+            label +
+            '</button>',
+        )
+        .join('') +
+      '</div>'
+    );
   }
 
   function renderChips(activeGroup, actionName) {
@@ -193,13 +222,16 @@ export function workoutUI({
   }
 
   function libraryContent() {
-    const filtered = filterExercises(libGroup, libQuery);
+    const filtered = filterExercises(libGroup, libEnv, libQuery);
     return (
       '<label class="search">' +
       ic('search') +
-      '<input type="search" data-workout-lib-search="1" aria-label="Buscar exercício na biblioteca" placeholder="Buscar exercício ou grupo muscular" value="' +
+      '<input type="search" data-workout-lib-search="1" aria-label="Buscar exercício na biblioteca" placeholder="Buscar entre ' +
+      T.exerciseCatalog.length +
+      ' exercícios" value="' +
       esc(libQuery) +
       '"></label>' +
+      renderEnvChips(libEnv, 'lib-env') +
       renderChips(libGroup, 'lib-group') +
       meta(filtered.length + ' de ' + T.exerciseCatalog.length + ' exercícios com demonstração animada') +
       '<div class="list" id="mfp-ex-lib-rows">' +
@@ -236,7 +268,7 @@ export function workoutUI({
         ? libraryContent()
         : act('new-group', ic('plus') + ' Nova rotina', '', 'primary') +
           (personal()
-            .map((g) => row('dumbbell', g.name, g.trainings.length + ' treino(s)', 'workout-group', g.id))
+            .map((g) => row('dumbbell', g.name, g.trainings.length + (g.trainings.length === 1 ? ' treino' : ' treinos'), 'workout-group', g.id))
             .join('') || empty('Suas rotinas aparecem aqui. Crie uma ou copie uma sugestão.')) +
           act('free', 'Iniciar treino livre'));
 
@@ -494,14 +526,17 @@ export function workoutUI({
       body = form('workout-ex-name', field('Nome', 'name', 'text', e?.name || ''), 'Salvar');
     }
     if (kind === 'catalog' || kind === 'replace-ex') {
-      const filtered = filterExercises(pickerGroup, pickerQuery);
+      const filtered = filterExercises(pickerGroup, pickerEnv, pickerQuery);
       heading = kind === 'catalog' ? 'Adicionar exercício' : 'Substituir exercício';
       body =
         '<label class="search">' +
         ic('search') +
-        '<input type="search" data-workout-picker-search="1" aria-label="Buscar exercício" placeholder="Buscar exercício" value="' +
+        '<input type="search" data-workout-picker-search="1" aria-label="Buscar exercício" placeholder="Buscar entre ' +
+        T.exerciseCatalog.length +
+        ' exercícios" value="' +
         esc(pickerQuery) +
         '"></label>' +
+        renderEnvChips(pickerEnv, 'picker-env') +
         renderChips(pickerGroup, 'picker-group') +
         '<div class="list" id="mfp-picker-rows">' +
         renderLibraryRows(filtered, 'pick') +
@@ -907,14 +942,29 @@ export function workoutUI({
           libGroup = v;
           refresh();
           break;
+        case 'lib-env':
+          libEnv = v;
+          refresh();
+          break;
         case 'lib-preview':
           sheet('gif', v);
           break;
+        case 'picker-env': {
+          pickerEnv = v;
+          const wrap = root.querySelector('#mfp-picker-rows');
+          if (wrap) {
+            wrap.innerHTML = renderLibraryRows(filterExercises(pickerGroup, pickerEnv, pickerQuery), 'pick');
+            root.querySelectorAll('.workout-dialog .ex-env-tab').forEach((c) => {
+              c.setAttribute('aria-pressed', String(c.dataset.value === pickerEnv));
+            });
+          } else refresh();
+          break;
+        }
         case 'picker-group': {
           pickerGroup = v;
           const wrap = root.querySelector('#mfp-picker-rows');
           if (wrap) {
-            wrap.innerHTML = renderLibraryRows(filterExercises(pickerGroup, pickerQuery), 'pick');
+            wrap.innerHTML = renderLibraryRows(filterExercises(pickerGroup, pickerEnv, pickerQuery), 'pick');
             root.querySelectorAll('.workout-dialog .ex-chip').forEach((c) => {
               c.setAttribute('aria-pressed', String(c.dataset.value === pickerGroup));
             });
@@ -1004,6 +1054,7 @@ export function workoutUI({
           break;
         case 'catalog':
           pickerGroup = 'Todos';
+          pickerEnv = 'todos';
           pickerQuery = '';
           sheet('catalog');
           break;
@@ -1015,6 +1066,7 @@ export function workoutUI({
           break;
         case 'replace-ex':
           pickerGroup = 'Todos';
+          pickerEnv = 'todos';
           pickerQuery = '';
           sheet('replace-ex', v);
           break;
@@ -1130,13 +1182,13 @@ export function workoutUI({
     if (el.dataset.workoutLibSearch) {
       libQuery = el.value;
       const list = root.querySelector('#mfp-ex-lib-rows');
-      if (list) list.innerHTML = renderLibraryRows(filterExercises(libGroup, libQuery), 'lib-preview');
+      if (list) list.innerHTML = renderLibraryRows(filterExercises(libGroup, libEnv, libQuery), 'lib-preview');
       return true;
     }
     if (el.dataset.workoutPickerSearch) {
       pickerQuery = el.value;
       const list = root.querySelector('#mfp-picker-rows');
-      if (list) list.innerHTML = renderLibraryRows(filterExercises(pickerGroup, pickerQuery), 'pick');
+      if (list) list.innerHTML = renderLibraryRows(filterExercises(pickerGroup, pickerEnv, pickerQuery), 'pick');
       return true;
     }
     const key = el.dataset.workoutEditor;

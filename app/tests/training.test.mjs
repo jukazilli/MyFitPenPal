@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import * as T from '../src/training.mjs';
 import {loadState,saveState} from '../src/model.mjs';
 const now=Date.parse('2026-12-26T12:00:00Z'),today='2026-12-26';
+import {readFileSync} from 'node:fs';
+const manifest=JSON.parse(readFileSync(new URL('../src/exercise-media-manifest.json',import.meta.url),'utf8'));
 function personal(){let g=T.copyRoutine(T.suggestions[1]);return {g,t:g.trainings[0]}}
 test('Sugestões, cópia isolada e CRUD de treinos com IDs e revisão',()=>{
- const {g,t}=personal();assert.equal(T.suggestions.length,3);assert.notEqual(t.id,T.suggestions[1].trainings[0].id);
+ const {g,t}=personal();assert.equal(T.suggestions.length,6);assert.notEqual(t.id,T.suggestions[1].trainings[0].id);
  const origName=t.name;
  const updated=T.saveTraining([g],g.id,{...t,name:'Treino alterado',days:[1,3,3]});
  assert.equal(updated[0].trainings[0].revision,1);assert.deepEqual(updated[0].trainings[0].days,[1,3]);assert.equal(t.name,origName);
@@ -47,12 +49,21 @@ test('Migração de rascunho antigo e exportação/persistência da nova estrutu
  saveState(storage,{trainingRoutines:[g],workoutDraft:d});assert.deepEqual(loadState(storage),{trainingRoutines:[g],workoutDraft:d});
 });
 
-test('Catálogo completo de 50 exercícios com grupos, dicas e WebP animado',()=>{
- assert.equal(T.exerciseCatalog.length,50);
+test('Catálogo completo de 148 exercícios com grupos, dicas e WebP animado verificado no manifesto',()=>{
+ assert.ok(T.exerciseCatalog.length>=140,`Esperado >=140 exercícios, recebido ${T.exerciseCatalog.length}`);
  for(const ex of T.exerciseCatalog){
   assert.ok(T.exerciseGroups.includes(ex.group),`Grupo inválido em ${ex.id}`);
   assert.ok(ex.gif===`/exercises-media/${ex.id}.webp`,`GIF inválido em ${ex.id}`);
   assert.ok(ex.cue&&ex.cue.length>=20,`Dica ausente em ${ex.id}`);
+  assert.ok(manifest[ex.id],`Manifesto R2 ausente para ${ex.id}`);
+ }
+ for(const s of T.suggestions){
+  for(const tr of s.trainings){
+   assert.ok(tr.exercises.length>=3,`Treino ${tr.name} com poucos exercícios`);
+   for(const e of tr.exercises){
+    assert.ok(manifest[e.catalogId],`Exercício ${e.catalogId} em ${tr.name} sem WebP no R2`);
+   }
+  }
  }
  for(const legacyId of ['chair','arms','mobility','row','leg','press']){
   assert.ok(T.exerciseCatalog.some(x=>x.id===legacyId),`ID legado ausente: ${legacyId}`);

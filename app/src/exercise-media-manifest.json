@@ -1,4 +1,11 @@
 {
+  "ab-wheel": {
+    "gif": "/exercises-media/ab-wheel.webp",
+    "bytes": 226350,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "arms": {
     "gif": "/exercises-media/arms.webp",
     "bytes": 46894,
@@ -6,9 +13,128 @@
     "height": 203,
     "pages": 60
   },
+  "arnold-press": {
+    "gif": "/exercises-media/arnold-press.webp",
+    "bytes": 68820,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "assisted-pullup": {
+    "gif": "/exercises-media/assisted-pullup.webp",
+    "bytes": 120802,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "band-abduction": {
+    "gif": "/exercises-media/band-abduction.webp",
+    "bytes": 107696,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "band-bicep-curl": {
+    "gif": "/exercises-media/band-bicep-curl.webp",
+    "bytes": 68746,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "band-chest-press": {
+    "gif": "/exercises-media/band-chest-press.webp",
+    "bytes": 44186,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "band-face-pull": {
+    "gif": "/exercises-media/band-face-pull.webp",
+    "bytes": 112518,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "band-lateral": {
+    "gif": "/exercises-media/band-lateral.webp",
+    "bytes": 59040,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "band-tricep": {
+    "gif": "/exercises-media/band-tricep.webp",
+    "bytes": 99906,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "barbell-row": {
     "gif": "/exercises-media/barbell-row.webp",
     "bytes": 115010,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-bench": {
+    "gif": "/exercises-media/bb-bench.webp",
+    "bytes": 125204,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-bicep-curl": {
+    "gif": "/exercises-media/bb-bicep-curl.webp",
+    "bytes": 133244,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-decline": {
+    "gif": "/exercises-media/bb-decline.webp",
+    "bytes": 135228,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-hip-thrust": {
+    "gif": "/exercises-media/bb-hip-thrust.webp",
+    "bytes": 188030,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "bb-incline": {
+    "gif": "/exercises-media/bb-incline.webp",
+    "bytes": 106986,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-ohp": {
+    "gif": "/exercises-media/bb-ohp.webp",
+    "bytes": 65514,
+    "width": 360,
+    "height": 203,
+    "pages": 52
+  },
+  "bb-rdl": {
+    "gif": "/exercises-media/bb-rdl.webp",
+    "bytes": 139474,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "bb-squat": {
+    "gif": "/exercises-media/bb-squat.webp",
+    "bytes": 137214,
+    "width": 360,
+    "height": 203,
+    "pages": 53
+  },
+  "bench-dip": {
+    "gif": "/exercises-media/bench-dip.webp",
+    "bytes": 134064,
     "width": 360,
     "height": 203,
     "pages": 66
@@ -20,6 +146,20 @@
     "height": 203,
     "pages": 60
   },
+  "bicep-curl-db": {
+    "gif": "/exercises-media/bicep-curl-db.webp",
+    "bytes": 58068,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "bicycle-crunch": {
+    "gif": "/exercises-media/bicycle-crunch.webp",
+    "bytes": 197220,
+    "width": 360,
+    "height": 203,
+    "pages": 120
+  },
   "bike": {
     "gif": "/exercises-media/bike.webp",
     "bytes": 40270,
@@ -27,12 +167,75 @@
     "height": 203,
     "pages": 33
   },
+  "bird-dog": {
+    "gif": "/exercises-media/bird-dog.webp",
+    "bytes": 189582,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "bulgarian-split": {
+    "gif": "/exercises-media/bulgarian-split.webp",
+    "bytes": 128484,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "cable-bicep-curl": {
+    "gif": "/exercises-media/cable-bicep-curl.webp",
+    "bytes": 55112,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "cable-crossover": {
+    "gif": "/exercises-media/cable-crossover.webp",
+    "bytes": 98000,
+    "width": 360,
+    "height": 203,
+    "pages": 52
+  },
+  "cable-crunch": {
+    "gif": "/exercises-media/cable-crunch.webp",
+    "bytes": 103404,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
   "cable-fly": {
     "gif": "/exercises-media/cable-fly.webp",
     "bytes": 81172,
     "width": 360,
     "height": 203,
     "pages": 45
+  },
+  "cable-front-raise": {
+    "gif": "/exercises-media/cable-front-raise.webp",
+    "bytes": 100504,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "cable-lateral": {
+    "gif": "/exercises-media/cable-lateral.webp",
+    "bytes": 161352,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "calf-db": {
+    "gif": "/exercises-media/calf-db.webp",
+    "bytes": 141996,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "calf-leg-press": {
+    "gif": "/exercises-media/calf-leg-press.webp",
+    "bytes": 150904,
+    "width": 360,
+    "height": 203,
+    "pages": 66
   },
   "calf-raise": {
     "gif": "/exercises-media/calf-raise.webp",
@@ -48,6 +251,20 @@
     "height": 203,
     "pages": 60
   },
+  "calf-smith": {
+    "gif": "/exercises-media/calf-smith.webp",
+    "bytes": 135666,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "calf-wall": {
+    "gif": "/exercises-media/calf-wall.webp",
+    "bytes": 112566,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "cat-cow": {
     "gif": "/exercises-media/cat-cow.webp",
     "bytes": 83900,
@@ -61,6 +278,41 @@
     "width": 360,
     "height": 203,
     "pages": 60
+  },
+  "chest-dip": {
+    "gif": "/exercises-media/chest-dip.webp",
+    "bytes": 106872,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "chest-stretch": {
+    "gif": "/exercises-media/chest-stretch.webp",
+    "bytes": 54236,
+    "width": 360,
+    "height": 203,
+    "pages": 94
+  },
+  "child-pose": {
+    "gif": "/exercises-media/child-pose.webp",
+    "bytes": 188640,
+    "width": 360,
+    "height": 203,
+    "pages": 94
+  },
+  "close-grip-bench": {
+    "gif": "/exercises-media/close-grip-bench.webp",
+    "bytes": 134446,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "concentration-curl": {
+    "gif": "/exercises-media/concentration-curl.webp",
+    "bytes": 81542,
+    "width": 360,
+    "height": 203,
+    "pages": 66
   },
   "crunch-band": {
     "gif": "/exercises-media/crunch-band.webp",
@@ -76,9 +328,72 @@
     "height": 203,
     "pages": 66
   },
+  "db-bent-row": {
+    "gif": "/exercises-media/db-bent-row.webp",
+    "bytes": 108744,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-decline": {
+    "gif": "/exercises-media/db-decline.webp",
+    "bytes": 111884,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-fly": {
+    "gif": "/exercises-media/db-fly.webp",
+    "bytes": 93572,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-french": {
+    "gif": "/exercises-media/db-french.webp",
+    "bytes": 99906,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-front-raise": {
+    "gif": "/exercises-media/db-front-raise.webp",
+    "bytes": 70418,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "db-incline": {
     "gif": "/exercises-media/db-incline.webp",
     "bytes": 42940,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "db-incline-fly": {
+    "gif": "/exercises-media/db-incline-fly.webp",
+    "bytes": 101884,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-kickback": {
+    "gif": "/exercises-media/db-kickback.webp",
+    "bytes": 143018,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "db-one-arm-row": {
+    "gif": "/exercises-media/db-one-arm-row.webp",
+    "bytes": 113862,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "db-pullover": {
+    "gif": "/exercises-media/db-pullover.webp",
+    "bytes": 79812,
     "width": 360,
     "height": 203,
     "pages": 60
@@ -90,9 +405,44 @@
     "height": 203,
     "pages": 81
   },
+  "diamond-pushup": {
+    "gif": "/exercises-media/diamond-pushup.webp",
+    "bytes": 118526,
+    "width": 360,
+    "height": 203,
+    "pages": 46
+  },
+  "elliptical": {
+    "gif": "/exercises-media/elliptical.webp",
+    "bytes": 193466,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "external-rotation": {
+    "gif": "/exercises-media/external-rotation.webp",
+    "bytes": 49258,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
   "face-pull": {
     "gif": "/exercises-media/face-pull.webp",
     "bytes": 98506,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "fire-hydrant": {
+    "gif": "/exercises-media/fire-hydrant.webp",
+    "bytes": 141178,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "flutter-kicks": {
+    "gif": "/exercises-media/flutter-kicks.webp",
+    "bytes": 88874,
     "width": 360,
     "height": 203,
     "pages": 60
@@ -104,6 +454,20 @@
     "height": 203,
     "pages": 33
   },
+  "frog-pump": {
+    "gif": "/exercises-media/frog-pump.webp",
+    "bytes": 141726,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "front-squat": {
+    "gif": "/exercises-media/front-squat.webp",
+    "bytes": 150380,
+    "width": 360,
+    "height": 203,
+    "pages": 97
+  },
   "glute-bridge": {
     "gif": "/exercises-media/glute-bridge.webp",
     "bytes": 63802,
@@ -111,9 +475,30 @@
     "height": 203,
     "pages": 28
   },
+  "glute-kickback": {
+    "gif": "/exercises-media/glute-kickback.webp",
+    "bytes": 91588,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
   "goblet-squat": {
     "gif": "/exercises-media/goblet-squat.webp",
     "bytes": 113870,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "good-morning": {
+    "gif": "/exercises-media/good-morning.webp",
+    "bytes": 95474,
+    "width": 360,
+    "height": 203,
+    "pages": 52
+  },
+  "hack-squat": {
+    "gif": "/exercises-media/hack-squat.webp",
+    "bytes": 198764,
     "width": 360,
     "height": 203,
     "pages": 60
@@ -132,12 +517,33 @@
     "height": 203,
     "pages": 65
   },
+  "heel-touch": {
+    "gif": "/exercises-media/heel-touch.webp",
+    "bytes": 241086,
+    "width": 360,
+    "height": 203,
+    "pages": 81
+  },
+  "hip-90-90": {
+    "gif": "/exercises-media/hip-90-90.webp",
+    "bytes": 138246,
+    "width": 360,
+    "height": 203,
+    "pages": 81
+  },
   "hip-abduction": {
     "gif": "/exercises-media/hip-abduction.webp",
     "bytes": 56456,
     "width": 360,
     "height": 203,
     "pages": 59
+  },
+  "hip-adduction": {
+    "gif": "/exercises-media/hip-adduction.webp",
+    "bytes": 100066,
+    "width": 360,
+    "height": 203,
+    "pages": 70
   },
   "hip-stretch": {
     "gif": "/exercises-media/hip-stretch.webp",
@@ -153,9 +559,65 @@
     "height": 203,
     "pages": 60
   },
+  "hyperextension": {
+    "gif": "/exercises-media/hyperextension.webp",
+    "bytes": 129508,
+    "width": 360,
+    "height": 203,
+    "pages": 59
+  },
+  "incline-curl": {
+    "gif": "/exercises-media/incline-curl.webp",
+    "bytes": 80628,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "incline-pushup": {
     "gif": "/exercises-media/incline-pushup.webp",
     "bytes": 134330,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "inverted-row": {
+    "gif": "/exercises-media/inverted-row.webp",
+    "bytes": 192058,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "jumping-jack": {
+    "gif": "/exercises-media/jumping-jack.webp",
+    "bytes": 78380,
+    "width": 360,
+    "height": 203,
+    "pages": 39
+  },
+  "kb-swing": {
+    "gif": "/exercises-media/kb-swing.webp",
+    "bytes": 150380,
+    "width": 360,
+    "height": 203,
+    "pages": 97
+  },
+  "knee-pushup": {
+    "gif": "/exercises-media/knee-pushup.webp",
+    "bytes": 167690,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "lat-pull-close": {
+    "gif": "/exercises-media/lat-pull-close.webp",
+    "bytes": 113984,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "lat-pull-wide": {
+    "gif": "/exercises-media/lat-pull-wide.webp",
+    "bytes": 54372,
     "width": 360,
     "height": 203,
     "pages": 60
@@ -195,12 +657,47 @@
     "height": 203,
     "pages": 59
   },
+  "leg-curl-band": {
+    "gif": "/exercises-media/leg-curl-band.webp",
+    "bytes": 53644,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "leg-curl-machine": {
+    "gif": "/exercises-media/leg-curl-machine.webp",
+    "bytes": 72804,
+    "width": 360,
+    "height": 203,
+    "pages": 58
+  },
   "leg-extension": {
     "gif": "/exercises-media/leg-extension.webp",
     "bytes": 88888,
     "width": 360,
     "height": 203,
     "pages": 60
+  },
+  "leg-press-single": {
+    "gif": "/exercises-media/leg-press-single.webp",
+    "bytes": 161226,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "leg-raise": {
+    "gif": "/exercises-media/leg-raise.webp",
+    "bytes": 69246,
+    "width": 360,
+    "height": 203,
+    "pages": 59
+  },
+  "machine-row": {
+    "gif": "/exercises-media/machine-row.webp",
+    "bytes": 163916,
+    "width": 360,
+    "height": 203,
+    "pages": 66
   },
   "marching": {
     "gif": "/exercises-media/marching.webp",
@@ -230,12 +727,33 @@
     "height": 203,
     "pages": 58
   },
+  "place-jog": {
+    "gif": "/exercises-media/place-jog.webp",
+    "bytes": 52350,
+    "width": 360,
+    "height": 203,
+    "pages": 26
+  },
   "plank": {
     "gif": "/exercises-media/plank.webp",
     "bytes": 53148,
     "width": 360,
     "height": 203,
     "pages": 89
+  },
+  "plank-tap": {
+    "gif": "/exercises-media/plank-tap.webp",
+    "bytes": 185022,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "preacher-curl": {
+    "gif": "/exercises-media/preacher-curl.webp",
+    "bytes": 61516,
+    "width": 360,
+    "height": 203,
+    "pages": 60
   },
   "press": {
     "gif": "/exercises-media/press.webp",
@@ -251,9 +769,23 @@
     "height": 203,
     "pages": 60
   },
+  "quad-stretch": {
+    "gif": "/exercises-media/quad-stretch.webp",
+    "bytes": 61734,
+    "width": 360,
+    "height": 203,
+    "pages": 94
+  },
   "rdl-db": {
     "gif": "/exercises-media/rdl-db.webp",
     "bytes": 123136,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "rear-delt-cable": {
+    "gif": "/exercises-media/rear-delt-cable.webp",
+    "bytes": 93412,
     "width": 360,
     "height": 203,
     "pages": 60
@@ -264,6 +796,20 @@
     "width": 360,
     "height": 203,
     "pages": 66
+  },
+  "reverse-lunge": {
+    "gif": "/exercises-media/reverse-lunge.webp",
+    "bytes": 178312,
+    "width": 360,
+    "height": 203,
+    "pages": 81
+  },
+  "rope-pushdown": {
+    "gif": "/exercises-media/rope-pushdown.webp",
+    "bytes": 89852,
+    "width": 360,
+    "height": 203,
+    "pages": 58
   },
   "row": {
     "gif": "/exercises-media/row.webp",
@@ -279,6 +825,13 @@
     "height": 203,
     "pages": 52
   },
+  "rowing-cardio": {
+    "gif": "/exercises-media/rowing-cardio.webp",
+    "bytes": 193764,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "russian-twist": {
     "gif": "/exercises-media/russian-twist.webp",
     "bytes": 98210,
@@ -292,6 +845,69 @@
     "width": 360,
     "height": 203,
     "pages": 66
+  },
+  "shrug-db": {
+    "gif": "/exercises-media/shrug-db.webp",
+    "bytes": 81358,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "side-plank": {
+    "gif": "/exercises-media/side-plank.webp",
+    "bytes": 176320,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "single-glute-bridge": {
+    "gif": "/exercises-media/single-glute-bridge.webp",
+    "bytes": 181982,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "single-leg-ext": {
+    "gif": "/exercises-media/single-leg-ext.webp",
+    "bytes": 78684,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "single-pushdown": {
+    "gif": "/exercises-media/single-pushdown.webp",
+    "bytes": 55454,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "single-rdl": {
+    "gif": "/exercises-media/single-rdl.webp",
+    "bytes": 124308,
+    "width": 360,
+    "height": 203,
+    "pages": 54
+  },
+  "sissy-squat": {
+    "gif": "/exercises-media/sissy-squat.webp",
+    "bytes": 132686,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "skull-crusher": {
+    "gif": "/exercises-media/skull-crusher.webp",
+    "bytes": 55192,
+    "width": 360,
+    "height": 203,
+    "pages": 59
+  },
+  "smith-squat": {
+    "gif": "/exercises-media/smith-squat.webp",
+    "bytes": 151926,
+    "width": 360,
+    "height": 203,
+    "pages": 60
   },
   "step-up": {
     "gif": "/exercises-media/step-up.webp",
@@ -307,6 +923,20 @@
     "height": 203,
     "pages": 33
   },
+  "stepmill": {
+    "gif": "/exercises-media/stepmill.webp",
+    "bytes": 72162,
+    "width": 360,
+    "height": 203,
+    "pages": 29
+  },
+  "straight-arm-pull": {
+    "gif": "/exercises-media/straight-arm-pull.webp",
+    "bytes": 109814,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
   "sumo-squat": {
     "gif": "/exercises-media/sumo-squat.webp",
     "bytes": 113900,
@@ -320,6 +950,27 @@
     "width": 360,
     "height": 203,
     "pages": 60
+  },
+  "tbar-row": {
+    "gif": "/exercises-media/tbar-row.webp",
+    "bytes": 163916,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "thoracic-rot": {
+    "gif": "/exercises-media/thoracic-rot.webp",
+    "bytes": 130980,
+    "width": 360,
+    "height": 203,
+    "pages": 94
+  },
+  "treadmill-run": {
+    "gif": "/exercises-media/treadmill-run.webp",
+    "bytes": 241002,
+    "width": 360,
+    "height": 203,
+    "pages": 119
   },
   "treadmill-walk": {
     "gif": "/exercises-media/treadmill-walk.webp",
@@ -342,11 +993,46 @@
     "height": 203,
     "pages": 60
   },
+  "upright-row": {
+    "gif": "/exercises-media/upright-row.webp",
+    "bytes": 92394,
+    "width": 360,
+    "height": 203,
+    "pages": 66
+  },
+  "v-up": {
+    "gif": "/exercises-media/v-up.webp",
+    "bytes": 166432,
+    "width": 360,
+    "height": 203,
+    "pages": 60
+  },
+  "walking-lunge": {
+    "gif": "/exercises-media/walking-lunge.webp",
+    "bytes": 119058,
+    "width": 360,
+    "height": 203,
+    "pages": 61
+  },
   "wall-pushup": {
     "gif": "/exercises-media/wall-pushup.webp",
     "bytes": 103938,
     "width": 360,
     "height": 203,
     "pages": 60
+  },
+  "wall-sit": {
+    "gif": "/exercises-media/wall-sit.webp",
+    "bytes": 79734,
+    "width": 360,
+    "height": 203,
+    "pages": 63
+  },
+  "wrist-curl": {
+    "gif": "/exercises-media/wrist-curl.webp",
+    "bytes": 76954,
+    "width": 360,
+    "height": 203,
+    "pages": 66
   }
 }

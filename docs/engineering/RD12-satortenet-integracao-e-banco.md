@@ -111,6 +111,20 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **Remoção total de copy provisória:** zero ocorrências de `curadoria`, `discovery`, `piloto`, `demonstrativ`, `em breve`, `lote de teste`, `em teste` ou `nesta versão` em `app/src/*` e `app/worker/*`. Guias práticos adicionados em **Alimentação → Sugestões** e **Cuidados**.
 - **Validação & Deploy:** `78/78` testes PASS (`web-push`, `db` 005 RLS, `worker` R2 + push + LGPD, `training` 50 exercícios), `npm run build` OK, `audit-mfp-app.mjs` PASS (0 erros JS, 0 overflow `390px`, 0 copy proibida). Worker `satortenet-myfitpenpal` publicado (`f53bd711-4a70-4064-a15c-e30a75b21aa0`) com health `pushConfigured: true`, `dbConfigured: true`, `checkoutConfigured: true`.
 
+### Onda 7 — Polimento UI/UX, Datas BR, Descanso 01:30 e Biblioteca 147 Exercícios / 6 Fichas
+- **Onda A (`598606e`) — Zero pisque, ícones Lucide inline, datas `dd/mm/aaaa` e preload editorial:**
+  - `app/src/icons.mjs`: renderização SVG inline memoizada (`ic(name, size)`), eliminando mutação pós-paint de `<i data-lucide>`.
+  - `app/src/br-date-input.mjs`: máscara e validação estrita no padrão brasileiro `dd/mm/aaaa` (`isoToBrDate`, `brToIsoDate`, `brDateField`, `brDateTimeFields`, `wireBrDateInputs`) aplicada em todo o app.
+  - Navegação inferior montada uma única vez (toggle de `aria-current="page"` sem reescrever `innerHTML`), animação `screen--enter` restrita a troca de rota, preload/decode das 4 imagens `/editorial/*.webp` com `Cache-Control: immutable`, frame centralizado desktop (`max-width: 520px`) e zero `:hover` mobile.
+- **Onda B (`a35615e`) — Descanso padrão `01:30` e popup flutuante auto-fechável:**
+  - `DEFAULT_REST_SECONDS = 90` (`01:30`) em `app/src/training.mjs` com `adjustRest` e `clearExpiredRest`.
+  - Popup flutuante `.rest-popup` (`.rest-popup__clock`, barra de progresso, `-15s`, `+15s`, `Pular`) que atualiza no lugar e fecha automaticamente ao zerar com som e vibração suave.
+- **Onda C — Biblioteca expandida e 6 fichas estruturadas:**
+  - `app/scripts/expand-exercise-gifs.mjs`: conversão incremental de `C:\gifs\*.zip` via Sharp para WebP animado (`360px`, loop infinito), totalizando **148 WebPs otimizados no R2** (`satortenet-media-prod` e `satortenet-media-test`; 98 novos convertidos: `244,31 MB -> 11,10 MB`, 95% de redução).
+  - `app/src/training.mjs`: **147 exercícios únicos** catalogados e conferidos com suas animações em **10 grupos** (`Peito`, `Costas`, `Quadríceps`, `Glúteos e Posteriores`, `Panturrilha`, `Ombros`, `Bíceps`, `Tríceps`, `Abdômen e Core`, `Cardio e Mobilidade`) + **6 fichas coerentes** (`Treino em casa A/B/C`, `Academia A/B`, `Academia A/B/C Push/Pull/Legs`, `Foco Glúteos e Pernas`, `Iniciante Corpo Inteiro`, `Cardio e Mobilidade`).
+  - Filtros de ambiente (`Todos os locais | Academia | Casa`) na Biblioteca e no seletor de exercícios, pluralização natural (`1 treino` / `N treinos`) e correção de centralização do `.rest-popup` (`left: 0; right: 0; margin-inline: auto;`, evitando conflito com o `transform` da animação `mfp-enter`).
+- **Validação & Deploy:** `81/81` testes PASS, `npm run build` OK (`Offline shell: 22 paths; version e55572733d9330f2`), `POLISH_AUDIT_PASS` (Playwright `320–1280px`, 0 overflow, 0 `<i data-lucide>`, 0 `···`, 0 erros JS). Worker `satortenet-myfitpenpal` publicado (`6863e065-71c1-4467-b8f1-5fa97c763927`).
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).

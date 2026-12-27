@@ -395,11 +395,12 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 /* Onda B: Floating auto-closing rest timer popup */
 #mfp-motion .rest-popup{
   position:fixed;
-  left:50%;
-  transform:translateX(-50%);
+  left:0;
+  right:0;
+  margin-inline:auto;
   bottom:calc(82px + env(safe-area-inset-bottom));
   width:min(calc(100% - 24px), 488px);
-  z-index:25;
+  z-index:35;
   background:#102038;
   color:#FFFFFF;
   border:1px solid rgba(191,216,248,.22);
@@ -423,3 +424,8 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .rest-popup__btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.12);color:#FFFFFF;font-size:12px;font-weight:600;text-align:center}
 #mfp-motion .rest-popup__btn--skip{background:#2859D6;color:#FFFFFF}
 #mfp-motion .rest-popup__btn:active{transform:scale(.97)}
+
+/* Onda C: environment filter tabs (Todos / Academia / Casa) */
+#mfp-motion .ex-env-tabs{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
+#mfp-motion .ex-env-tab{min-height:40px;padding:0 10px;border-radius:11px;border:1px solid var(--field-line);background:white;color:#354258;font-size:12px;font-weight:500;text-align:center;white-space:nowrap}
+#mfp-motion .ex-env-tab[aria-pressed="true"]{background:var(--mist);border-color:var(--blue);color:var(--blue);font-weight:600}
