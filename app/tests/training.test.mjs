@@ -60,3 +60,32 @@ test('Catálogo completo de 50 exercícios com grupos, dicas e WebP animado',()=
  const resolved=T.resolveExerciseCatalogItem({catalogId:'leg',name:'Leg press antigo'});
  assert.equal(resolved?.gif,'/exercises-media/leg.webp');
 });
+
+test('Descanso padrão 01:30 (90s), ajuste +/-15s e auto-encerramento',()=>{
+ assert.equal(T.DEFAULT_REST_SECONDS,90);
+ assert.equal(T.newSet().rest,90);
+ const {g,t}=personal();
+ let d=T.beginSession(t,g.id,[],now);
+ const r=d.series[0];
+ assert.equal(r.rest,90);
+ d=T.updateSessionSet(d,r.id,'load','20');
+ d=T.updateSessionSet(d,r.id,'reps','10');
+ d=T.confirmSessionSet(d,r.id,now);
+ assert.equal(d.restTotal,90);
+ assert.equal(d.restUntil,now+90000);
+ d=T.adjustRest(d,15,now);
+ assert.equal(d.restUntil,now+105000);
+ assert.equal(d.restTotal,105);
+ d=T.adjustRest(d,-200,now);
+ assert.equal(d.restUntil,null);
+ assert.equal(d.restOwner,null);
+ d=T.beginSession(t,g.id,[],now);
+ const r2=d.series[0];
+ d=T.updateSessionSet(d,r2.id,'load','20');
+ d=T.updateSessionSet(d,r2.id,'reps','10');
+ d=T.confirmSessionSet(d,r2.id,now);
+ assert.equal(T.clearExpiredRest(d,now+89000),null);
+ const expired=T.clearExpiredRest(d,now+90000);
+ assert.equal(expired?.restUntil,null);
+ assert.equal(expired?.restOwner,null);
+});

@@ -323,6 +323,61 @@ export function workoutUI({
     act('add-set', ic('plus') + ' Adicionar série', e.id) +
     '</div>';
 
+  function restPopupHtml(d) {
+    if (!d?.restUntil || d.restUntil <= Date.now()) return '';
+    const rem = Math.max(0, Math.ceil((d.restUntil - Date.now()) / 1000));
+    const total = Math.max(d.restTotal || rem || 1, rem);
+    const pct = Math.max(0, Math.min(100, Math.round((rem / total) * 100)));
+    const ownerRow = d.series.find((s) => s.id === d.restOwner);
+    const ownerEx = ownerRow ? d.exercises.find((ex) => ex.id === ownerRow.exerciseId) : null;
+    return (
+      '<aside class="rest-popup" role="timer" aria-live="off" aria-label="Temporizador de descanso">' +
+      '<div class="rest-popup__top">' +
+      '<div class="rest-popup__label">' +
+      ic('timer', 18) +
+      '<div><strong>Descanso</strong>' +
+      (ownerEx ? '<span>' + esc(ownerEx.name) + '</span>' : '') +
+      '</div></div>' +
+      '<strong class="rest-popup__clock" data-workout-rest-clock>' +
+      fmt(rem) +
+      '</strong></div>' +
+      '<div class="rest-popup__bar" aria-hidden="true"><span data-workout-rest-bar style="width:' +
+      pct +
+      '%"></span></div>' +
+      '<div class="rest-popup__actions">' +
+      '<button type="button" class="rest-popup__btn" data-action="workout-rest-adjust" data-value="-15">' +
+      ic('minus', 15) +
+      ' 15s</button>' +
+      '<button type="button" class="rest-popup__btn" data-action="workout-rest-adjust" data-value="15">' +
+      ic('plus', 15) +
+      ' 15s</button>' +
+      '<button type="button" class="rest-popup__btn rest-popup__btn--skip" data-action="workout-skip-rest">' +
+      ic('skip-forward', 15) +
+      ' Pular</button>' +
+      '</div></aside>'
+    );
+  }
+
+  function chimeRestDone() {
+    try {
+      if (typeof navigator.vibrate === 'function') navigator.vibrate(120);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+      setTimeout(() => ctx.close?.().catch(() => {}), 500);
+    } catch {}
+  }
+
   const stat = (label, val) => '<div><span class="meta">' + label + '</span><strong>' + esc(val) + '</strong></div>';
   const historyStats = (x) => {
     const volume = x.series.reduce((n, r) => n + (r.type === 'bw' ? 0 : Number(r.load || 0) * Number(r.reps)), 0);
@@ -587,18 +642,13 @@ export function workoutUI({
             title(d.name, '', '<strong class="date-chip" data-workout-clock>' + (elapsed() === null ? '—' : fmt(elapsed())) + '</strong>') +
             '<div data-workout-progress-box>' +
             progress() +
-            '</div><div class="workout-active-rest" ' +
-            (!d.restUntil || d.restUntil <= Date.now() ? 'hidden' : '') +
-            '><div><span>Descanso</span><strong data-workout-rest-clock>' +
-            fmt(Math.ceil((d.restUntil - Date.now()) / 1000)) +
-            '</strong></div>' +
-            act('skip-rest', 'Pular', '', 'secondary') +
             '</div>' +
             d.exercises.map((e) => exerciseCard(e, true)).join('') +
             act('catalog', ic('plus') + ' Adicionar exercício') +
             '<div class="workout-action-bar">' +
             act('actions', 'Ações', '', 'primary') +
-            '</div>';
+            '</div>' +
+            restPopupHtml(d);
     }
     if (p === 'workout-summary') {
       if (!d) return back('Exercícios') + title('Sessão indisponível');
@@ -751,13 +801,29 @@ export function workoutUI({
     if (dialog && (dialog.page !== S.page || S.tab !== 'exercise')) dialog = null;
   };
   api.tick = () => {
-    if (S.tab !== 'exercise' || !draft()) return;
+    const d = draft();
+    if (!d) return;
+    if (d.restUntil && d.restUntil <= Date.now()) {
+      const cleared = T.clearExpiredRest(d);
+      if (cleared) {
+        save(cleared);
+        root.querySelector('.rest-popup')?.remove();
+        chimeRestDone();
+        toast('Descanso concluído! Hora da próxima série.');
+      }
+      return;
+    }
+    if (S.tab !== 'exercise') return;
     root.querySelectorAll('[data-workout-clock]').forEach((el) => (el.textContent = elapsed() === null ? '—' : fmt(elapsed())));
+    const popup = root.querySelector('.rest-popup');
     const c = root.querySelector('[data-workout-rest-clock]');
-    if (c) {
-      const n = Math.max(0, Math.ceil((draft().restUntil - Date.now()) / 1000));
-      c.textContent = fmt(n);
-      c.closest('.workout-active-rest').hidden = !n;
+    const bar = root.querySelector('[data-workout-rest-bar]');
+    if (c && d.restUntil) {
+      const rem = Math.max(0, Math.ceil((d.restUntil - Date.now()) / 1000));
+      const total = Math.max(d.restTotal || rem || 1, rem);
+      c.textContent = fmt(rem);
+      if (bar) bar.style.width = Math.max(0, Math.min(100, Math.round((rem / total) * 100))) + '%';
+      if (popup) popup.hidden = rem <= 0;
     }
   };
   const editSet = (id, fn) => {
@@ -995,6 +1061,9 @@ export function workoutUI({
           break;
         case 'skip-rest':
           updateModel(T.skipRest(draft()));
+          break;
+        case 'rest-adjust':
+          updateModel(T.adjustRest(draft(), Number(v)));
           break;
         case 'actions':
           sheet('actions');

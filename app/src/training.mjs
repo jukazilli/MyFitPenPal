@@ -107,7 +107,8 @@ export function resolveExerciseCatalogItem(exercise) {
   return exerciseCatalog.find((x) => x.name.toLowerCase() === normName) ?? null;
 }
 
-export const newSet = () => ({ id: uid(), load: '', reps: '', rest: 0 });
+export const DEFAULT_REST_SECONDS = 90;
+export const newSet = () => ({ id: uid(), load: '', reps: '', rest: DEFAULT_REST_SECONDS });
 export function newExercise(id) {
   const c = exerciseCatalog.find((x) => x.id === id);
   if (!c) throw Error('Exercício indisponível.');
@@ -274,6 +275,7 @@ export function beginSession(t, gid, history = [], now = Date.now()) {
     startedAt: new Date(now).toISOString(),
     restUntil: null,
     restOwner: null,
+    restTotal: null,
   };
 }
 export function migrateTrainingDraft(d) {
@@ -331,7 +333,7 @@ function patchRow(d, id, patch) {
   return { ...d, series: d.series.map((s) => (s.id === id ? { ...s, ...patch } : s)) };
 }
 function clearOwner(d, id) {
-  return d.restOwner === id ? { ...d, restOwner: null, restUntil: null } : d;
+  return d.restOwner === id ? { ...d, restOwner: null, restUntil: null, restTotal: null } : d;
 }
 export function updateSessionSet(d, id, field, value) {
   const r = rowOf(d, id);
@@ -352,15 +354,35 @@ export function confirmSessionSet(d, id, now = Date.now()) {
     ...patchRow(d, id, { ...normalized, done: true }),
     restOwner: r.rest > 0 ? id : null,
     restUntil: r.rest > 0 ? now + r.rest * 1000 : null,
+    restTotal: r.rest > 0 ? r.rest : null,
   };
 }
 export function setRest(d, id, value, now = Date.now()) {
   rowOf(d, id);
   const rest = restValue(value);
   const next = patchRow(d, id, { rest });
-  return d.restOwner === id ? { ...next, restOwner: rest ? id : null, restUntil: rest ? now + rest * 1000 : null } : next;
+  return d.restOwner === id
+    ? {
+        ...next,
+        restOwner: rest ? id : null,
+        restUntil: rest ? now + rest * 1000 : null,
+        restTotal: rest || null,
+      }
+    : next;
 }
-export const skipRest = (d) => ({ ...d, restUntil: null, restOwner: null });
+export const skipRest = (d) => ({ ...d, restUntil: null, restOwner: null, restTotal: null });
+export function adjustRest(d, deltaSeconds, now = Date.now()) {
+  if (!d?.restUntil || !d.restOwner) return d;
+  const remaining = Math.max(0, Math.ceil((d.restUntil - now) / 1000));
+  const nextSec = Math.min(3600, remaining + Math.trunc(deltaSeconds));
+  if (nextSec <= 0) return skipRest(d);
+  const nextTotal = Math.max(d.restTotal || nextSec, nextSec);
+  return { ...d, restUntil: now + nextSec * 1000, restTotal: nextTotal };
+}
+export function clearExpiredRest(d, now = Date.now()) {
+  if (!d?.restUntil) return null;
+  return d.restUntil <= now ? skipRest(d) : null;
+}
 export function addSessionSet(d, eid) {
   exerciseOf(d, eid);
   const rows = rowsFor(d, eid);
@@ -380,7 +402,7 @@ export function addSessionSet(d, eid) {
         targetReps: last?.targetReps || '',
         previousLoad: '',
         previousReps: '',
-        rest: last?.rest || 0,
+        rest: last?.rest ?? DEFAULT_REST_SECONDS,
         done: false,
       },
     ],

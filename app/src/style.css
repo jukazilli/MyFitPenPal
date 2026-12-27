@@ -391,3 +391,35 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
   #mfp-motion{padding:0}
   #mfp-motion .mfp-phone{border-radius:0;min-height:100dvh;border-top:0;border-bottom:0}
 }
+
+/* Onda B: Floating auto-closing rest timer popup */
+#mfp-motion .rest-popup{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:calc(82px + env(safe-area-inset-bottom));
+  width:min(calc(100% - 24px), 488px);
+  z-index:25;
+  background:#102038;
+  color:#FFFFFF;
+  border:1px solid rgba(191,216,248,.22);
+  border-radius:18px;
+  padding:14px 16px;
+  box-shadow:0 16px 40px rgba(7,14,26,.42);
+  display:grid;
+  gap:10px;
+  animation:mfp-enter .18s ease-out both;
+}
+#mfp-motion .rest-popup[hidden]{display:none}
+#mfp-motion .rest-popup__top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mfp-motion .rest-popup__label{display:flex;align-items:center;gap:10px;min-width:0;color:#6EA8FF}
+#mfp-motion .rest-popup__label>div{display:grid;gap:1px;min-width:0}
+#mfp-motion .rest-popup__label strong{font-size:13px;font-weight:600;color:#FFFFFF}
+#mfp-motion .rest-popup__label span{font-size:11px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mfp-motion .rest-popup__clock{font-size:26px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#FFFFFF;flex:none}
+#mfp-motion .rest-popup__bar{height:5px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+#mfp-motion .rest-popup__bar span{display:block;height:100%;background:#6EA8FF;border-radius:999px;transition:width .25s linear}
+#mfp-motion .rest-popup__actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+#mfp-motion .rest-popup__btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.12);color:#FFFFFF;font-size:12px;font-weight:600;text-align:center}
+#mfp-motion .rest-popup__btn--skip{background:#2859D6;color:#FFFFFF}
+#mfp-motion .rest-popup__btn:active{transform:scale(.97)}
