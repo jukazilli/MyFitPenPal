@@ -20,8 +20,9 @@
 #mfp-motion .mfp-icon-button svg{width:20px;height:20px}
 #mfp-motion .mfp-demo{font-size:11px;color:var(--muted);padding:7px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
 #mfp-motion .mfp-main{min-height:570px;padding:18px 15px 20px}
-#mfp-motion .screen{display:flex;flex-direction:column;gap:13px;animation:mfp-enter .22s cubic-bezier(.2,.7,.2,1) both}
-@keyframes mfp-enter{from{transform:translateX(11px);opacity:.35}to{transform:translateX(0);opacity:1}}
+#mfp-motion .screen{display:flex;flex-direction:column;gap:13px}
+#mfp-motion .screen--enter{animation:mfp-enter .16s ease-out both}
+@keyframes mfp-enter{from{transform:translateY(4px);opacity:.78}to{transform:translateY(0);opacity:1}}
 #mfp-motion .page-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #mfp-motion .subheading{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
 #mfp-motion .date-chip{background:var(--mist);color:var(--blue);border-radius:12px;padding:9px 11px;font-size:11px;white-space:nowrap;font-weight:600}
@@ -367,3 +368,26 @@ body{margin:0;background:#eef2f8}#mfp-motion{padding:0;min-height:100dvh}#mfp-mo
 #mfp-motion .push-card{gap:10px}
 #mfp-motion .push-prefs{display:grid;gap:10px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #mfp-motion .push-actions{display:flex;flex-direction:column;gap:8px}
+
+/* Onda A: Brazilian dd/mm/aaaa date inputs, crisp SVG alignment, desktop frame, and zero flicker */
+#mfp-motion .lucide{display:inline-block;flex-shrink:0;vertical-align:middle}
+#mfp-motion .series-head-ic{display:grid;place-items:center}
+#mfp-motion .action-text{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;min-height:44px;white-space:nowrap}
+#mfp-motion .workout-menu{color:var(--blue)}
+#mfp-motion .br-date-wrap{position:relative;display:flex;align-items:center;width:100%}
+#mfp-motion .br-date-wrap .br-date-display{padding-right:48px !important;font-variant-numeric:tabular-nums}
+#mfp-motion .br-date-btn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--blue);background:transparent}
+#mfp-motion .br-date-btn:active{transform:translateY(-50%) scale(.96)}
+#mfp-motion .br-date-native{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;opacity:0;pointer-events:none;border:0;padding:0}
+#mfp-motion .br-datetime-group{width:100%}
+@media(min-width:700px){
+  body{background:#e7edf6}
+  #mfp-motion{padding:20px 16px}
+  #mfp-motion .mfp-phone{max-width:520px;min-height:calc(100dvh - 40px);border:1px solid #d7e0ed;border-radius:26px;box-shadow:0 18px 48px rgba(16,32,56,.10);overflow:clip}
+  #mfp-motion .mfp-top{border-radius:25px 25px 0 0}
+  #mfp-motion .mfp-nav{max-width:518px;border-radius:0 0 25px 25px;bottom:0}
+}
+@media(min-width:700px) and (max-height:780px){
+  #mfp-motion{padding:0}
+  #mfp-motion .mfp-phone{border-radius:0;min-height:100dvh;border-top:0;border-bottom:0}
+}

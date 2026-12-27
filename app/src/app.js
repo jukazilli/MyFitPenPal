@@ -3,8 +3,8 @@ import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
 import '@fontsource/poppins/latin-700.css';
 import './style.css';
-import {createIcons,Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Cloud,Coffee,CookingPot,Download,Droplets,Dumbbell,ExternalLink,HeartPulse,House,Info,LogOut,Pencil,Pill,Play,Plus,RefreshCw,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils} from 'lucide';
-const lucideIcons={Activity,Apple,ArrowLeft,Bell,BellRing,BookOpen,Calendar,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,ClipboardList,Cloud,Coffee,CookingPot,Download,Droplets,Dumbbell,ExternalLink,HeartPulse,House,Info,LogOut,Pencil,Pill,Play,Plus,RefreshCw,Ruler,Salad,Search,Settings,ShieldCheck,Smartphone,Trash2,Utensils};
+import {ic} from './icons.mjs';
+import {brDateField,wireBrDateInputs} from './br-date-input.mjs';
 import {planUI,toggleField,weekField,setDisclosure,selectedDays} from './plan-view.mjs';
 import {registerMeal,mealEffective,identity,restoreMealOccurrence} from './meal-repeat.mjs';
 import {measurementsUI} from './measurement-view.mjs';
@@ -122,7 +122,6 @@ function persist(){try{
 }catch{toast('Não foi possível salvar. Se houver outra aba aberta, exporte os registros e recarregue.');return false;}}
 function commitPatch(patch){const previous=Object.fromEntries(Object.keys(patch).map(k=>[k,S[k]]));Object.assign(S,patch);if(persist())return true;Object.assign(S,previous);return false;}
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
-const ic=n=>'<i data-lucide="'+esc(n)+'" aria-hidden="true"></i>';
 const dateFormat=d=>d?new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'}).format(new Date(d+'T12:00:00')):'Não registrada';
 const dateLabel=d=>d===today?'Hoje, '+dateFormat(d):dateFormat(d);
 const btn=(action,label,value='',cls='primary')=>'<button type="button" '+(label.startsWith('<i')&&cls==='trash'?'aria-label="'+(action.includes('edit')?'Editar':'Remover')+'" ':'')+'class="'+cls+' cursor-interaction" data-action="'+action+'" data-value="'+esc(value)+'">'+label+'</button>';
@@ -131,14 +130,27 @@ const title=(a,b='',side='')=>'<div class="page-heading"><div><h1>'+esc(a)+'</h1
 const meta=t=>'<span class="meta">'+esc(t)+'</span>';
 const tile=(key,icon,label,value,sub,extra='')=>'<button class="bento-tile '+extra+' cursor-interaction" data-action="home-panel" data-value="'+key+'"><div class="tile-head"><span class="tile-icon">'+ic(icon)+'</span>'+ic('chevron-right')+'</div><div class="text-group"><span class="tile-label">'+esc(label)+'</span><strong class="tile-value">'+esc(value)+'</strong>'+meta(sub)+'</div></button>';
 const wide=(key,icon,label,sub,extra='')=>'<button class="bento-tile tile-wide '+extra+' cursor-interaction" data-action="home-panel" data-value="'+key+'"><span class="tile-icon">'+ic(icon)+'</span><span class="text-group"><strong class="tile-label">'+esc(label)+'</strong>'+meta(sub)+'</span>'+ic('chevron-right')+'</button>';
-const field=(label,name,type='text',val='',ph='')=>'<label class="field">'+esc(label)+'<input name="'+name+'" type="'+type+'" '+(type==='number'?'min="0.01" max="100000" step="any"':'')+' value="'+esc(val)+'" placeholder="'+esc(ph)+'" required></label>';
+const field=(label,name,type='text',val='',ph='')=>type==='date'?brDateField({label,name,value:val}):'<label class="field">'+esc(label)+'<input name="'+name+'" type="'+type+'" '+(type==='number'?'min="0.01" max="100000" step="any"':'')+' value="'+esc(val)+'" placeholder="'+esc(ph)+'" required></label>';
 const opts=(arr,selected=0)=>arr.map((n,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+esc(n)+'</option>').join('');
 const select=(label,name,arr,selected=0)=>'<label class="field">'+esc(label)+'<select name="'+name+'">'+opts(arr,selected)+'</select></label>';
 const form=(kind,contents,button='Salvar')=>'<form class="mfp-card fields" data-form="'+kind+'">'+contents+'<button type="submit" class="primary">'+esc(button)+'</button></form>';
 const section=(name,right='')=>'<div class="section-head"><h2>'+esc(name)+'</h2>'+right+'</div>';
 const empty=t=>'<p class="empty">'+esc(t)+'</p>';
 const row=(icon,label,sub,action,value='',end='')=>'<button class="list-row cursor-interaction" data-action="'+action+'" data-value="'+esc(value)+'"><span class="tile-icon">'+ic(icon)+'</span><span class="text-group"><strong>'+esc(label)+'</strong>'+meta(sub)+'</span>'+(end||'<span class="chev">'+ic('chevron-right')+'</span>')+'</button>';
-function refreshIcons(){createIcons({icons:lucideIcons,attrs:{width:16,height:16}});}
+function refreshIcons(){}
+const preloadedEditorial=[];
+['/editorial/breakfast.webp','/editorial/lunch.webp','/editorial/home-workout.webp','/editorial/gym.webp'].forEach(src=>{const img=new Image();img.decoding='sync';img.src=src;if(typeof img.decode==='function')img.decode().catch(()=>{});preloadedEditorial.push(img);});
+let navMounted=false,lastRouteKey=null;
+function syncNav(){
+ if(!navMounted){
+  nav.innerHTML=tabs.map(([key,label])=>'<button type="button" class="nav-button cursor-interaction" data-action="nav" data-value="'+key+'"><span class="nav-icon">'+ic(icons[key],19)+'</span>'+label+'</button>').join('');
+  navMounted=true;
+ }
+ nav.querySelectorAll('.nav-button').forEach(b=>{
+  if(b.dataset.value===S.tab)b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');
+ });
+}
 let toastTimer;function toast(t){toastEl.textContent=t;toastEl.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.hidden=true,2500);}
 function go(tab,page=null){S.notificationReturn=false;S.noticeOrigin=null;S.tab=tab;S.page=page;render();window.scrollTo(0,0);}
 function show(page){const changed=S.page!==page;S.page=page;render();if(changed)window.scrollTo(0,0);}
@@ -151,7 +163,10 @@ const workoutView=workoutUI({S,today,root,render,esc,ic,btn,back,title,meta,row,
 const bodyUI=measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,section,empty,show,toast,commitPatch});
 function render(){
  bodyUI.dispose();
- nav.innerHTML=tabs.map(([key,label])=>'<button type="button" class="nav-button cursor-interaction" data-action="nav" data-value="'+key+'" '+(S.tab===key?'aria-current="page"':'')+'><span class="nav-icon">'+ic(icons[key])+'</span>'+label+'</button>').join('');
+ syncNav();
+ const routeKey=`${S.tab}:${S.page||''}:${S.tab==='diet'?S.dietTab:S.tab==='recipes'?S.recipeTab:''}`;
+ const isRouteChange=routeKey!==lastRouteKey;
+ lastRouteKey=routeKey;
  let html='';
  if(S.page)html=detail(S.page);
  else if(S.tab==='home')html=home();
@@ -159,9 +174,8 @@ function render(){
  else if(S.tab==='recipes')html=recipes();
  else if(S.tab==='exercise')html=workoutView.home();
  else html=settings();
- main.innerHTML='<section class="screen">'+syncBanner()+html+'</section>';
+ main.innerHTML='<section class="screen'+(isRouteChange?' screen--enter':'')+'">'+syncBanner()+html+'</section>';
  persist();
- refreshIcons();
  bodyUI.mount();workoutView.mount();
  refreshBell();notificationControl.tick();
 }
@@ -169,7 +183,7 @@ function home(){
  const sorted=a=>[...a].sort((x,y)=>((x.date||'')+(x.time||'')).localeCompare((y.date||'')+(y.time||'')));const measure=sorted(S.measurements.filter(x=>x.part==='Peso')).at(-1),pending=upcomingReminders(S),suppToday=S.supplements.filter(x=>x.date===today).length;
  let html=title('Minha rotina','', '<span class="date-chip">'+esc(dateLabel(today))+'</span>');
  html+=routine.homeHero();
- html+='<div class="home-food-grid"><button class="editorial-card food-editorial" data-action="go-suggestions"><img src="/editorial/breakfast.webp" alt="Tigela com aveia, frutas e castanhas"><span class="editorial-copy"><strong>O que preparar hoje?</strong><span>Explore sugestões '+ic('chevron-right')+'</span></span></button><button type="button" class="bento-tile quick-meal-card" data-action="quick-meal"><div class="tile-head"><span class="tile-icon">'+ic('utensils')+'</span>'+ic('plus')+'</div><strong class="tile-value">Registrar refeição</strong></button></div>';
+ html+='<div class="home-food-grid"><button class="editorial-card food-editorial" data-action="go-suggestions"><img src="/editorial/breakfast.webp" alt="Tigela com aveia, frutas e castanhas" width="600" height="400" decoding="sync" fetchpriority="high"><span class="editorial-copy"><strong>O que preparar hoje?</strong><span>Explore sugestões '+ic('chevron-right')+'</span></span></button><button type="button" class="bento-tile quick-meal-card" data-action="quick-meal"><div class="tile-head"><span class="tile-icon">'+ic('utensils')+'</span>'+ic('plus')+'</div><strong class="tile-value">Registrar refeição</strong></button></div>';
  html+='<div class="bento">'+tile('appointments','calendar-days','Compromissos',sorted(S.appointments).find(x=>x.date>=today)?.name||'Sua agenda',sorted(S.appointments).find(x=>x.date>=today)?dateFormat(sorted(S.appointments).find(x=>x.date>=today).date):'Ver próximos')+tile('measurements','ruler','Medidas',measure?measure.value+' '+measure.unit:S.bodyMeasurements.length?S.bodyMeasurements.length+' registro(s)':'Sem registros','Registrar medidas')+tile('reminders','bell-ring','Lembretes',pending.length?pending.length+' pendente(s)':'Organizar','Gerenciar')+tile('supplements','pill','Suplementos',suppToday?suppToday+' hoje':'Registrar','Consumos e histórico')+wide('care','heart-pulse','Cuidados','Dicas e notas','blue-soft')+wide('symptoms','clipboard-list','Diário de sintomas',S.symptoms.length?S.symptoms.length+' registro(s)':'Registre como está se sentindo')+'</div>';
  html+=row('utensils','Alimentação de hoje',new Set(S.consumed.filter(x=>x.date===today).map(x=>x.meal)).size+' refeição(ões) registrada(s)','nav','diet');
  return html;
@@ -180,7 +194,7 @@ function tabbar(kind,labels,active){
 function diet(){
  let html=title('Alimentação')+tabbar('diet-tab',['Dieta','Sugestões'],S.dietTab);
  if(S.dietTab==='Sugestões'){
- html+='<div class="editorial-banner"><img src="/editorial/lunch.webp" alt="Tigela de salada"><div><h2>Alimentação no dia a dia</h2></div></div>'+section('Como você está hoje?')+'<div class="context-grid">'+contexts.map((c,i)=>'<button class="context cursor-interaction" data-action="context" data-value="'+i+'"><span class="tile-icon">'+ic(c.icon)+'</span><h3>'+esc(c.title)+'</h3>'+meta(c.desc)+'</button>').join('')+'</div><div class="detail-hint">Guias práticos de organização cotidiana. Para metas e condutas individuais, converse com seu nutricionista ou médico.</div>';
+ html+='<div class="editorial-banner"><img src="/editorial/lunch.webp" alt="Tigela de salada" width="600" height="400" decoding="sync" fetchpriority="high"><div><h2>Alimentação no dia a dia</h2></div></div>'+section('Como você está hoje?')+'<div class="context-grid">'+contexts.map((c,i)=>'<button class="context cursor-interaction" data-action="context" data-value="'+i+'"><span class="tile-icon">'+ic(c.icon)+'</span><h3>'+esc(c.title)+'</h3>'+meta(c.desc)+'</button>').join('')+'</div><div class="detail-hint">Guias práticos de organização cotidiana. Para metas e condutas individuais, converse com seu nutricionista ou médico.</div>';
  return html;
  }
  const entries=S.consumed.filter(x=>x.date===S.date),planned=[...S.planned.filter(x=>x.date===S.date),...planUIInstance.forDate(S.date)];
@@ -204,7 +218,7 @@ function catalogRows(){
 }
 function recipes(picker=false){
  let html=picker?back(S.quickMeal?'Home':'Alimentação')+title(S.quickMeal?'Registrar refeição':meals[S.meal],'Selecione alimentos ou receitas'):title('Receitas','Catálogo e receitas pessoais');
- if(!picker&&S.recipeTab==='Receitas'&&!S.search)html+='<div class="editorial-banner recipe-banner"><img src="/editorial/breakfast.webp" alt="Aveia e frutas em uma tigela"><div><h2>Na sua cozinha</h2></div></div>';
+ if(!picker&&S.recipeTab==='Receitas'&&!S.search)html+='<div class="editorial-banner recipe-banner"><img src="/editorial/breakfast.webp" alt="Aveia e frutas em uma tigela" width="600" height="400" decoding="sync" fetchpriority="high"><div><h2>Na sua cozinha</h2></div></div>';
  html+=tabbar('recipe-tab',['Receitas','Alimentos'],S.recipeTab)+'<label class="search">'+ic('search')+'<input type="search" name="search" aria-label="Buscar no catálogo" placeholder="'+(S.recipeTab==='Receitas'?'Buscar receitas':'Buscar alimento na TACO')+'" value="'+esc(S.search)+'"></label>';
  html+='<div class="action-sticky">'+(S.selected.size?btn('review-selection','Adicionar '+S.selected.size+' item(ns) à refeição'):'')+(S.recipeTab==='Alimentos'?btn('new-recipe',ic('plus')+' Criar receita com selecionados','','secondary'):btn('recipe-foods',ic('plus')+' Nova receita','','secondary'))+'</div>';
  html+='<div class="list" id="mfp-catalog-rows">'+catalogRows()+'</div>';
@@ -263,7 +277,7 @@ function detail(p){
  const picked=[...recipeData,...foodData,...S.custom].filter(x=>S.selected.has(x.id));
  const quick=S.source==='picker'&&S.quickMeal,plannedDate=S.source==='picker'?S.date:today;
  const mealSelect=quick?'<label class="field">Refeição<select name="meal" required><option value="" disabled selected>Selecione a refeição</option>'+opts(meals,-1)+'</select></label>':select('Refeição','meal',meals,S.source==='picker'?S.meal:0);
- return back('Catálogo')+title('Adicionar à refeição')+form('meal-add',picked.map(x=>'<div class="text-group"><strong>'+esc(x.name)+'</strong>'+field(x.id.startsWith('a')?'Quantidade (g)':'Quantidade (porções)','qty-'+x.id,'number',x.id.startsWith('a')?'100':'1')+'</div>').join('')+mealSelect+'<input type="hidden" name="planned-date" value="'+esc(plannedDate)+'">'+toggleField('consumed','Consumido','consumption-date',quick)+'<p class="meta" id="planned-date-label" '+(quick?'hidden':'')+'>Planejado para '+esc(dateLabel(plannedDate))+'</p><div id="consumption-date" class="meal-disclosure" '+(quick?'':'hidden')+'><label class="field">Data do consumo<input name="date" type="date" max="'+today+'" value="'+esc(plannedDate>today?today:plannedDate)+'" required '+(quick?'':'disabled')+'></label></div>'+toggleField('repeat','Repetir outros dias','meal-repeat-days')+'<div id="meal-repeat-days" class="meal-disclosure" hidden>'+weekField()+'<p class="meta" id="repeat-start-label"></p></div>','Salvar na Dieta');
+ return back('Catálogo')+title('Adicionar à refeição')+form('meal-add',picked.map(x=>'<div class="text-group"><strong>'+esc(x.name)+'</strong>'+field(x.id.startsWith('a')?'Quantidade (g)':'Quantidade (porções)','qty-'+x.id,'number',x.id.startsWith('a')?'100':'1')+'</div>').join('')+mealSelect+'<input type="hidden" name="planned-date" value="'+esc(plannedDate)+'">'+toggleField('consumed','Consumido','consumption-date',quick)+'<p class="meta" id="planned-date-label" '+(quick?'hidden':'')+'>Planejado para '+esc(dateLabel(plannedDate))+'</p><div id="consumption-date" class="meal-disclosure" '+(quick?'':'hidden')+'>'+brDateField({label:'Data do consumo',name:'date',value:plannedDate>today?today:plannedDate,max:today,required:true,disabled:!quick})+'</div>'+toggleField('repeat','Repetir outros dias','meal-repeat-days')+'<div id="meal-repeat-days" class="meal-disclosure" hidden>'+weekField()+'<p class="meta" id="repeat-start-label"></p></div>','Salvar na Dieta');
  }
  if(p==='appointments'){const upcoming=sortedPersonal(S.appointments.filter(x=>x.date>=today)).reverse(),past=sortedPersonal(S.appointments.filter(x=>x.date<today));return back('Home')+title('Compromissos')+btn('home-panel',ic('plus')+' Novo compromisso','appointment-add')+section('Hoje e próximos')+entries(upcoming,'appointments')+(past.length?section('Anteriores')+entries(past,'appointments'):'');}
  if(p==='appointment-add')return back('Agenda')+title('Novo compromisso')+form('appointment',field('Título','name','text','','Ex.: Consulta nutricional')+field('Data','date','date',today)+field('Horário','time','time','09:00'),'Salvar compromisso');
@@ -449,6 +463,7 @@ root.addEventListener('submit',ev=>{
 
 });
 let installPrompt=null;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if(S.page==='install')render()});
+wireBrDateInputs(root);
 render();
 cloud.init();
 window.addEventListener('online',()=>{if(cloudSnap.authenticated&&cloudSnap.syncEnabled)cloud.syncNow();});

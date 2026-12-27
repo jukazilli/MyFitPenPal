@@ -1,4 +1,5 @@
 import {saveBodyMeasurements,removeById,sortedPersonal} from './personal-records.mjs';
+import {brDateTimeFields,isoToBrDate} from './br-date-input.mjs';
 import {BODY_PARTS,BODY_CALLOUTS,PART_BY_KEY,parseCm,formatCm,formatDeltaCm,summarizeParts,sortedMeasurements} from './measurements.mjs';
 const sideLabel={left:'Esquerdo',right:'Direito',center:'Medida'};
 const sides=p=>p.bilateral?['left','right']:['center'];
@@ -38,7 +39,7 @@ export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,se
    if(p==='weight'||p==='measure-legacy'){
     // Keep original indices for edit/delete; never infer missing laterality.
     const r=sortedPersonal(S.measurements).filter(x=>p==='weight'?x.part==='Peso':x.part!=='Peso');
-    return back('Medidas')+title(p==='weight'?'Peso':'Registros anteriores')+(p==='weight'?btn('home-panel',ic('plus')+' Registrar peso','measure-add'):'<p class="smallprint">Registros anteriores ao mapa corporal, preservados sem presumir esquerda ou direita.</p>')+r.map(x=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.part)+' · '+esc(x.value)+' '+esc(x.unit)+'</strong>'+meta(x.date)+'</span>'+btn('edit',ic('pencil'),'measurements:'+x.id,'trash')+btn('delete',ic('trash-2'),'measurements:'+x.id,'trash')+'</div>').join('')+(r.length?'':empty('Nenhum registro.'));
+    return back('Medidas')+title(p==='weight'?'Peso':'Registros anteriores')+(p==='weight'?btn('home-panel',ic('plus')+' Registrar peso','measure-add'):'<p class="smallprint">Registros anteriores ao mapa corporal, preservados sem presumir esquerda ou direita.</p>')+r.map(x=>'<div class="list-row"><span class="text-group"><strong>'+esc(x.part)+' · '+esc(x.value)+' '+esc(x.unit)+'</strong>'+meta(isoToBrDate(x.date)||x.date)+'</span>'+btn('edit',ic('pencil'),'measurements:'+x.id,'trash')+btn('delete',ic('trash-2'),'measurements:'+x.id,'trash')+'</div>').join('')+(r.length?'':empty('Nenhum registro.'));
    }
    if(p==='body-part'){
     const s=summary()[S.bodyPart],part=s.part;
@@ -49,7 +50,7 @@ export function measurementsUI({S,today,esc,ic,btn,back,title,meta,field,form,se
     const edit=p==='body-edit'?S.bodyMeasurements.find(x=>x.id===S.bodyEdit):null;
     if(p==='body-edit'&&!edit)return back('Região')+title('Registro indisponível');
     const parts=p==='body-batch'?BODY_PARTS:[PART_BY_KEY[edit?.part||S.bodyPart]];
-    return back(p==='body-batch'?'Medidas':'Região')+title(p==='body-batch'?'Registrar medidas':edit?'Editar medida':parts[0].label,'Preencha somente o que você mediu.')+form('body-record',field('Data e hora','measured_at','datetime-local',edit?localTimestamp(edit.measured_at):timestamp())+parts.map(part=>'<div class="measure-entry"><h3>'+esc(part.label)+'</h3><div class="'+(part.bilateral&&!edit?'field-pair':'')+'">'+(edit?[edit.side]:sides(part)).map(side=>input(part,side,edit)).join('')+'</div></div>').join('')+'<label class="field">Observação (opcional)<textarea name="note" rows="2">'+esc(edit?.note||'')+'</textarea></label>',edit?'Salvar alteração':'Registrar');
+    return back(p==='body-batch'?'Medidas':'Região')+title(p==='body-batch'?'Registrar medidas':edit?'Editar medida':parts[0].label,'Preencha somente o que você mediu.')+form('body-record',brDateTimeFields({dateLabel:'Data',timeLabel:'Horário',name:'measured_at',value:edit?localTimestamp(edit.measured_at):timestamp()})+parts.map(part=>'<div class="measure-entry"><h3>'+esc(part.label)+'</h3><div class="'+(part.bilateral&&!edit?'field-pair':'')+'">'+(edit?[edit.side]:sides(part)).map(side=>input(part,side,edit)).join('')+'</div></div>').join('')+'<label class="field">Observação (opcional)<textarea name="note" rows="2">'+esc(edit?.note||'')+'</textarea></label>',edit?'Salvar alteração':'Registrar');
    }
    return null;
   },

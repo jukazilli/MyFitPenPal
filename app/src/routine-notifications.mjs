@@ -118,7 +118,7 @@ export function notificationController({ state, agenda, commit, render, toast, b
     }
     if (!supported()) {
       const iosTip = isIosSafariNotStandalone()
-        ? '<p class="meta">No iPhone, adicione o MyFitPenPal à Tela de Início pelo Safari (Compartilhar → Adicionar à Tela de Início) para receber alertas mesmo com o app fechado.</p>'
+        ? '<p class="meta">No iPhone, adicione o MyFitPenPal à Tela de Início pelo Safari (Compartilhar e depois Adicionar à Tela de Início) para receber alertas mesmo com o app fechado.</p>'
         : meta('Alertas no aparelho indisponíveis neste navegador. A agenda continua funcionando aqui.');
       return '<div class="mfp-card"><h2>Alertas no celular</h2>' + iosTip + '</div>';
     }

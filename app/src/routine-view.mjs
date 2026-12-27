@@ -1,4 +1,5 @@
 import {toggleField,setDisclosure} from './plan-view.mjs';
+import {brDateField} from './br-date-input.mjs';
 import {ruleFor,readRule,frequencyLabels,recurrenceLabel} from './calendar-repeat.mjs';
 import {applicationsEnabled,chronological,actualStatus,localNow,stamp,nextOccurrence,upcomingApplications,saveApplication,saveSchedule,skipApplication,saveSupplement,saveReminder,toggleReminder,reopenReminder,endReminder,nextReminderOccurrence,routineAgenda,removeRoutine,normalizedName,units} from './routine-records.mjs';
 import {format} from './model.mjs';
@@ -13,7 +14,7 @@ export function routineUI({S,esc,ic,btn,back,title,meta,field,form,section,empty
  const agendaNotice='<p class="smallprint">Alertas salvos na sua agenda. Com os alertas no celular ativados, você recebe notificações discretas mesmo com o aplicativo fechado (em aparelhos compatíveis).</p>';
  const noteField=x=>'<label class="field">Observação (opcional)<textarea name="note" rows="2" maxlength="1000">'+esc(x?.note||'')+'</textarea></label>';
  const optional=(label,name,type,val='',extra='')=>'<label class="field">'+esc(label)+'<input type="'+type+'" name="'+name+'" value="'+esc(val??'')+'" '+extra+'></label>';
- const dateTimeFields=(x,actual=false)=>'<div class="routine-date-grid"><label class="field">Data<input type="date" name="date" value="'+esc(x.date)+'" '+(actual?'max="'+now().date+'"':'')+' required></label>'+field('Horário','time','time',x.time)+'</div>';
+ const dateTimeFields=(x,actual=false)=>'<div class="routine-date-grid">'+brDateField({label:'Data',name:'date',value:x.date,max:actual?now().date:''})+field('Horário','time','time',x.time)+'</div>';
  const recurrenceFields=(x,date)=>{
   const r=ruleFor(x),custom=r.frequency==='custom';
   const options=(obj,selected)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'" '+(selected===k?'selected':'')+'>'+esc(v)+'</option>').join('');

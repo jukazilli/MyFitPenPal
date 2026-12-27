@@ -102,7 +102,9 @@ export function workoutUI({
     esc(v) +
     '" aria-label="' +
     esc(label) +
-    '">···</button>';
+    '">' +
+    ic('ellipsis', 18) +
+    '</button>';
 
   const pending = () =>
     draft()
@@ -121,7 +123,7 @@ export function workoutUI({
     '" data-action="workout-group" data-value="' +
     esc(g.id) +
     '">' +
-    (g.image ? '<img src="/editorial/' + esc(g.image) + '.webp" alt="">' : '<span class="workout-art">' + ic('activity') + '</span>') +
+    (g.image ? '<img src="/editorial/' + esc(g.image) + '.webp" alt="" width="600" height="400" decoding="sync" fetchpriority="high">' : '<span class="workout-art">' + ic('activity', 72) + '</span>') +
     '<div class="text-group">' +
     meta(g.trainings.length + ' treino(s)') +
     '<strong>' +
@@ -283,8 +285,8 @@ export function workoutUI({
     (e.type === 'bw' ? 'bodyweight' : '') +
     ' workout-labels"><span>Descanso</span>' +
     (e.type === 'kg' ? '<span>kg</span>' : '') +
-    '<span>Reps</span><span>' +
-    (isLive ? '✓' : '') +
+    '<span>Reps</span><span class="series-head-ic">' +
+    (isLive ? ic('check', 14) : '') +
     '</span></div>' +
     editRows(e, isLive)
       .map(
@@ -482,7 +484,9 @@ export function workoutUI({
       esc(heading) +
       '"><div class="workout-sheet"><div class="inline-row"><h2>' +
       esc(heading) +
-      '</h2><button type="button" class="workout-menu" data-action="workout-close" aria-label="Fechar">×</button></div>' +
+      '</h2><button type="button" class="workout-menu" data-action="workout-close" aria-label="Fechar">' +
+      ic('x', 18) +
+      '</button></div>' +
       body +
       '<p role="alert" class="workout-error" hidden></p></div></dialog>'
     );
@@ -501,7 +505,7 @@ export function workoutUI({
               ? '<div class="exercise-card photo-card workout-hero ' +
                 (!g.image ? 'dark' : '') +
                 '">' +
-                (g.image ? '<img src="/editorial/' + esc(g.image) + '.webp" alt="">' : '') +
+                (g.image ? '<img src="/editorial/' + esc(g.image) + '.webp" alt="" width="600" height="400" decoding="sync" fetchpriority="high">' : '') +
                 '<div class="text-group"><strong>' +
                 esc(g.name) +
                 '</strong>' +

@@ -943,6 +943,12 @@ export default {
     const contentType = headers.get('Content-Type') || '';
     if (pathname === '/sw.js') {
       headers.set('Cache-Control', 'no-cache');
+    } else if (
+      pathname.startsWith('/editorial/') ||
+      pathname.startsWith('/assets/') ||
+      pathname.startsWith('/icons/')
+    ) {
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     } else if (contentType.includes('text/html')) {
       headers.set('Cache-Control', 'private, no-store');
     }

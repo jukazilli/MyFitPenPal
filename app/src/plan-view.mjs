@@ -9,7 +9,7 @@ export const weekField=(selected=[],disabled=true)=>'<div class="week-grid meal-
 export function setDisclosure(form,id,enabled){
  const panel=form.querySelector('#'+id);if(!panel)return;
  panel.hidden=!enabled;
- panel.querySelectorAll('input,select').forEach(input=>input.disabled=!enabled);
+ panel.querySelectorAll('input,select,button').forEach(el=>el.disabled=!enabled);
 }
 export function selectedDays(form){return new FormData(form).getAll('repeat-day').map(Number)}
 
