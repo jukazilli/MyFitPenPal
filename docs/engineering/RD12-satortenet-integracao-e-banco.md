@@ -131,6 +131,16 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
 - **Direção fotográfica coesa (`app/scripts/editorial-pdf-assets/cm01.jpg`–`cm10.jpg`):** 10 fotografias ilustrativas geradas sob direção de arte unificada (mesa de carvalho claro, louça off-white fosca, linho azul-ardósia, luz matinal lateral) otimizadas com Sharp (`960×720`, JPEG progressivo, `805 KB` total). Suporte automático a fotos reais em `docs/commercial/photos/<ID>.{jpg,jpeg,png,webp}` que removem automaticamente o rótulo *Imagem ilustrativa editorial*.
 - **Arquivo gerado:** `docs/commercial/rascunho-revisao-10-cafes-da-manha-glp1.pdf` (`2450 KB`, 13 páginas verificadas visualmente uma a uma, `allApproved=false` e travas `draft_test` mantidas intactas).
 
+### Onda 9 — Posicionamento Canetas Emagrecedoras (PDF Capa + Página de Vendas V4)
+- **PDF editorial (`95df000`):** capa atualizada para comunicar explicitamente o público (*Guia prático · Para quem usa canetas emagrecedoras* / *Pensados para a rotina com canetas emagrecedoras*), mantendo fontes técnicas isoladas no Colofão (p. `13`) e zero marcas comerciais de medicamentos.
+- **Novas capturas reais `390×844` @2x (`landing/public/screens/`):** 7 telas atualizadas (`home.png`, `doses.png`, `measures.png` com mapa corporal interativo, `diet.png`, `recipes.png`, `library.png` com 6 fichas prontas e `exercise.png` com popup flutuante de descanso `01:30`).
+- **Página de vendas V4 (`landing/index.html`, `landing/src/style.css`, `landing/src/main.js`):**
+  - Hero direto para quem usa canetas emagrecedoras + pílula de ancoragem (`De R$ 129,90 · 81% OFF · R$ 24,90`) + mockup com 5 abas em linha única (`Rotina`, `Doses`, `Treinos`, `Medidas`, `Diário`).
+  - Nova seção **Destaques do App (`#funcionalidades`)** em layout alternado apresentando controle de doses com push discreto, 147 exercícios com GIF + 6 fichas prontas + descanso `01:30`, 203 alimentos brasileiros e mapa corporal de medidas + diário de sintomas.
+  - Remoção de menções a *tabelas oficiais* e fontes técnicas no corpo da página (`<main>` 100% humano; aviso obrigatório mantido de forma enxuta no rodapé e FAQ `01`).
+  - Monólito da oferta com empilhamento de valor, ancoragem CDC-compliant (`Valor de referência anual: De R$ 129,90` → `81% OFF · Economize R$ 105,00` → **`Por R$ 24,90`**), selo visual de **Garantia de 7 dias Kiwify** e sticky bar mobile atualizada.
+- **Validação & Deploy:** `LP V4 E2E PASS` (`12` imagens OK, `6` links Kiwify, `0` jargões técnicos em `<main>`, `0` termos proibidos, `0` overflow `320px–1440px`, `0` violações Axe WCAG 2.2 AA críticas/sérias). Worker `myfitpenpal-lp` publicado (`26d02d08-f362-4917-aad5-0cd21e95441a`) em `https://sellmyfitpenpal.satortenet.com/` com `/blog` preservado (`HTTP 200`).
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).

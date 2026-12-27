@@ -75,11 +75,13 @@ async function run() {
     });
 
     fs.mkdirSync(SCRATCH_DIR, { recursive: true });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-hero-desktop.png'), fullPage: false });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-desktop.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-hero-desktop.png'), fullPage: false });
+    await page.locator('#funcionalidades').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-highlights-desktop.png'), fullPage: false });
     await page.locator('#preco .monolith').scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-offer.png'), fullPage: false });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-offer-desktop.png'), fullPage: false });
     await page.evaluate(() => window.scrollTo(0, 0));
 
     // 1. Images
@@ -90,19 +92,31 @@ async function run() {
         width: img.naturalWidth,
       })),
     );
-    assert.ok(imgStatus.length >= 6, 'Esperado screenshots + imagem editorial WebP');
+    assert.ok(imgStatus.length >= 7, `Esperado >=7 imagens (telas + editorial WebP), achadas: ${imgStatus.length}`);
     for (const img of imgStatus) {
       assert.ok(img.complete && img.width > 0, `Imagem quebrada: ${img.src}`);
     }
 
     // 2. Checkout links
     const checkoutLinks = await page.locator('a[href="https://pay.kiwify.com.br/Ebt41AG"]').count();
-    assert.ok(checkoutLinks >= 4, `Esperado >=4 links de checkout Kiwify, achados: ${checkoutLinks}`);
+    assert.ok(checkoutLinks >= 5, `Esperado >=5 links de checkout Kiwify, achados: ${checkoutLinks}`);
 
-    // 3. Hero tabs
+    // 3. Hero tabs (Doses, Treinos, Diário)
+    await page.getByRole('tab', { name: 'Doses' }).click();
+    await page.waitForTimeout(220);
+    assert.equal(await page.locator('#hero-screen-img').getAttribute('src'), '/screens/doses.png');
+    await page.getByRole('tab', { name: 'Treinos' }).click();
+    await page.waitForTimeout(220);
+    assert.equal(await page.locator('#hero-screen-img').getAttribute('src'), '/screens/exercise.png');
     await page.getByRole('tab', { name: 'Diário' }).click();
     await page.waitForTimeout(220);
     assert.equal(await page.locator('#hero-screen-img').getAttribute('src'), '/screens/diet.png');
+
+    // 3b. Price anchor check
+    const offerText = await page.locator('#preco').innerText();
+    assert.ok(offerText.includes('129,90'), 'Ancoragem R$ 129,90 ausente na oferta');
+    assert.ok(offerText.includes('24,90'), 'Preço R$ 24,90 ausente na oferta');
+    assert.ok(offerText.includes('81% OFF'), 'Selo 81% OFF ausente na oferta');
 
     // 4. TACO live simulator
     await page.getByRole('button', { name: 'Tapioca' }).click();
@@ -129,7 +143,7 @@ async function run() {
 
     // 7. Compliance + no technical jargon above footer
     const mainText = (await page.evaluate(() => document.querySelector('main')?.innerText || '')).toLowerCase();
-    for (const jargon of ['taco', 'tbca', 'rls', 'pwa', 'json', 'nepa', 'unicamp', 'forc']) {
+    for (const jargon of ['taco', 'tbca', 'rls', 'pwa', 'json', 'nepa', 'unicamp', 'forc', 'tabelas oficiais']) {
       assert.equal(
         new RegExp(`\\b${jargon}\\b`).test(mainText),
         false,
@@ -165,8 +179,11 @@ async function run() {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-hero-mobile.png'), fullPage: false });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v3-mobile.png'), fullPage: true });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-hero-mobile.png'), fullPage: false });
+    await page.locator('#preco .monolith').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-offer-mobile.png'), fullPage: false });
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     // Axe WCAG 2.2 AA check (mobile + desktop)
     const mobResults = await new AxeBuilder({ page })
@@ -197,7 +214,7 @@ async function run() {
 
     assert.equal(errors.length, 0, `Page errors: ${errors.join(' | ')}`);
     console.log(
-      `LP V3 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, simulador TACO (${kcalBefore}->${kcalAfter} kcal) OK, hero tabs OK, PWA tabs OK, 0 overflow (320-1440px), 0 Axe severe violations.`,
+      `LP V4 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, ancoragem 129,90->24,90 OK, simulador (${kcalBefore}->${kcalAfter} kcal) OK, hero tabs OK, PWA tabs OK, 0 jargon, 0 overflow (320-1440px), 0 Axe severe violations.`,
     );
   } finally {
     if (browser) await browser.close();

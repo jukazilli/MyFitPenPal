@@ -200,12 +200,6 @@ function renderSimulator() {
   setText('sim-total-carbs', `${fmt(totalC)} g`);
   setText('sim-total-fat', `${fmt(totalF)} g`);
   setText('sim-protein-pct', `${proteinPct}%`);
-  setText(
-    'sim-sources',
-    usedSources.length
-      ? 'Cálculo baseado em tabelas oficiais de alimentos brasileiros.'
-      : 'Selecione um alimento para calcular.',
-  );
   const bar = document.getElementById('sim-protein-bar');
   if (bar) bar.style.width = `${proteinPct}%`;
 }
