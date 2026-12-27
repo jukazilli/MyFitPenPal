@@ -8,6 +8,14 @@ import {
   getPublishedEditorialRecipes,
 } from '../src/editorial-recipes.mjs';
 import {
+  ALMOCOS_COLLECTION_META,
+  ALMOCOS_RECIPE_CANDIDATES,
+} from '../src/editorial-recipes-almocos.mjs';
+import {
+  LANCHES_COLLECTION_META,
+  LANCHES_RECIPE_CANDIDATES,
+} from '../src/editorial-recipes-lanches.mjs';
+import {
   EDITORIAL_COLLECTIONS,
   getEditorialCollection,
 } from '../src/editorial-collections.mjs';
@@ -162,5 +170,71 @@ test('edicao consumer do HTML PDF omite strings internas e exibe foco em rotina 
   for (let i = 1; i <= 10; i += 1) {
     const code = `CM${String(i).padStart(2, '0')}`;
     assert.ok(html.includes(code), `Código ausente no HTML: ${code}`);
+  }
+});
+
+test('PDF 2 (almocos-jantares-10): 10 fichas TACO validas, compliance e HTML consumer limpo', () => {
+  assert.equal(ALMOCOS_RECIPE_CANDIDATES.length, 10);
+  const ids = ALMOCOS_RECIPE_CANDIDATES.map((r) => r.id);
+  assert.deepEqual(ids, ['AJ01', 'AJ02', 'AJ03', 'AJ04', 'AJ05', 'AJ06', 'AJ07', 'AJ08', 'AJ09', 'AJ10']);
+  assert.equal(getPublishedEditorialRecipes(ALMOCOS_RECIPE_CANDIDATES).length, 0);
+
+  const raw = JSON.stringify({ meta: ALMOCOS_COLLECTION_META, recipes: ALMOCOS_RECIPE_CANDIDATES });
+  assert.equal(raw.includes('\u2014'), false, 'Encontrado travessão (em-dash) em editorial-recipes-almocos');
+  const lower = raw.toLowerCase();
+  for (const forbidden of ['ozempic', 'mounjaro', 'wegovy', 'saxenda', 'garante emagrecimento', 'evita flacidez', 'cura enjoo']) {
+    assert.equal(lower.includes(forbidden), false, `Termo proibido encontrado em AJ: ${forbidden}`);
+  }
+
+  for (const r of ALMOCOS_RECIPE_CANDIDATES) {
+    const n = computeRecipeNutrition(r);
+    assert.ok(Number.isFinite(n.energy_kcal) && n.energy_kcal > 120, `kcal inválido em ${r.id}: ${n.energy_kcal}`);
+    assert.ok(Number.isFinite(n.protein_g) && n.protein_g > 12, `proteína inválida em ${r.id}: ${n.protein_g}`);
+    assert.ok(r.allergens?.length >= 1, `Sem alergênicos em ${r.id}`);
+    const steps = r.method.split(/(?<=\.)\s+/).map((s) => s.trim()).filter(Boolean);
+    assert.ok(steps.length >= 2, `Receita ${r.id} possui menos de 2 passos`);
+  }
+
+  const col = getEditorialCollection('almocos-jantares-10');
+  const html = buildCollectionHtml(col, { edition: 'consumer' });
+  for (const internal of ['Edição de revisão interna', 'docs/commercial/photos', 'assinatura CRN pendentes', 'teste físico em cozinha']) {
+    assert.equal(html.includes(internal), false, `Texto interno vazou no PDF 2: ${internal}`);
+  }
+  assert.ok(html.includes('Na rotina com canetas'));
+  for (const id of ids) {
+    assert.ok(html.includes(id), `Código ausente no HTML do PDF 2: ${id}`);
+  }
+});
+
+test('PDF 3 (lanches-shakes-10): 10 fichas TACO/TBCA validas, compliance e HTML consumer limpo', () => {
+  assert.equal(LANCHES_RECIPE_CANDIDATES.length, 10);
+  const ids = LANCHES_RECIPE_CANDIDATES.map((r) => r.id);
+  assert.deepEqual(ids, ['LN01', 'LN02', 'LN03', 'LN04', 'LN05', 'LN06', 'LN07', 'LN08', 'LN09', 'LN10']);
+  assert.equal(getPublishedEditorialRecipes(LANCHES_RECIPE_CANDIDATES).length, 0);
+
+  const raw = JSON.stringify({ meta: LANCHES_COLLECTION_META, recipes: LANCHES_RECIPE_CANDIDATES });
+  assert.equal(raw.includes('\u2014'), false, 'Encontrado travessão (em-dash) em editorial-recipes-lanches');
+  const lower = raw.toLowerCase();
+  for (const forbidden of ['ozempic', 'mounjaro', 'wegovy', 'saxenda', 'garante emagrecimento', 'evita flacidez', 'cura enjoo']) {
+    assert.equal(lower.includes(forbidden), false, `Termo proibido encontrado em LN: ${forbidden}`);
+  }
+
+  for (const r of LANCHES_RECIPE_CANDIDATES) {
+    const n = computeRecipeNutrition(r);
+    assert.ok(Number.isFinite(n.energy_kcal) && n.energy_kcal > 120, `kcal inválido em ${r.id}: ${n.energy_kcal}`);
+    assert.ok(Number.isFinite(n.protein_g) && n.protein_g > 5, `proteína inválida em ${r.id}: ${n.protein_g}`);
+    assert.ok(r.allergens?.length >= 1, `Sem alergênicos em ${r.id}`);
+    const steps = r.method.split(/(?<=\.)\s+/).map((s) => s.trim()).filter(Boolean);
+    assert.ok(steps.length >= 2, `Receita ${r.id} possui menos de 2 passos`);
+  }
+
+  const col = getEditorialCollection('lanches-shakes-10');
+  const html = buildCollectionHtml(col, { edition: 'consumer' });
+  for (const internal of ['Edição de revisão interna', 'docs/commercial/photos', 'assinatura CRN pendentes', 'teste físico em cozinha']) {
+    assert.equal(html.includes(internal), false, `Texto interno vazou no PDF 3: ${internal}`);
+  }
+  assert.ok(html.includes('Na rotina com canetas'));
+  for (const id of ids) {
+    assert.ok(html.includes(id), `Código ausente no HTML do PDF 3: ${id}`);
   }
 });
