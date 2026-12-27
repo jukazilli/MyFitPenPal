@@ -1208,10 +1208,10 @@ function buildHtml() {
 
     <div class="cover-body">
       <div>
-        <div class="cover-kicker">Guia culinário de bolso</div>
+        <div class="cover-kicker">Guia prático · Para quem usa canetas emagrecedoras</div>
         <h1>${esc(EDITORIAL_COLLECTION_META.title)}</h1>
-        <p class="cover-subtitle">${esc(EDITORIAL_COLLECTION_META.subtitle)}</p>
-        <p class="cover-lead">${esc(EDITORIAL_COLLECTION_META.audience)} Dez preparações simples, com porções realistas, foco proteico e alternativas para dias de menor apetite.</p>
+        <p class="cover-subtitle">Pensados para a rotina com canetas emagrecedoras</p>
+        <p class="cover-lead">Opções simples, de baixo volume e foco proteico para acompanhar o seu tratamento sob orientação médica e nutricional, inclusive nos dias de menor apetite.</p>
       </div>
 
       <div>
