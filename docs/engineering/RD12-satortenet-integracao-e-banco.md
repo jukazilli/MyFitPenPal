@@ -125,6 +125,12 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
   - Filtros de ambiente (`Todos os locais | Academia | Casa`) na Biblioteca e no seletor de exercícios, pluralização natural (`1 treino` / `N treinos`) e correção de centralização do `.rest-popup` (`left: 0; right: 0; margin-inline: auto;`, evitando conflito com o `transform` da animação `mfp-enter`).
 - **Validação & Deploy:** `81/81` testes PASS, `npm run build` OK (`Offline shell: 22 paths; version e55572733d9330f2`), `POLISH_AUDIT_PASS` (Playwright `320–1280px`, 0 overflow, 0 `<i data-lucide>`, 0 `···`, 0 erros JS). Worker `satortenet-myfitpenpal` publicado (`6863e065-71c1-4467-b8f1-5fa97c763927`).
 
+### Onda 8 — Redesign Editorial do PDF `10 cafés da manhã práticos`
+- **Publicação A4 de 13 páginas (`app/scripts/generate-editorial-pdf.mjs`):** redesign completo abandonando aparência de relatório/tabela genérica em favor de estética editorial minimalista (Poppins WOFF2 embutido em base64 — pesos `300`–`700` + itálico, paleta `#FFFFFF` / `#F6F7F9` / `#0D1526` / `#1E4ED8` e fios de `0,75pt`).
+- **Estrutura:** Capa sangrada (`landing/public/editorial-morning.webp`) + Sumário editorial com guia rápido por perfil de apetite (p. `02`) + 10 páginas de receita assimétricas (p. `03`–`12`, com foto 4:3, faixa de macros em números tabulares, ingredientes em linguagem culinária humana sem jargão `TACO/TBCA`, modo de preparo numerado e painel *Na sua rotina*) + Colofão técnico com ponte para o app, aviso de segurança, rastreabilidade integral `CM01`–`CM10` e checklist pré-venda (p. `13`).
+- **Direção fotográfica coesa (`app/scripts/editorial-pdf-assets/cm01.jpg`–`cm10.jpg`):** 10 fotografias ilustrativas geradas sob direção de arte unificada (mesa de carvalho claro, louça off-white fosca, linho azul-ardósia, luz matinal lateral) otimizadas com Sharp (`960×720`, JPEG progressivo, `805 KB` total). Suporte automático a fotos reais em `docs/commercial/photos/<ID>.{jpg,jpeg,png,webp}` que removem automaticamente o rótulo *Imagem ilustrativa editorial*.
+- **Arquivo gerado:** `docs/commercial/rascunho-revisao-10-cafes-da-manha-glp1.pdf` (`2450 KB`, 13 páginas verificadas visualmente uma a uma, `allApproved=false` e travas `draft_test` mantidas intactas).
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).
