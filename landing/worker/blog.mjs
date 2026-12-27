@@ -4,11 +4,25 @@ const PRODUCT_ID = 'myfitpenpal';
 const CHECKOUT_URL = 'https://pay.kiwify.com.br/Ebt41AG';
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/editorial-morning.webp`;
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self'",
+  "connect-src 'self' https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google https://cloudflareinsights.com",
+  "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep1.adtrafficquality.google https://ep2.adtrafficquality.google",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': CONTENT_SECURITY_POLICY,
 };
 
 const PUBLIC_CACHE_HEADERS = {
@@ -131,7 +145,6 @@ function resolveOgImage(article, coverMedia) {
 
 function renderInlineMarkdown(escapedLine) {
   let out = escapedLine;
-  // Safe links [label](url)
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label, rawUrl) => {
     const decodedUrl = rawUrl.replaceAll('&amp;', '&');
     const safe = sanitizeHref(decodedUrl);
@@ -140,11 +153,8 @@ function renderInlineMarkdown(escapedLine) {
     const extra = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${escapeHtml(safe)}"${extra}>${label}</a>`;
   });
-  // Bold **text**
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  // Italic *text*
   out = out.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>');
-  // Inline code `code`
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
   return out;
 }
@@ -175,7 +185,6 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       continue;
     }
 
-    // Markdown table
     if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
       const parseCells = (row) =>
         row
@@ -193,11 +202,10 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       }
       const thead = `<thead><tr>${headerCells.map((c) => `<th>${c}</th>`).join('')}</tr></thead>`;
       const tbody = `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
-      blocks.push(`<div class="table-wrap"><table>${thead}${tbody}</table></div>`);
+      blocks.push(`<div class="table-wrap" tabindex="0" role="region" aria-label="Tabela"><table>${thead}${tbody}</table></div>`);
       continue;
     }
 
-    // H1 inside body -> downgrade to H2 for strict single-H1 SEO hygiene
     const h2Match = /^##?\s+(.+)$/.exec(line);
     const h3Match = /^###\s+(.+)$/.exec(line);
 
@@ -225,7 +233,6 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       continue;
     }
 
-    // Blockquote
     if (line.startsWith('>')) {
       const quoteLines = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -236,7 +243,6 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       continue;
     }
 
-    // Unordered list
     if (/^[-*]\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
@@ -247,7 +253,6 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       continue;
     }
 
-    // Ordered list
     if (/^\d+\.\s+/.test(line)) {
       const items = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
@@ -258,7 +263,6 @@ function renderMarkdownWithToc(markdown, inArticleAdHtml = '') {
       continue;
     }
 
-    // Paragraph (coalesce consecutive plain lines)
     const paraLines = [];
     while (
       i < lines.length &&
@@ -285,37 +289,66 @@ function getAdsenseClientId(env) {
 
 function renderAdSlot(clientId, kind = 'banner') {
   if (!clientId) return '';
-  const minHeight = kind === 'inarticle' ? '250px' : '90px';
-  const format = kind === 'inarticle' ? 'fluid' : 'horizontal';
-  const layoutAttr = kind === 'inarticle' ? ' data-ad-layout="in-article"' : '';
-  return `<aside class="ad-slot ad-slot--${kind}" aria-label="Publicidade" style="min-height:${minHeight}">
+  const config = {
+    leaderboard: { minHeight: '90px', format: 'horizontal', layout: '' },
+    banner: { minHeight: '100px', format: 'horizontal', layout: '' },
+    inarticle: { minHeight: '250px', format: 'fluid', layout: ' data-ad-layout="in-article"' },
+  }[kind] ?? { minHeight: '100px', format: 'horizontal', layout: '' };
+
+  return `<aside class="ad-slot ad-slot--${kind}" aria-label="Publicidade">
     <span class="ad-slot__label">Publicidade</span>
-    <ins class="adsbygoogle" style="display:block;min-height:${minHeight};text-align:center;" data-ad-client="${escapeHtml(clientId)}" data-ad-format="${format}"${layoutAttr} data-full-width-responsive="true"></ins>
+    <ins class="adsbygoogle" style="display:block;min-height:${config.minHeight};text-align:center;" data-ad-client="${escapeHtml(clientId)}" data-ad-format="${config.format}"${config.layout} data-full-width-responsive="true"></ins>
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </aside>`;
 }
 
 const SHARED_CSS = `
-:root {
-  --dark-bg: #070E1A;
-  --dark-line: rgba(191, 216, 248, 0.14);
-  --dark-ink: #F8FAFC;
-  --dark-muted: #CBD5E1;
-  --blue: #2859D6;
-  --blue-strong: #1D4ED8;
-  --blue-accent: #6EA8FF;
-  --paper: #FFFFFF;
-  --surface: #F6F8FC;
-  --ink: #0F172A;
-  --muted: #475569;
-  --line: #E2E8F0;
-  --line-strong: #CBD5E1;
-  --ok-bg: #ECFDF5;
-  --ok-ink: #065F46;
-  --warn-bg: #EFF6FF;
-  --warn-border: #2859D6;
-  --warn-ink: #1E3A8A;
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-400-normal.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --paper: #FFFFFF;
+  --surface: #FAFAFA;
+  --ad-bg: #F2F2F2;
+  --ink: #141414;
+  --ink-body: #27272A;
+  --muted: #52525B;
+  --line: #E4E4E7;
+  --line-strong: #D4D4D8;
+  --accent: #1D4ED8;
+  --accent-dark: #1E40AF;
+  --footer-bg: #141414;
+  --footer-ink: #F4F4F5;
+  --footer-muted: #A1A1AA;
+  --footer-line: #27272A;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); scroll-behavior: smooth; }
 body {
@@ -323,319 +356,399 @@ body {
   font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--ink);
   background: var(--paper);
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; height: auto; display: block; }
-a { color: var(--blue-strong); }
-:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .skip-link {
   position: absolute; left: 12px; top: -120px; z-index: 80;
-  background: var(--paper); color: var(--ink); padding: 10px 16px;
-  border-radius: 10px; font-weight: 600; text-decoration: none;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  background: var(--ink); color: var(--paper); padding: 10px 16px;
+  font-weight: 600; text-decoration: none;
 }
 .skip-link:focus { top: 12px; }
-.wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 
-/* Dark cohesive header matching sellmyfitpenpal.satortenet.com */
+.wrap { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
+
+/* Minimalist BBC-inspired top header */
 .hdr {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(7, 14, 26, 0.94);
-  backdrop-filter: saturate(150%) blur(12px);
-  -webkit-backdrop-filter: saturate(150%) blur(12px);
-  border-bottom: 1px solid var(--dark-line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(140%) blur(8px);
+  -webkit-backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--line);
 }
 .hdr__in {
-  min-height: 70px; display: flex; align-items: center;
-  justify-content: space-between; gap: 16px;
+  min-height: 64px; display: flex; align-items: center;
+  justify-content: space-between; gap: 20px;
 }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
-  color: var(--dark-ink); text-decoration: none; flex-shrink: 0;
+  color: var(--ink); text-decoration: none; flex-shrink: 0;
+  min-height: 44px;
 }
 .brand__mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(145deg, #3B82F6 0%, #1D4ED8 100%);
-  color: #FFF; display: grid; place-items: center;
+  width: 30px; height: 30px;
+  background: var(--ink); color: var(--paper);
+  display: grid; place-items: center;
 }
-.brand__copy { display: flex; flex-direction: column; line-height: 1.05; }
-.brand__copy strong { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; color: #FFF; }
-.brand__copy strong span { color: var(--blue-accent); }
-.brand__copy small { font-size: 0.68rem; color: var(--dark-muted); }
-.nav { display: flex; align-items: center; gap: 22px; }
+.brand__text {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  font-size: 1.05rem; font-weight: 700; letter-spacing: -0.025em;
+  line-height: 1;
+}
+.brand__accent { color: var(--accent); }
+.brand__section {
+  font-size: 0.78rem; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  padding-left: 8px; border-left: 1px solid var(--line-strong);
+}
+
+.nav { display: flex; align-items: center; gap: 4px; }
 .nav a {
-  color: var(--dark-muted); text-decoration: none; font-size: 0.88rem;
-  font-weight: 500; min-height: 44px; display: inline-flex; align-items: center;
+  color: var(--muted); text-decoration: none; font-size: 0.88rem;
+  font-weight: 500; min-height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center;
+  border-bottom: 2px solid transparent;
 }
-.nav a[aria-current="page"] { color: #FFFFFF; font-weight: 600; border-bottom: 2px solid var(--blue-accent); }
-.hdr__actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.nav a[aria-current="page"] {
+  color: var(--ink); font-weight: 600; border-bottom-color: var(--ink);
+}
+
+.hdr__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 20px; border-radius: 12px;
-  font-size: 0.88rem; font-weight: 600; text-decoration: none;
+  min-height: 44px; padding: 0 18px;
+  font-size: 0.86rem; font-weight: 600; text-decoration: none;
   border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+  border-radius: 2px;
 }
 .btn:active { transform: scale(0.98); }
 .btn--primary {
-  background: linear-gradient(135deg, #2859D6 0%, #1D4ED8 100%);
-  color: #FFFFFF;
+  background: var(--ink); color: var(--paper);
+}
+.btn--accent {
+  background: var(--accent); color: var(--paper);
 }
 .btn--secondary {
-  background: var(--paper); color: var(--ink); border-color: var(--line-strong);
+  background: var(--paper); color: var(--ink); border-color: var(--ink);
 }
 
-/* Blog masthead */
-.blog-mast {
-  background: var(--surface);
+/* Flat underline category tabs bar */
+.cat-bar {
   border-bottom: 1px solid var(--line);
-  padding: 40px 0 32px;
+  background: var(--paper);
 }
-.blog-mast__eyebrow {
-  margin: 0 0 8px; font-size: 0.78rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-strong);
+.cat-tabs {
+  display: flex; align-items: stretch; gap: 4px;
+  overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
-.blog-mast h1 {
-  margin: 0 0 10px; font-size: clamp(1.85rem, 3.6vw, 2.6rem);
-  line-height: 1.16; letter-spacing: -0.025em; color: var(--ink);
-  text-wrap: balance;
+.cat-tabs::-webkit-scrollbar { display: none; }
+.cat-tab {
+  display: inline-flex; align-items: center; min-height: 46px;
+  padding: 0 14px; color: var(--muted); text-decoration: none;
+  font-size: 0.86rem; font-weight: 500; white-space: nowrap;
+  border-bottom: 3px solid transparent; margin-bottom: -1px;
+  flex-shrink: 0;
 }
-.blog-mast p {
-  margin: 0; max-width: 66ch; color: var(--muted); font-size: 1rem;
-}
-
-/* Category filter pills */
-.cat-nav {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px;
-}
-.cat-pill {
-  display: inline-flex; align-items: center; min-height: 44px;
-  padding: 0 18px; border-radius: 999px;
-  background: var(--paper); border: 1px solid var(--line-strong);
-  color: var(--ink); text-decoration: none; font-size: 0.86rem; font-weight: 500;
-}
-.cat-pill--active {
-  background: var(--blue-strong); border-color: var(--blue-strong); color: #FFFFFF; font-weight: 600;
+.cat-tab--active {
+  color: var(--ink); font-weight: 700; border-bottom-color: var(--ink);
 }
 
-/* BBC editorial index grid */
-.blog-main { padding: 36px 0 64px; }
-.bbc-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 0.82fr);
-  gap: 28px;
-  align-items: start;
+/* Top leaderboard strip */
+.ad-band {
+  padding: 12px 0 0;
+  background: var(--paper);
 }
-.bbc-grid--compact {
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-}
-.bbc-secondary { display: grid; gap: 24px; }
-.ed-card {
-  display: flex; flex-direction: column; gap: 12px;
-  color: var(--ink); text-decoration: none;
-}
-.ed-card__img {
-  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
-  border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
-}
-.ed-card__kicker {
-  margin: 0; font-size: 0.76rem; font-weight: 700;
-  color: var(--blue-strong); letter-spacing: 0.02em; text-transform: uppercase;
-}
-.ed-card__title {
-  margin: 0; font-size: 1.08rem; line-height: 1.32;
-  font-weight: 600; letter-spacing: -0.015em; color: var(--ink);
-}
-.ed-card__title--lead {
-  font-size: clamp(1.38rem, 2.3vw, 1.82rem); line-height: 1.22; letter-spacing: -0.025em;
-}
-.ed-card__summary {
-  margin: 0; font-size: 0.94rem; line-height: 1.55; color: var(--muted);
-}
-.ed-card__meta {
-  margin: 0; font-size: 0.8rem; color: var(--muted);
-}
-.bbc-rail {
-  border-left: 1px solid var(--line); padding-left: 24px;
-}
-.bbc-rail__heading {
-  margin: 0 0 10px; font-size: 1rem; font-weight: 700;
-  padding-bottom: 10px; border-bottom: 2px solid var(--ink);
-}
-.bbc-rail__list { list-style: none; margin: 0; padding: 0; display: grid; }
-.bbc-rail__item { border-bottom: 1px solid var(--line); }
-.bbc-rail__item:last-child { border-bottom: 0; }
-.bbc-rail__link {
-  display: grid; gap: 4px; padding: 14px 0; min-height: 44px;
-  text-decoration: none; color: var(--ink);
-}
-.bbc-rail__title { font-size: 0.94rem; font-weight: 600; line-height: 1.35; }
-
-/* Feed list for extra articles */
-.blog-feed { margin-top: 44px; border-top: 2px solid var(--ink); padding-top: 24px; }
-.blog-feed h2 { margin: 0 0 20px; font-size: 1.28rem; }
-.feed-grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
-}
-
-/* Conversion banner */
-.cta-band {
-  margin-top: 48px; padding: 32px; border-radius: 20px;
-  background: linear-gradient(135deg, #070E1A 0%, #102446 100%);
-  color: #FFFFFF; display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: 24px; align-items: center;
-}
-.cta-band h2 { margin: 0 0 8px; font-size: clamp(1.22rem, 2vw, 1.52rem); line-height: 1.24; color: #FFFFFF; }
-.cta-band p { margin: 0; color: #CBD5E1; max-width: 52ch; font-size: 0.94rem; }
-.cta-band__actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
-.cta-band .btn--secondary { background: rgba(255,255,255,0.1); color: #FFFFFF; border-color: rgba(255,255,255,0.28); }
-
-/* Ad slots (reserved height for CLS < 0.1) */
 .ad-slot {
-  margin: 28px 0; padding: 10px 12px; background: var(--surface);
-  border: 1px dashed var(--line-strong); border-radius: 12px;
-  display: grid; gap: 6px; align-content: center;
+  background: var(--ad-bg);
+  display: grid; gap: 2px; align-content: center;
+  padding: 6px 12px 8px;
+  width: 100%;
 }
+.ad-slot--leaderboard { margin: 0 auto; }
+.ad-slot--banner { margin: 32px auto 0; }
+.ad-slot--inarticle { margin: 30px 0; }
 .ad-slot__label {
-  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 0.65rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.1em;
   color: var(--muted); text-align: center;
 }
 
-/* Article page */
-.article-wrap {
-  width: min(820px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 64px;
+/* Compact editorial masthead */
+.blog-mast {
+  padding: 18px 0 14px;
+  background: var(--paper);
 }
-.breadcrumb {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  font-size: 0.82rem; color: var(--muted); margin-bottom: 18px;
+.blog-mast__eyebrow {
+  margin: 0 0 4px; font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent);
 }
-.breadcrumb a { color: var(--blue-strong); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.article-head { display: grid; gap: 14px; margin-bottom: 24px; }
-.article-kicker {
-  margin: 0; font-size: 0.78rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-strong);
+.blog-mast h1 {
+  margin: 0 0 4px; font-size: clamp(1.35rem, 2.3vw, 1.72rem);
+  line-height: 1.2; font-weight: 700; letter-spacing: -0.025em;
+  color: var(--ink); text-wrap: balance;
 }
-.article-head h1 {
-  margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.55rem);
-  line-height: 1.16; letter-spacing: -0.025em; color: var(--ink);
-  text-wrap: balance;
-}
-.article-excerpt {
-  margin: 0; font-size: 1.06rem; line-height: 1.6; color: var(--muted);
-}
-.byline {
-  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
-  padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  font-size: 0.84rem; color: var(--muted);
-}
-.byline strong { color: var(--ink); }
-.cover-figure { margin: 24px 0; }
-.cover-img {
-  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
-  border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
-}
-.cover-figure figcaption {
-  margin-top: 8px; font-size: 0.8rem; color: var(--muted);
-}
-.toc {
-  margin: 24px 0; padding: 20px 24px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 14px;
-}
-.toc h2 { margin: 0 0 10px; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); }
-.toc ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-.toc a {
-  display: inline-flex; align-items: center; min-height: 36px;
-  font-size: 0.92rem; text-decoration: none; color: var(--blue-strong);
+.blog-mast p {
+  margin: 0; max-width: 72ch; color: var(--muted); font-size: 0.9rem;
 }
 
-.prose { max-width: 68ch; font-size: 1.02rem; line-height: 1.76; color: #1E293B; }
-.prose h2 {
-  margin: 36px 0 12px; font-size: clamp(1.32rem, 2.2vw, 1.62rem);
-  line-height: 1.26; color: var(--ink); letter-spacing: -0.02em; scroll-margin-top: 90px;
+/* BBC asymmetric 1 + 2x2 hero grid */
+.blog-main { padding: 4px 0 64px; }
+.bbc-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
 }
-.prose h3 { margin: 26px 0 10px; font-size: 1.12rem; color: var(--ink); }
+.bbc-hero--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 820px;
+}
+.bbc-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  align-items: start;
+}
+.bbc-subgrid--cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.bbc-card--wide {
+  grid-column: 1 / -1;
+}
+.bbc-card--wide .ed-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+/* Pure BBC card: zero box border, zero shadow, sharp 16:9 photo */
+.ed-card {
+  display: flex; flex-direction: column; gap: 10px;
+  color: var(--ink); text-decoration: none;
+}
+.ed-card__media { display: block; overflow: hidden; background: var(--ad-bg); }
+.ed-card__img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 0; background: var(--ad-bg);
+}
+.ed-card__body { display: flex; flex-direction: column; gap: 6px; }
+.ed-card__kicker {
+  margin: 0; font-size: 0.7rem; font-weight: 700;
+  color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ed-card__title {
+  margin: 0; font-size: 1rem; line-height: 1.3;
+  font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.ed-card__title--lead {
+  font-size: clamp(1.45rem, 2.35vw, 1.95rem);
+  line-height: 1.18; letter-spacing: -0.025em;
+}
+.ed-card__summary {
+  margin: 0; font-size: 0.92rem; line-height: 1.52; color: var(--ink-body);
+}
+.ed-card__meta {
+  margin: 2px 0 0; font-size: 0.78rem; color: var(--muted);
+}
+
+/* Feed grid for articles beyond the 1 + 2x2 hero */
+.blog-feed {
+  margin-top: 44px; padding-top: 22px;
+  border-top: 2px solid var(--ink);
+}
+.blog-feed h2 {
+  margin: 0 0 22px; font-size: 1.2rem; font-weight: 700;
+  letter-spacing: -0.015em; color: var(--ink);
+}
+.feed-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+/* Subtle editorial conversion strip */
+.cta-band {
+  margin-top: 48px; padding: 32px;
+  background: var(--footer-bg); color: var(--footer-ink);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px; align-items: center;
+}
+.cta-band h2 {
+  margin: 0 0 8px; font-size: clamp(1.2rem, 2vw, 1.48rem);
+  line-height: 1.24; color: #FFFFFF; font-weight: 700;
+}
+.cta-band p {
+  margin: 0; color: #D4D4D8; max-width: 56ch; font-size: 0.92rem; line-height: 1.55;
+}
+.cta-band__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.cta-band .btn--secondary {
+  background: transparent; color: #FFFFFF; border-color: #52525B;
+}
+
+/* Calm editorial article layout (max-width 66ch) */
+.article-wrap {
+  width: min(760px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 64px;
+}
+.breadcrumb {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 0.8rem; color: var(--muted); margin-bottom: 16px;
+}
+.breadcrumb a {
+  color: var(--muted); text-decoration: none;
+  min-height: 44px; display: inline-flex; align-items: center;
+}
+.article-head { display: grid; gap: 12px; margin-bottom: 22px; }
+.article-kicker {
+  margin: 0; font-size: 0.74rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+}
+.article-head h1 {
+  margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+  line-height: 1.15; letter-spacing: -0.025em; font-weight: 700;
+  color: var(--ink); text-wrap: balance;
+}
+.article-excerpt {
+  margin: 0; font-size: 1.06rem; line-height: 1.58; color: var(--muted);
+}
+.byline {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center;
+  padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-size: 0.82rem; color: var(--muted);
+}
+.byline strong { color: var(--ink); font-weight: 600; }
+
+.cover-figure { margin: 22px 0 28px; }
+.cover-img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+  border-radius: 0; background: var(--ad-bg);
+}
+.cover-figure figcaption {
+  margin-top: 8px; font-size: 0.78rem; color: var(--muted); line-height: 1.45;
+}
+
+.toc {
+  margin: 0 0 28px; padding: 16px 20px;
+  background: var(--surface); border-left: 3px solid var(--ink);
+}
+.toc h2 {
+  margin: 0 0 8px; font-size: 0.76rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
+}
+.toc ol { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.toc a {
+  display: inline-flex; align-items: center; min-height: 40px;
+  font-size: 0.9rem; text-decoration: none; color: var(--ink-body);
+}
+
+.prose {
+  max-width: 100%; font-size: 1.0625rem; line-height: 1.8; color: var(--ink-body);
+}
+.prose h2 {
+  margin: 38px 0 12px; font-size: clamp(1.3rem, 2.2vw, 1.58rem);
+  line-height: 1.24; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.02em; scroll-margin-top: 84px;
+}
+.prose h3 {
+  margin: 26px 0 10px; font-size: 1.12rem; font-weight: 700; color: var(--ink);
+}
 .prose p { margin: 0 0 18px; }
-.prose ul, .prose ol { margin: 0 0 20px; padding-left: 24px; display: grid; gap: 8px; }
+.prose ul, .prose ol { margin: 0 0 20px; padding-left: 22px; display: grid; gap: 8px; }
 .prose blockquote {
-  margin: 24px 0; padding: 14px 20px; border-left: 4px solid var(--blue);
-  background: var(--surface); border-radius: 0 12px 12px 0; color: var(--ink);
+  margin: 24px 0; padding: 14px 20px; border-left: 3px solid var(--ink);
+  background: var(--surface); color: var(--ink);
 }
 .prose blockquote p { margin: 0; }
 .prose code {
-  background: var(--surface); padding: 2px 6px; border-radius: 6px;
+  background: var(--surface); padding: 2px 6px;
   font-size: 0.9em; border: 1px solid var(--line);
 }
-.table-wrap { overflow-x: auto; margin: 22px 0; }
+.table-wrap { overflow-x: auto; margin: 24px 0; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .prose th, .prose td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; }
 .prose th { background: var(--surface); color: var(--ink); font-weight: 600; }
 
-/* FAQ accordion */
-.faq-sec { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
-.faq-sec h2 { margin: 0 0 16px; font-size: 1.35rem; color: var(--ink); }
-.faq-item {
-  border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: var(--paper);
-}
+/* Hairline FAQ accordion */
+.faq-sec { margin-top: 40px; padding-top: 24px; border-top: 2px solid var(--ink); }
+.faq-sec h2 { margin: 0 0 12px; font-size: 1.28rem; font-weight: 700; color: var(--ink); }
+.faq-item { border-bottom: 1px solid var(--line); }
 .faq-item summary {
-  cursor: pointer; padding: 16px 18px; font-weight: 600; color: var(--ink);
-  min-height: 44px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  cursor: pointer; padding: 16px 0; font-weight: 600; color: var(--ink);
+  min-height: 44px; list-style: none; display: flex; justify-content: space-between;
+  align-items: center; gap: 12px; font-size: 0.98rem;
 }
 .faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after { content: '+'; font-size: 1.2rem; color: var(--blue-strong); flex-shrink: 0; }
+.faq-item summary::after { content: '+'; font-size: 1.25rem; color: var(--ink); flex-shrink: 0; }
 .faq-item[open] summary::after { content: '−'; }
-.faq-item p { margin: 0; padding: 0 18px 18px; color: var(--muted); font-size: 0.95rem; line-height: 1.65; }
+.faq-item p { margin: 0; padding: 0 0 18px; color: var(--muted); font-size: 0.94rem; line-height: 1.68; max-width: 66ch; }
 
-/* Sources + Disclaimer */
-.sources-sec { margin-top: 36px; padding: 22px 24px; background: var(--surface); border-radius: 14px; border: 1px solid var(--line); }
-.sources-sec h2 { margin: 0 0 12px; font-size: 1.02rem; color: var(--ink); }
-.sources-sec ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 0.88rem; }
+/* Sources + editorial disclaimer */
+.sources-sec {
+  margin-top: 34px; padding: 18px 20px; background: var(--surface);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.sources-sec h2 { margin: 0 0 10px; font-size: 0.92rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+.sources-sec ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 0.86rem; }
 .sources-sec span { color: var(--muted); }
 
 .disclaimer {
-  margin-top: 28px; padding: 18px 22px; border-radius: 12px;
-  background: var(--warn-bg); border-left: 4px solid var(--warn-border);
-  color: var(--warn-ink); font-size: 0.9rem; line-height: 1.6;
+  margin-top: 28px; padding: 16px 20px;
+  background: var(--surface); border-left: 3px solid var(--accent);
+  color: var(--ink-body); font-size: 0.88rem; line-height: 1.6;
 }
-.disclaimer strong { display: block; margin-bottom: 4px; color: var(--warn-ink); }
+.disclaimer strong { display: block; margin-bottom: 4px; color: var(--ink); }
 
 /* Related articles */
-.related-sec { margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--ink); }
-.related-sec h2 { margin: 0 0 20px; font-size: 1.32rem; }
-.related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.related-sec { margin-top: 48px; padding-top: 22px; border-top: 2px solid var(--ink); }
+.related-sec h2 { margin: 0 0 20px; font-size: 1.2rem; font-weight: 700; }
+.related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 20px; }
 
 /* Empty / 404 */
 .empty-box {
-  padding: 40px 24px; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 16px; text-align: center; display: grid; gap: 12px; justify-items: center;
+  padding: 44px 24px; background: var(--surface); border-top: 2px solid var(--ink);
+  text-align: center; display: grid; gap: 12px; justify-items: center;
 }
+.empty-box h1, .empty-box h2 { margin: 0; color: var(--ink); }
+.empty-box p { margin: 0; color: var(--muted); max-width: 52ch; }
 
-/* Footer matching main landing */
+/* Satortenet editorial footer */
 .ftr {
-  background: var(--dark-bg); color: var(--dark-muted);
-  border-top: 1px solid var(--dark-line); padding: 40px 0 48px;
+  background: var(--footer-bg); color: var(--footer-ink);
+  border-top: 1px solid var(--footer-line); padding: 40px 0 48px;
 }
-.ftr__in { display: grid; gap: 14px; justify-items: center; text-align: center; }
-.ftr__brand { margin: 0; font-weight: 700; color: #FFFFFF; font-size: 0.96rem; }
-.ftr__links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; }
+.ftr__in { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.ftr__brand { margin: 0; font-weight: 700; color: #FFFFFF; font-size: 0.96rem; letter-spacing: -0.01em; }
+.ftr__links { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: center; }
 .ftr__links a {
-  color: var(--dark-muted); text-decoration: none; font-size: 0.84rem;
+  color: #D4D4D8; text-decoration: none; font-size: 0.84rem;
   min-height: 44px; display: inline-flex; align-items: center;
 }
-.ftr__legal { margin: 0; max-width: 72ch; font-size: 0.78rem; color: #94A3B8; line-height: 1.55; }
+.ftr__legal { margin: 0; max-width: 72ch; font-size: 0.78rem; color: var(--footer-muted); line-height: 1.55; }
 
-/* Hover strictly gated to fine pointers */
+/* Hover strictly gated to fine pointers (no touch hover) */
 @media (hover: hover) and (pointer: fine) {
-  .nav a:hover, .ftr__links a:hover { color: #FFFFFF; }
-  .ed-card:hover .ed-card__title, .bbc-rail__link:hover .bbc-rail__title { color: var(--blue-strong); text-decoration: underline; }
-  .cat-pill:hover { border-color: var(--blue-strong); color: var(--blue-strong); }
-  .cat-pill--active:hover { color: #FFFFFF; }
-  .btn--primary:hover { filter: brightness(1.06); }
+  .nav a:hover { color: var(--ink); }
+  .cat-tab:hover { color: var(--ink); }
+  .ed-card:hover .ed-card__title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .toc a:hover { color: var(--accent); text-decoration: underline; }
+  .ftr__links a:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 3px; }
+  .btn--primary:hover { background: #27272A; }
+  .btn--accent:hover { background: var(--accent-dark); }
+  .btn--secondary:hover { background: var(--surface); }
+  .cta-band .btn--secondary:hover { background: #27272A; border-color: #A1A1AA; }
 }
 
-@media (max-width: 1020px) {
-  .bbc-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .bbc-rail { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); padding-left: 0; padding-top: 24px; }
+@media (max-width: 980px) {
+  .bbc-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .bbc-subgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bbc-card--wide .ed-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feed-grid, .related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
@@ -643,45 +756,67 @@ a { color: var(--blue-strong); }
   .cta-band { grid-template-columns: 1fr; }
   .cta-band__actions { justify-content: flex-start; }
 }
-@media (max-width: 680px) {
+@media (max-width: 640px) {
   .wrap, .article-wrap { width: calc(100% - 32px); }
-  .bbc-grid, .bbc-grid--compact, .feed-grid, .related-grid { grid-template-columns: 1fr; }
+  .hdr__in { min-height: 58px; gap: 12px; }
+  .brand__section { display: none; }
+  .hdr__actions .btn { padding: 0 12px; font-size: 0.8rem; }
+  .bbc-subgrid, .feed-grid, .related-grid { grid-template-columns: 1fr; }
+  .bbc-card--wide .ed-card { grid-template-columns: 1fr; gap: 10px; }
+  .blog-mast { padding: 22px 0 18px; }
+  .ad-band { padding-top: 12px; }
+  .ad-slot--banner { margin-top: 28px; }
   .cta-band { padding: 24px 20px; }
   .cta-band__actions { width: 100%; }
   .cta-band__actions .btn { width: 100%; }
-  .hdr__actions .btn { padding: 0 14px; font-size: 0.82rem; }
+  .prose { font-size: 1rem; line-height: 1.75; }
 }
 `;
 
 function renderHeader(active = 'blog') {
   return `<header class="hdr">
     <div class="wrap hdr__in">
-      <a class="brand" href="/" aria-label="MyFitPenPal, início">
+      <a class="brand" href="/">
         <span class="brand__mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3L4 8v8l8 5 8-5V8l-8-5z" />
             <path d="M12 12l8-4" />
             <path d="M12 12v9" />
             <path d="M12 12L4 8" />
           </svg>
         </span>
-        <span class="brand__copy">
-          <strong>MyFit<span>PenPal</span></strong>
-          <small>satortenet</small>
+        <span class="brand__text">
+          <span>MyFit<span class="brand__accent">PenPal</span></span>
+          <span class="brand__section">Blog</span>
         </span>
       </a>
       <nav class="nav" aria-label="Navegação principal">
-        <a href="/#telas">Telas</a>
+        <a href="/">Início</a>
+        <a href="/blog"${active === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
         <a href="/#demo-interativa">Simulador</a>
         <a href="/#preco">Oferta</a>
-        <a href="/blog"${active === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
-        <a href="/#duvidas">Dúvidas</a>
       </nav>
       <div class="hdr__actions">
-        <a class="btn btn--primary" href="${CHECKOUT_URL}" rel="noopener noreferrer">Assinar · R$ 24,90</a>
+        <a class="btn btn--primary" href="/">Conhecer o app</a>
       </div>
     </div>
   </header>`;
+}
+
+function renderCategoryBar(categories, activeCategory) {
+  const tabs = [
+    `<a class="cat-tab${!activeCategory ? ' cat-tab--active' : ''}" href="/blog"${!activeCategory ? ' aria-current="page"' : ''}>Todos</a>`,
+    ...categories.map((cat) => {
+      const isActive = activeCategory.toLowerCase() === String(cat).toLowerCase();
+      return `<a class="cat-tab${isActive ? ' cat-tab--active' : ''}" href="/blog?categoria=${encodeURIComponent(cat)}"${isActive ? ' aria-current="page"' : ''}>${escapeHtml(cat)}</a>`;
+    }),
+  ].join('\n');
+
+  return `<nav class="cat-bar" aria-label="Categorias do blog">
+    <div class="wrap cat-tabs">
+      ${tabs}
+    </div>
+  </nav>`;
 }
 
 function renderFooter() {
@@ -691,11 +826,13 @@ function renderFooter() {
       <nav class="ftr__links" aria-label="Links institucionais">
         <a href="/">Página inicial</a>
         <a href="/blog">Blog</a>
-        <a href="https://satortenet.com/sobre">Sobre</a>
+        <a href="https://satortenet.com">Satortenet</a>
+        <a href="https://tic.satortenet.com">Tic</a>
+        <a href="https://rekfy.satortenet.com">Rekfy</a>
         <a href="https://satortenet.com/privacidade">Privacidade</a>
         <a href="https://satortenet.com/termos">Termos</a>
         <a href="https://satortenet.com/contato">Contato</a>
-        <a href="https://account.satortenet.com/">Minha conta</a>
+        <a href="/blog/rss.xml">Feed RSS</a>
       </nav>
       <p class="ftr__legal">
         Conteúdo educativo para adultos. Não substitui acompanhamento médico, nutricional ou de educador físico. Valores nutricionais de referência baseados em tabelas oficiais brasileiras (TACO/TBCA).
@@ -717,10 +854,12 @@ function renderDocument({
   robots = 'index,follow,max-image-preview:large',
   jsonLdBlocks = [],
   adsenseClientId = '',
+  subHeaderHtml = '',
   bodyHtml,
 }) {
   const adsenseHead = adsenseClientId
-    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(adsenseClientId)}" crossorigin="anonymous"></script>`
+    ? `<meta name="google-adsense-account" content="${escapeHtml(adsenseClientId)}" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(adsenseClientId)}" crossorigin="anonymous"></script>`
     : '';
   const ldHtml = jsonLdBlocks
     .map((block) => `<script type="application/ld+json">${safeJsonLd(block)}</script>`)
@@ -736,6 +875,8 @@ function renderDocument({
   <meta name="robots" content="${escapeHtml(robots)}" />
   <link rel="canonical" href="${escapeHtml(canonical)}" />
   <link rel="alternate" type="application/rss+xml" title="Blog MyFitPenPal RSS" href="${SITE_ORIGIN}/blog/rss.xml" />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-latin-400-normal.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-latin-700-normal.woff2" crossorigin />
   <meta property="og:type" content="${escapeHtml(ogType)}" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:site_name" content="MyFitPenPal" />
@@ -748,11 +889,8 @@ function renderDocument({
   <meta name="twitter:title" content="${escapeHtml(title)}" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
   <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
-  <meta name="theme-color" content="#070E1A" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/png" href="/screens/home.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   ${adsenseHead}
   ${ldHtml}
   <style>${SHARED_CSS}</style>
@@ -760,6 +898,7 @@ function renderDocument({
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   ${renderHeader('blog')}
+  ${subHeaderHtml}
   <main id="conteudo">
     ${bodyHtml}
   </main>
@@ -803,6 +942,20 @@ function renderNotFoundPage(message = 'Artigo não encontrado.') {
   );
 }
 
+function renderEditorialCard(art, { size = 'card', eager = false, showSummary = false, isLead = false, headingTag = 'h2' } = {}) {
+  const metaParts = [formatDatePtBr(art.publishedAt), `${art.readingTimeMinutes || 5} min de leitura`].filter(Boolean);
+  const titleClass = isLead ? 'ed-card__title ed-card__title--lead' : 'ed-card__title';
+  return `<a class="ed-card" href="/blog/${escapeHtml(art.slug)}">
+    <span class="ed-card__media">${renderPicture(art, size, 'ed-card__img', eager)}</span>
+    <span class="ed-card__body">
+      <span class="ed-card__kicker">${escapeHtml(art.category)}</span>
+      <${headingTag} class="${titleClass}">${escapeHtml(art.title)}</${headingTag}>
+      ${showSummary && (art.excerpt || art.seoDescription) ? `<span class="ed-card__summary">${escapeHtml(art.excerpt || art.seoDescription)}</span>` : ''}
+      <span class="ed-card__meta">${escapeHtml(metaParts.join(' · '))}</span>
+    </span>
+  </a>`;
+}
+
 async function handleBlogIndex(env, url) {
   const activeCategory = (url.searchParams.get('categoria') ?? '').trim();
   const qs = activeCategory
@@ -831,17 +984,13 @@ async function handleBlogIndex(env, url) {
     : `${SITE_ORIGIN}/blog`;
 
   const lead = articles[0] ?? null;
-  const secondary = articles.slice(1, 3);
-  const rail = articles.slice(3, 8);
-  const extra = articles.slice(8);
+  const secondary = articles.slice(1, 5);
+  const extra = articles.slice(5);
 
-  const categoryPills = [
-    `<a class="cat-pill${!activeCategory ? ' cat-pill--active' : ''}" href="/blog"${!activeCategory ? ' aria-current="page"' : ''}>Todos</a>`,
-    ...categories.map((cat) => {
-      const isActive = activeCategory.toLowerCase() === String(cat).toLowerCase();
-      return `<a class="cat-pill${isActive ? ' cat-pill--active' : ''}" href="/blog?categoria=${encodeURIComponent(cat)}"${isActive ? ' aria-current="page"' : ''}>${escapeHtml(cat)}</a>`;
-    }),
-  ].join('\n');
+  const leaderboardHtml = adsenseClientId
+    ? `<div class="ad-band"><div class="wrap">${renderAdSlot(adsenseClientId, 'leaderboard')}</div></div>`
+    : '';
+  const bannerAdHtml = renderAdSlot(adsenseClientId, 'banner');
 
   let contentHtml = '';
   if (!lead) {
@@ -851,58 +1000,40 @@ async function handleBlogIndex(env, url) {
       <a class="btn btn--primary" href="/blog">Ver todos os artigos</a>
     </div>`;
   } else {
-    const gridClass = rail.length > 0 ? 'bbc-grid' : 'bbc-grid bbc-grid--compact';
-    contentHtml = `<div class="${gridClass}">
+    const heroClass = secondary.length === 0 ? 'bbc-hero bbc-hero--single' : 'bbc-hero';
+    const subgridClass = secondary.length <= 2 ? 'bbc-subgrid bbc-subgrid--cols-1' : 'bbc-subgrid';
+
+    const secondaryHtml =
+      secondary.length > 0
+        ? `<div class="${subgridClass}">
+            ${secondary
+              .map((art, idx) => {
+                const isWideFallback = secondary.length === 3 && idx === 2;
+                const itemClass = isWideFallback ? ' class="bbc-card--wide"' : '';
+                return `<article${itemClass}>${renderEditorialCard(art, {
+                  size: 'card',
+                  eager: false,
+                  showSummary: isWideFallback,
+                  headingTag: 'h2',
+                })}</article>`;
+              })
+              .join('\n')}
+          </div>`
+        : '';
+
+    contentHtml = `<div class="${heroClass}">
       <article>
-        <a class="ed-card" href="/blog/${escapeHtml(lead.slug)}">
-          ${renderPicture(lead, 'cover', 'ed-card__img', true)}
-          <p class="ed-card__kicker">${escapeHtml(lead.category)}</p>
-          <h2 class="ed-card__title ed-card__title--lead">${escapeHtml(lead.title)}</h2>
-          <p class="ed-card__summary">${escapeHtml(lead.excerpt || lead.seoDescription)}</p>
-          <p class="ed-card__meta">${escapeHtml(formatDatePtBr(lead.publishedAt))} · ${escapeHtml(lead.readingTimeMinutes || 5)} min de leitura</p>
-        </a>
+        ${renderEditorialCard(lead, {
+          size: 'cover',
+          eager: true,
+          showSummary: true,
+          isLead: true,
+          headingTag: 'h2',
+        })}
       </article>
-
-      ${
-        secondary.length > 0
-          ? `<div class="bbc-secondary">
-              ${secondary
-                .map(
-                  (art) => `<article>
-                <a class="ed-card" href="/blog/${escapeHtml(art.slug)}">
-                  ${renderPicture(art, 'card', 'ed-card__img', false)}
-                  <p class="ed-card__kicker">${escapeHtml(art.category)}</p>
-                  <h2 class="ed-card__title">${escapeHtml(art.title)}</h2>
-                  <p class="ed-card__meta">${escapeHtml(formatDatePtBr(art.publishedAt))} · ${escapeHtml(art.readingTimeMinutes || 5)} min</p>
-                </a>
-              </article>`,
-                )
-                .join('\n')}
-            </div>`
-          : ''
-      }
-
-      ${
-        rail.length > 0
-          ? `<aside class="bbc-rail" aria-labelledby="rail-heading">
-              <h2 id="rail-heading" class="bbc-rail__heading">Para você ler</h2>
-              <ul class="bbc-rail__list">
-                ${rail
-                  .map(
-                    (art) => `<li class="bbc-rail__item">
-                  <a class="bbc-rail__link" href="/blog/${escapeHtml(art.slug)}">
-                    <span class="ed-card__kicker">${escapeHtml(art.category)}</span>
-                    <span class="bbc-rail__title">${escapeHtml(art.title)}</span>
-                    <span class="ed-card__meta">${escapeHtml(formatDatePtBr(art.publishedAt))} · ${escapeHtml(art.readingTimeMinutes || 5)} min</span>
-                  </a>
-                </li>`,
-                  )
-                  .join('\n')}
-              </ul>
-            </aside>`
-          : ''
-      }
-    </div>`;
+      ${secondaryHtml}
+    </div>
+    ${bannerAdHtml}`;
 
     if (extra.length > 0) {
       contentHtml += `<section class="blog-feed" aria-labelledby="mais-artigos-heading">
@@ -910,15 +1041,12 @@ async function handleBlogIndex(env, url) {
         <div class="feed-grid">
           ${extra
             .map(
-              (art) => `<article>
-            <a class="ed-card" href="/blog/${escapeHtml(art.slug)}">
-              ${renderPicture(art, 'card', 'ed-card__img', false)}
-              <p class="ed-card__kicker">${escapeHtml(art.category)}</p>
-              <h3 class="ed-card__title">${escapeHtml(art.title)}</h3>
-              <p class="ed-card__summary">${escapeHtml(art.excerpt || art.seoDescription)}</p>
-              <p class="ed-card__meta">${escapeHtml(formatDatePtBr(art.publishedAt))} · ${escapeHtml(art.readingTimeMinutes || 5)} min</p>
-            </a>
-          </article>`,
+              (art) => `<article>${renderEditorialCard(art, {
+                size: 'card',
+                eager: false,
+                showSummary: true,
+                headingTag: 'h3',
+              })}</article>`,
             )
             .join('\n')}
         </div>
@@ -926,28 +1054,28 @@ async function handleBlogIndex(env, url) {
     }
   }
 
-  const adHtml = renderAdSlot(adsenseClientId, 'banner');
-  const bodyHtml = `<section class="blog-mast">
+  const mastTitle = activeCategory
+    ? `${activeCategory}: guias práticos`
+    : 'Guias práticos para rotina com canetas, alimentação e treinos';
+
+  const bodyHtml = `${leaderboardHtml}
+  <section class="blog-mast">
     <div class="wrap">
-      <p class="blog-mast__eyebrow">Blog MyFitPenPal</p>
-      <h1>Guias práticos sobre emagrecimento, alimentação e treinos</h1>
-      <p>Conteúdo direto ao ponto, revisado com base em fontes oficiais brasileiras, para apoiar sua rotina real ao lado do seu acompanhamento profissional.</p>
-      <nav class="cat-nav" aria-label="Filtrar por categoria">
-        ${categoryPills}
-      </nav>
+      <p class="blog-mast__eyebrow">Editorial MyFitPenPal</p>
+      <h1>${escapeHtml(mastTitle)}</h1>
+      <p>Leitura direta e organizada, com base em fontes oficiais brasileiras, para apoiar sua rotina ao lado do acompanhamento profissional.</p>
     </div>
   </section>
   <section class="blog-main">
     <div class="wrap">
       ${contentHtml}
-      ${adHtml}
       <div class="cta-band">
         <div>
-          <h2>Organize alimentação, lembretes e treinos em um só lugar</h2>
+          <h2>Organize doses, alimentação e treinos em um só lugar</h2>
           <p>O MyFitPenPal reúne 203 alimentos do dia a dia brasileiro, receitas próprias, diário separado do planejado e treinos por R$ 24,90 no pagamento único anual (365 dias).</p>
         </div>
         <div class="cta-band__actions">
-          <a class="btn btn--primary" href="${CHECKOUT_URL}" rel="noopener noreferrer">Garantir 1 ano · R$ 24,90</a>
+          <a class="btn btn--accent" href="${CHECKOUT_URL}" rel="noopener noreferrer">Garantir 1 ano · R$ 24,90</a>
           <a class="btn btn--secondary" href="/">Ver telas do app</a>
         </div>
       </div>
@@ -958,9 +1086,9 @@ async function handleBlogIndex(env, url) {
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: 'Blog MyFitPenPal: Emagrecimento, Alimentação e Treinos',
+      name: 'Blog MyFitPenPal: Rotina com Canetas, Alimentação e Treinos',
       description:
-        'Artigos práticos e revisados sobre organização alimentar, rotina no emagrecimento, aplicativos de apoio e treinos de força.',
+        'Artigos práticos e revisados sobre organização alimentar, rotina com canetas emagrecedoras sob acompanhamento, aplicativos de apoio e treinos de força.',
       url: canonical,
       inLanguage: 'pt-BR',
       publisher: {
@@ -982,12 +1110,13 @@ async function handleBlogIndex(env, url) {
   const html = renderDocument({
     title: activeCategory
       ? `${activeCategory} | Blog MyFitPenPal`
-      : 'Blog MyFitPenPal: guias de emagrecimento, rotina e treinos',
+      : 'Blog MyFitPenPal: guias de rotina, alimentação e treinos',
     description:
-      'Guias práticos e educativos sobre alimentação no emagrecimento, rotina semanal, aplicativos de organização e treinos de força.',
+      'Guias práticos e educativos sobre alimentação no emagrecimento, rotina semanal com canetas, aplicativos de organização e treinos de força.',
     canonical,
     jsonLdBlocks,
     adsenseClientId,
+    subHeaderHtml: renderCategoryBar(categories, activeCategory),
     bodyHtml,
   });
 
@@ -1029,6 +1158,7 @@ async function handleBlogArticle(env, slug) {
   const adPolicy = String(article.adPolicy ?? 'adsense_standard');
   const canShowAds = adPolicy === 'adsense_standard' && adsenseClientId !== '';
   const inArticleAdHtml = canShowAds ? renderAdSlot(adsenseClientId, 'inarticle') : '';
+  const postArticleAdHtml = canShowAds ? renderAdSlot(adsenseClientId, 'banner') : '';
 
   const title = String(article.title ?? 'Artigo | Blog MyFitPenPal');
   const category = String(article.category ?? 'Geral');
@@ -1096,14 +1226,12 @@ async function handleBlogArticle(env, slug) {
             ${related
               .slice(0, 3)
               .map(
-                (r) => `<article>
-              <a class="ed-card" href="/blog/${escapeHtml(r.slug)}">
-                ${renderPicture(r, 'card', 'ed-card__img', false)}
-                <p class="ed-card__kicker">${escapeHtml(r.category)}</p>
-                <h3 class="ed-card__title">${escapeHtml(r.title)}</h3>
-                <p class="ed-card__meta">${escapeHtml(formatDatePtBr(r.publishedAt))} · ${escapeHtml(r.readingTimeMinutes || 5)} min</p>
-              </a>
-            </article>`,
+                (r) => `<article>${renderEditorialCard(r, {
+                  size: 'card',
+                  eager: false,
+                  showSummary: false,
+                  headingTag: 'h3',
+                })}</article>`,
               )
               .join('\n')}
           </div>
@@ -1148,13 +1276,15 @@ async function handleBlogArticle(env, slug) {
       ${articleBodyHtml}
     </div>
 
+    ${postArticleAdHtml}
+
     <div class="cta-band">
       <div>
         <h2>Coloque essa rotina em prática sem planilhas soltas</h2>
         <p>O MyFitPenPal reúne 203 alimentos brasileiros, receitas pessoais, lembretes, medidas e treinos em um único app privado e sem anúncios.</p>
       </div>
       <div class="cta-band__actions">
-        <a class="btn btn--primary" href="${escapeHtml(ctaHref)}"${ctaHref.startsWith('http') ? ' rel="noopener noreferrer"' : ''}>${escapeHtml(ctaLabel)}</a>
+        <a class="btn btn--accent" href="${escapeHtml(ctaHref)}"${ctaHref.startsWith('http') ? ' rel="noopener noreferrer"' : ''}>${escapeHtml(ctaLabel)}</a>
         <a class="btn btn--secondary" href="/">Conhecer o app</a>
       </div>
     </div>
@@ -1303,7 +1433,7 @@ async function handleRssXml(env) {
   <channel>
     <title>Blog MyFitPenPal</title>
     <link>${SITE_ORIGIN}/blog</link>
-    <description>Guias práticos sobre emagrecimento, alimentação brasileira, organização da rotina e treinos.</description>
+    <description>Guias práticos sobre rotina com canetas, alimentação brasileira, organização semanal e treinos.</description>
     <language>pt-br</language>
     <atom:link href="${SITE_ORIGIN}/blog/rss.xml" rel="self" type="application/rss+xml" />
     ${items}
