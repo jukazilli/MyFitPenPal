@@ -829,9 +829,9 @@ function renderFooter() {
         <a href="https://satortenet.com">Satortenet</a>
         <a href="https://tic.satortenet.com">Tic</a>
         <a href="https://rekfy.satortenet.com">Rekfy</a>
-        <a href="https://satortenet.com/privacidade">Privacidade</a>
-        <a href="https://satortenet.com/termos">Termos</a>
-        <a href="https://satortenet.com/contato">Contato</a>
+        <a href="https://satortenet.com/privacidade/">Privacidade</a>
+        <a href="https://satortenet.com/termos/">Termos</a>
+        <a href="https://satortenet.com/contato/">Contato</a>
         <a href="/blog/rss.xml">Feed RSS</a>
       </nav>
       <p class="ftr__legal">
