@@ -141,6 +141,20 @@ Status: **Ondas 1, 2, 3 e 4 implementadas, testadas e publicadas**
   - Monólito da oferta com empilhamento de valor, ancoragem CDC-compliant (`Valor de referência anual: De R$ 129,90` → `81% OFF · Economize R$ 105,00` → **`Por R$ 24,90`**), selo visual de **Garantia de 7 dias Kiwify** e sticky bar mobile atualizada.
 - **Validação & Deploy:** `LP V4 E2E PASS` (`12` imagens OK, `6` links Kiwify, `0` jargões técnicos em `<main>`, `0` termos proibidos, `0` overflow `320px–1440px`, `0` violações Axe WCAG 2.2 AA críticas/sérias). Worker `myfitpenpal-lp` publicado (`26d02d08-f362-4917-aad5-0cd21e95441a`) em `https://sellmyfitpenpal.satortenet.com/` com `/blog` preservado (`HTTP 200`).
 
+### Onda 10 — Redesign Editorial V5 da Página de Vendas (Q&A + Zero Sobreposição)
+- **Correção de bug de sobreposição (`.hair-list li`):** todo o texto (incluindo `<strong>`) foi encapsulado em `<div>` único dentro da segunda coluna da grade (`22px minmax(0, 1fr)`), eliminando a quebra de `<strong>` em células sobrepostas.
+- **Alinhamento editorial com PDF, Blog e App:** paleta contida (`#FFFFFF` papel, `#F6F7F9` alabaster, `#0D1526` tinta, `#526075` ardósia WCAG AA, `#1E4ED8` cobalto único e fios de `1px solid #DCE3EE`), sem fundo escuro pesado, marquee animado, marca d'água, faixas neon ou selos verdes concorrentes.
+- **Arquitetura de rolagem em Perguntas & Respostas:**
+  - Hero: *O app para acompanhar sua rotina com canetas emagrecedoras.* + ancoragem limpa (`De R$ 129,90 por R$ 24,90 · 81% OFF`) + mockup claro com 5 abas (`Rotina`, `Doses`, `Treinos`, `Medidas`, `Diário`).
+  - `01` *Para quem é o MyFitPenPal?* (foto editorial `editorial-morning.webp` + lista sem sobreposição).
+  - `02` *O que estou levando no pacote?* (4 blocos alternados numerados com telas reais `doses`, `exercise`, `diet`, `measures`).
+  - `03` *Dê uma olhada no app* (galeria das 6 telas em `aspect-ratio: 390/844` + simulador editorial claro sem jargão técnico).
+  - `04` *Por que usar o app em vez de notas soltas ou apps mensais?*
+  - `05` *Quanto custa?* (oferta ancorada CDC-compliant `De R$ 129,90` → `81% OFF · Economize R$ 105,00` → **`Por R$ 24,90`**, garantia 7 dias Kiwify + *Como recebo meu acesso?* / *Como instalo o app?*).
+  - `06` *Ainda ficou alguma dúvida?* (FAQ editorial + links de suporte).
+- **Polimento pós-inspeção:** fundo sólido `#FFFFFF` no cabeçalho e barra fixa mobile, além da correção do escopo `.sticky-mob__price > span:last-child` (mantendo a seta branca no botão azul mobile).
+- **Validação & Deploy:** `LP V5 E2E PASS` (`12` imagens OK, `6` links Kiwify, `0` overlap em `320–1440px`, `0` distorção de aspect-ratio, `0` jargões em `<main>`, `0` overflow, `0` violações Axe WCAG 2.2 AA críticas/sérias). Worker `myfitpenpal-lp` publicado (`9f25e7a9-0459-47d8-8656-dad7a7127e93`) em `https://sellmyfitpenpal.satortenet.com/` com `/blog` preservado (`HTTP 200`).
+
 ## 5. Pendências exclusivas do proprietário
 
 1. Revisar na aba **Geral** do produto na Kiwify (opcional/recomendado): preencher **E-mail de suporte**, **Nome de exibição do produtor** e enviar uma **imagem de capa** (`300×250`).

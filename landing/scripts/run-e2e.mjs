@@ -31,6 +31,51 @@ async function waitForServer(url, timeoutMs = 15000) {
   throw new Error(`Preview server não respondeu em ${url}`);
 }
 
+async function assertNoOverlap(page, label) {
+  const issues = await page.evaluate(() => {
+    const out = [];
+    const containers = document.querySelectorAll('.hair-list li, .monolith__list li, .plain-list li, .num-steps li');
+    for (const li of containers) {
+      if (li.closest('[hidden]') || li.getBoundingClientRect().width === 0) continue;
+      const kids = [...li.children].filter((el) => {
+        const st = window.getComputedStyle(el);
+        return st.display !== 'none' && st.visibility !== 'hidden';
+      });
+      for (let i = 0; i < kids.length; i++) {
+        const a = kids[i].getBoundingClientRect();
+        if (a.width === 0 || a.height === 0) continue;
+        for (let j = i + 1; j < kids.length; j++) {
+          const b = kids[j].getBoundingClientRect();
+          if (b.width === 0 || b.height === 0) continue;
+          const overlapX = a.right > b.left + 1 && a.left < b.right - 1;
+          const overlapY = a.bottom > b.top + 1 && a.top < b.bottom - 1;
+          if (overlapX && overlapY) {
+            out.push(`overlap in ${li.closest('section')?.id || 'unknown'}: "${(li.innerText || '').slice(0, 45)}"`);
+          }
+        }
+      }
+      // Check text container did not collapse into icon track
+      const textKid = kids[kids.length - 1];
+      if (textKid && textKid.getBoundingClientRect().width < 120 && (li.innerText || '').trim().length > 10) {
+        out.push(`narrow col (${Math.round(textKid.getBoundingClientRect().width)}px) in ${li.closest('section')?.id || 'unknown'}: "${(li.innerText || '').slice(0, 40)}"`);
+      }
+    }
+    // Check image aspect ratio distortion
+    for (const img of document.querySelectorAll('img')) {
+      const r = img.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || !img.naturalWidth || !img.naturalHeight) continue;
+      const nat = img.naturalWidth / img.naturalHeight;
+      const ren = r.width / r.height;
+      const diff = Math.abs(nat - ren) / nat;
+      if (diff > 0.15) {
+        out.push(`aspect mismatch (${(diff * 100).toFixed(1)}%) on ${img.getAttribute('src')}`);
+      }
+    }
+    return out;
+  });
+  assert.equal(issues.length, 0, `[${label}] Problemas de layout: ${issues.join(' | ')}`);
+}
+
 async function run() {
   const server = spawn(
     process.platform === 'win32' ? 'npx.cmd' : 'npx',
@@ -75,13 +120,16 @@ async function run() {
     });
 
     fs.mkdirSync(SCRATCH_DIR, { recursive: true });
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-hero-desktop.png'), fullPage: false });
-    await page.locator('#funcionalidades').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-hero-desktop.png'), fullPage: false });
+    await page.locator('#para-quem').scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-highlights-desktop.png'), fullPage: false });
-    await page.locator('#preco .monolith').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-audience-desktop.png'), fullPage: false });
+    await page.locator('#no-pacote .pkg-row').first().scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-offer-desktop.png'), fullPage: false });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-package-desktop.png'), fullPage: false });
+    await page.locator('#preco .offer-card').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-offer-desktop.png'), fullPage: false });
     await page.evaluate(() => window.scrollTo(0, 0));
 
     // 1. Images
@@ -92,7 +140,7 @@ async function run() {
         width: img.naturalWidth,
       })),
     );
-    assert.ok(imgStatus.length >= 7, `Esperado >=7 imagens (telas + editorial WebP), achadas: ${imgStatus.length}`);
+    assert.ok(imgStatus.length >= 10, `Esperado >=10 imagens, achadas: ${imgStatus.length}`);
     for (const img of imgStatus) {
       assert.ok(img.complete && img.width > 0, `Imagem quebrada: ${img.src}`);
     }
@@ -118,11 +166,11 @@ async function run() {
     assert.ok(offerText.includes('24,90'), 'Preço R$ 24,90 ausente na oferta');
     assert.ok(offerText.includes('81% OFF'), 'Selo 81% OFF ausente na oferta');
 
-    // 4. TACO live simulator
+    // 4. Meal simulator
     await page.getByRole('button', { name: 'Tapioca' }).click();
     const kcalBefore = Number(await page.locator('#sim-total-kcal').innerText());
     assert.ok(kcalBefore >= 240 && kcalBefore <= 260, `Esperado ~248 kcal na tapioca, recebido ${kcalBefore}`);
-    await page.locator('.step-btn').nth(1).click(); // +10g
+    await page.locator('.step-btn').nth(1).click();
     const kcalAfter = Number(await page.locator('#sim-total-kcal').innerText());
     assert.ok(kcalAfter > kcalBefore, `Esperado kcal aumentar após +10g (${kcalBefore} -> ${kcalAfter})`);
 
@@ -165,24 +213,28 @@ async function run() {
       assert.equal(text.includes(forbidden), false, `Termo proibido encontrado: ${forbidden}`);
     }
 
-    // 8. Responsive overflow across breakpoints
+    // 8. Responsive overflow + overlap + aspect ratio across breakpoints
     for (const width of [1440, 1280, 768, 390, 360, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(120);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
-      assert.equal(overflow, false, `Overflow horizontal na LP v3 em ${width}px`);
+      assert.equal(overflow, false, `Overflow horizontal na LP V5 em ${width}px`);
+      await assertNoOverlap(page, `Viewport ${width}px`);
     }
 
     // Mobile screenshots
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-hero-mobile.png'), fullPage: false });
-    await page.locator('#preco .monolith').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-hero-mobile.png'), fullPage: false });
+    await page.locator('#para-quem').scrollIntoViewIfNeeded();
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v4-offer-mobile.png'), fullPage: false });
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-audience-mobile.png'), fullPage: false });
+    await page.locator('#preco .offer-card').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(SCRATCH_DIR, 'lp-v5-offer-mobile.png'), fullPage: false });
     await page.evaluate(() => window.scrollTo(0, 0));
 
     // Axe WCAG 2.2 AA check (mobile + desktop)
@@ -214,7 +266,7 @@ async function run() {
 
     assert.equal(errors.length, 0, `Page errors: ${errors.join(' | ')}`);
     console.log(
-      `LP V4 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, ancoragem 129,90->24,90 OK, simulador (${kcalBefore}->${kcalAfter} kcal) OK, hero tabs OK, PWA tabs OK, 0 jargon, 0 overflow (320-1440px), 0 Axe severe violations.`,
+      `LP V5 E2E PASS: ${imgStatus.length} imagens OK, checkout(${checkoutLinks}) OK, ancoragem 129,90->24,90 OK, simulador (${kcalBefore}->${kcalAfter} kcal) OK, 0 overlap, 0 aspect mismatch, 0 jargon, 0 overflow (320-1440px), 0 Axe severe violations.`,
     );
   } finally {
     if (browser) await browser.close();
