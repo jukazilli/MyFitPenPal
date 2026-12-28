@@ -30,14 +30,14 @@ Webhook já ativo em produção: `https://account.satortenet.com/api/v1/webhooks
 
 ---
 
-## Order Bump 3 — AGUARDANDO 8 FOTOS RESTANTES (`draft`)
+## Order Bump 3 — PRONTO E ENVIADO AO R2 (`published`)
 - **Slug no banco (`digital_products`):** `10-lanches-shakes-doces-leves-rotina-canetas`
-- **Arquivo privado R2 previsto:** `myfitpenpal/pdfs/myfitpenpal-10-lanches-shakes-doces-leves-rotina-canetas.pdf`
+- **Arquivo privado R2:** `myfitpenpal/pdfs/myfitpenpal-10-lanches-shakes-doces-leves-rotina-canetas.pdf` (13 páginas A4, 1,18 MB)
 - **Título no checkout:** `10 Lanches, Shakes e Doces Leves (Pouco Apetite)`
 - **Headline curta (Order Bump):** `Ideias frias, líquidas e doces equilibrados para tardes de estômago sensível.`
 - **Descrição curta:** `Guia ilustrado em PDF (13 páginas) com 10 preparações rápidas entre shakes gelados, cremes, salgados práticos e doces moderados. Ideal para dias de pouco apetite e vontade de doce sem exageros.`
-- **Preço sugerido:** **R$ 14,90**
-- **Status:** Receitas (`LN01`–`LN10`) e testes prontos (`86/86` PASS). 3 fotos prontas (`ln01`–`ln03`); faltam 8 fotos (`ln04`–`ln10` e `ln-cover`) para gerar o PDF final e subir no R2.
+- **Preço sugerido:** **R$ 14,90** (pagamento único, vitalício na conta Satortenet)
+- **Status:** Arquivo enviado ao `satortenet-downloads-prod` e cadastrado como `published` no Neon.
 
 ---
 
