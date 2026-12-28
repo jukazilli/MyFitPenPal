@@ -8,7 +8,8 @@ Webhook já ativo em produção: `https://account.satortenet.com/api/v1/webhooks
 
 ---
 
-## Order Bump 1 — PRONTO E ENVIADO AO R2 (`published`)
+## Order Bump 1 — ATIVO NA KIWIFY, R2 E NEON (`published`)
+- **Kiwify `product_id`:** `ab84f190-025c-11f2-a2d8-7b71613b4382`
 - **Slug no banco (`digital_products`):** `10-cafes-da-manha-rotina-canetas`
 - **Arquivo privado R2:** `myfitpenpal/pdfs/myfitpenpal-10-cafes-da-manha-rotina-canetas.pdf` (13 páginas A4, 2,50 MB / 2.498.456 bytes)
 - **Capa pronta para upload (1200×1200 PNG):** `docs/commercial/order-bump-covers/order-bump-1-cafes-da-manha.png`
@@ -20,7 +21,8 @@ Webhook já ativo em produção: `https://account.satortenet.com/api/v1/webhooks
 
 ---
 
-## Order Bump 2 — PRONTO E ENVIADO AO R2 (`published`)
+## Order Bump 2 — ATIVO NA KIWIFY, R2 E NEON (`published`)
+- **Kiwify `product_id`:** `212ae4e0-025d-11f2-8533-a3a4d6fd2e19`
 - **Slug no banco (`digital_products`):** `10-almocos-e-jantares-leves-rotina-canetas`
 - **Arquivo privado R2:** `myfitpenpal/pdfs/myfitpenpal-10-almocos-e-jantares-leves-rotina-canetas.pdf` (13 páginas A4, 1,28 MB / 1.277.838 bytes)
 - **Capa pronta para upload (1200×1200 PNG):** `docs/commercial/order-bump-covers/order-bump-2-almocos-e-jantares.png`
@@ -32,7 +34,8 @@ Webhook já ativo em produção: `https://account.satortenet.com/api/v1/webhooks
 
 ---
 
-## Order Bump 3 — PRONTO E ENVIADO AO R2 (`published`)
+## Order Bump 3 — ATIVO NA KIWIFY, R2 E NEON (`published`)
+- **Kiwify `product_id`:** `2d268560-025d-11f2-91fe-579f562b389f`
 - **Slug no banco (`digital_products`):** `10-lanches-shakes-doces-leves-rotina-canetas`
 - **Arquivo privado R2:** `myfitpenpal/pdfs/myfitpenpal-10-lanches-shakes-doces-leves-rotina-canetas.pdf` (13 páginas A4, 1,18 MB / 1.179.967 bytes)
 - **Capa pronta para upload (1200×1200 PNG):** `docs/commercial/order-bump-covers/order-bump-3-lanches-shakes-doces.png`
@@ -44,9 +47,9 @@ Webhook já ativo em produção: `https://account.satortenet.com/api/v1/webhooks
 
 ---
 
-## Configuração do `KIWIFY_PRODUCT_MAP` após cadastrar na Kiwify
+## Configuração ativa do `KIWIFY_PRODUCT_MAP` (em produção)
 
-Assim que você criar os produtos na Kiwify, me envie os **`product_id`** gerados. Vou atualizar `c:\projetos\7venbox\apps\account\wrangler.jsonc` seguindo o modelo abaixo e publicar o Worker `satortenet-account`:
+Os 3 produtos já foram criados na Kiwify, vinculados ao checkout [`https://pay.kiwify.com.br/Ebt41AG`](https://pay.kiwify.com.br/Ebt41AG) (3/5 order bumps), cobertos pelo webhook `Satortenet Account - MyFitPenPal` (**Todos que sou produtor** -> `https://account.satortenet.com/api/v1/webhooks/kiwify`, sem alteração de segredo) e mapeados em `c:\projetos\7venbox\apps\account\wrangler.jsonc`:
 
 ```json
 {
@@ -55,17 +58,17 @@ Assim que você criar os produtos na Kiwify, me envie os **`product_id`** gerado
     "productId": "myfitpenpal",
     "durationDays": 365
   },
-  "SUBSTITUIR_ID_BUMP_1_CAFES": {
+  "ab84f190-025c-11f2-a2d8-7b71613b4382": {
     "kind": "digital_pdf",
     "productId": "myfitpenpal",
     "digitalSlug": "10-cafes-da-manha-rotina-canetas"
   },
-  "SUBSTITUIR_ID_BUMP_2_ALMOCOS": {
+  "212ae4e0-025d-11f2-8533-a3a4d6fd2e19": {
     "kind": "digital_pdf",
     "productId": "myfitpenpal",
     "digitalSlug": "10-almocos-e-jantares-leves-rotina-canetas"
   },
-  "SUBSTITUIR_ID_BUMP_3_LANCHES": {
+  "2d268560-025d-11f2-91fe-579f562b389f": {
     "kind": "digital_pdf",
     "productId": "myfitpenpal",
     "digitalSlug": "10-lanches-shakes-doces-leves-rotina-canetas"
